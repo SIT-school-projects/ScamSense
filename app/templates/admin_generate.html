@@ -1,5 +1,45 @@
 {% extends "base.html" %}
+{% block title %}Generate live · ScamSense{% endblock %}
+{% block page_id %}admin_generate{% endblock %}
+{% block container_class %}wide{% endblock %}
 {% block content %}
-<!-- PLACEHOLDER written by B. C: build the Generate live UI; POST /api/admin/generate returns the full trace. -->
 <h1>Generate live</h1>
+<div class="stack">
+  <p>Run one live pass of the question pipeline and inspect every stage. The pipeline builds a <strong>recipe</strong> (category, scam or legitimate, brand, red flags), the <strong>generator</strong> writes a question from it, plain <strong>code rules</strong> validate the result, and an <strong>independent checker</strong> model answers the question without seeing the answer key.</p>
+  <p class="muted">Admin only. This page shows the answer key, so do not share it with learners.</p>
+</div>
+
+<form id="generate-form" class="stack" novalidate>
+  <div class="field">
+    <label for="gen-category">Category</label>
+    <select id="gen-category" name="category">
+      <option value="random" selected>Random</option>
+    </select>
+  </div>
+  <p id="category-notice" class="notice" hidden></p>
+  <div class="field">
+    <label for="gen-difficulty">Difficulty</label>
+    <select id="gen-difficulty" name="difficulty">
+      <option value="random" selected>Random</option>
+      <option value="easy">easy</option>
+      <option value="medium">medium</option>
+      <option value="hard">hard</option>
+    </select>
+  </div>
+  <div class="field checkbox">
+    <input type="checkbox" id="gen-save" name="save">
+    <label for="gen-save">Save to pool if approved</label>
+  </div>
+  <div class="actions">
+    <button type="submit" id="gen-submit">Generate</button>
+  </div>
+  <p id="gen-progress" class="progress" role="status" hidden></p>
+</form>
+
+<div id="generate-root" class="stack"></div>
+<noscript><p class="notice">This page needs JavaScript to run the pipeline.</p></noscript>
+{% endblock %}
+{% block scripts %}
+{{ super() }}
+<script type="module" src="/static/js/pages/admin_generate.js"></script>
 {% endblock %}

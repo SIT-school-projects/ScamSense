@@ -310,7 +310,7 @@ def test_admin_generate_trace_and_save_guard(client):
 def test_pages_redirect_when_logged_out(client):
     for path in ("/dashboard", "/training/sms", "/certificate", "/admin"):
         r = client.get(path, follow_redirects=False)
-        assert r.status_code == 303 and r.headers["location"] == "/login"
+        assert r.status_code == 303 and r.headers["location"].startswith("/login?next=")
     assert client.get("/").status_code == 200
     assert client.get("/login").status_code == 200
 

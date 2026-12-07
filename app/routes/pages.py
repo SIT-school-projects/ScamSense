@@ -1,107 +1,211 @@
-"""HTML pages. B wires the routes and access rules; C owns the templates."""
+"""HTML page routes: access control and template rendering (frontend-pages spec, Req 3)."""
+
+from datetime import date, datetime
 from pathlib import Path
+from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
+
 from sqlalchemy.orm import Session
 
-from app.auth import optional_user
-from app import config
-from app.db import User, get_db
+from app.auth import optional_user as current_user_optional
+from app.config import ENABLED_CATEGORIES, VERIFY_RATE_LIMIT
+from app.db import get_db
 from app.limiter import limiter
 from app.routes.certificates import verify_data
-from app.routes.training import check_category
 
-router = APIRouter()
+
+def verify_lookup(code: str, db: Session) -> dict:
+    """B's verify_data, in the shape verify.html reads (spec.md section 7)."""
+    data = verify_data(db, code)
+    if data.get("status") not in ("VALID", "EXPIRED"):
+        return {"status": "NOT FOUND"}
+    return {
+        "status": data["status"],
+        "name": data.get("name"),
+        "org": data.get("org"),
+        "issued": data.get("issued_at"),
+        "expires": data.get("expires_at"),
+        "categories": data.get("categories") or [],
+    }
+
+
+# Tests switch users with:
+#     app.dependency_overrides[pages.current_user_optional] = lambda: some_user
+# and stub verify with
+#     monkeypatch.setattr(pages, "verify_lookup", lambda code, db: {...})
+# (the verify route looks it up through the module globals at call time).
+
+CATEGORY_NAMES = {
+    "sms": "SMS",
+    "social_media": "Social Media",
+    "email": "Email",
+    "links": "Links",
+    "phone": "Phone Call",
+}
+
 templates = Jinja2Templates(directory=str(Path(__file__).resolve().parent.parent / "templates"))
 
-
-def _render(request: Request, name: str, user: User | None = None, **ctx) -> HTMLResponse:
-    return templates.TemplateResponse(request, name, {"user": user, **ctx})
+_MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
 
-def _login_redirect() -> RedirectResponse:
-    return RedirectResponse("/login", status_code=303)
+def date_dmy(value):
+    """Format a date, datetime or ISO string as '7 Dec 2026'; pass anything else through."""
+    d = value
+    if isinstance(value, str):
+        text = value.strip()
+        try:
+            d = datetime.fromisoformat(text.replace("Z", "+00:00"))
+        except ValueError:
+            try:
+                d = date.fromisoformat(text[:10])
+            except ValueError:
+                return value
+    if isinstance(d, (date, datetime)):
+        return f"{d.day} {_MONTHS[d.month - 1]} {d.year}"
+    return value
 
 
-# ----- public -----
+templates.env.filters["date_dmy"] = date_dmy
+
+router = APIRouter()
+
+CurrentUser = Depends(current_user_optional)
+
+
+def role_of(user) -> str | None:
+    """Role of a User object or dict; None for anonymous."""
+    if user is None:
+        return None
+    if isinstance(user, dict):
+        return user.get("role")
+    return getattr(user, "role", None)
+
+
+def home_for(user) -> str:
+    return "/admin" if role_of(user) == "admin" else "/dashboard"
+
+
+def render(request: Request, template: str, user, status_code: int = 200, **ctx) -> HTMLResponse:
+    context = {
+        "user": user,
+        "category_names": CATEGORY_NAMES,
+        "enabled_categories": list(ENABLED_CATEGORIES),
+        **ctx,
+    }
+    return templates.TemplateResponse(request, template, context, status_code=status_code)
+
+
+def redirect(url: str) -> RedirectResponse:
+    return RedirectResponse(url, status_code=303)
+
+
+def require_user(request: Request, user) -> RedirectResponse | None:
+    """None when logged in, else a 303 to the login page with `next` set."""
+    if user is not None:
+        return None
+    target = request.url.path
+    if request.url.query:
+        target += "?" + request.url.query
+    return redirect("/login?next=" + quote(target, safe=""))
+
+
+def require_admin(request: Request, user) -> RedirectResponse | None:
+    denied = require_user(request, user)
+    if denied:
+        return denied
+    if role_of(user) != "admin":
+        return redirect("/dashboard")
+    return None
+
+
+# --- Public pages ----------------------------------------------------------
+
+
 @router.get("/", response_class=HTMLResponse)
-def index(request: Request, user: User | None = Depends(optional_user)):
-    return _render(request, "index.html", user)
+def index(request: Request, user=CurrentUser):
+    return render(request, "index.html", user)
+
+
+def _guest_page(request: Request, user, template: str):
+    if user is not None:
+        return redirect(home_for(user))
+    return render(request, template, user)
 
 
 @router.get("/register", response_class=HTMLResponse)
-def register_page(request: Request, user: User | None = Depends(optional_user)):
-    return _render(request, "register.html", user)
+def register_page(request: Request, user=CurrentUser):
+    return _guest_page(request, user, "register.html")
+
+
+@router.get("/org/register", response_class=HTMLResponse)
+def org_register_page(request: Request, user=CurrentUser):
+    return _guest_page(request, user, "org_register.html")
 
 
 @router.get("/login", response_class=HTMLResponse)
-def login_page(request: Request, user: User | None = Depends(optional_user)):
-    return _render(request, "login.html", user)
+def login_page(request: Request, user=CurrentUser):
+    return _guest_page(request, user, "login.html")
 
 
 @router.get("/verify/{code}", response_class=HTMLResponse)
-@limiter.limit(config.VERIFY_RATE_LIMIT)
-def verify_page(code: str, request: Request, db: Session = Depends(get_db)):
-    data = verify_data(db, code)
-    return templates.TemplateResponse(
-        request, "verify.html", {"user": None, "code": code, "cert": data}, status_code=404 if data["status"] == "NOT_FOUND" else 200
-    )
+@limiter.limit(VERIFY_RATE_LIMIT)  # B: makes guessing certificate codes impractical
+def verify_page(request: Request, code: str, user=CurrentUser, db: Session = Depends(get_db)):
+    result = verify_lookup(code, db) or {"status": "NOT FOUND"}
+    if result.get("status") not in ("VALID", "EXPIRED"):
+        result = {"status": "NOT FOUND"}
+    status_code = 404 if result.get("status") == "NOT FOUND" else 200
+    return render(request, "verify.html", user, status_code=status_code, code=code, result=result)
 
 
-# ----- learner pages (login required; the page's own JS calls /api/*) -----
+# --- Learner pages ---------------------------------------------------------
+
+
 @router.get("/dashboard", response_class=HTMLResponse)
-def dashboard(request: Request, user: User | None = Depends(optional_user)):
-    if user is None:
-        return _login_redirect()
-    return _render(request, "dashboard.html", user)
-
-
-@router.get("/training/{category}", response_class=HTMLResponse)
-def training_page(category: str, request: Request, user: User | None = Depends(optional_user)):
-    if user is None:
-        return _login_redirect()
-    check_category(category)
-    return _render(request, "training.html", user, category=category)
-
-
-@router.get("/test/{category}", response_class=HTMLResponse)
-def test_page(category: str, request: Request, user: User | None = Depends(optional_user)):
-    if user is None:
-        return _login_redirect()
-    check_category(category)
-    return _render(request, "test.html", user, category=category)
-
-
-@router.get("/result/{attempt_id}", response_class=HTMLResponse)
-def result_page(attempt_id: int, request: Request, user: User | None = Depends(optional_user)):
-    if user is None:
-        return _login_redirect()
-    return _render(request, "result.html", user, attempt_id=attempt_id)
+def dashboard_page(request: Request, user=CurrentUser):
+    return require_user(request, user) or render(request, "dashboard.html", user)
 
 
 @router.get("/certificate", response_class=HTMLResponse)
-def certificate_page(request: Request, user: User | None = Depends(optional_user)):
-    if user is None:
-        return _login_redirect()
-    return _render(request, "certificate.html", user)
+def certificate_page(request: Request, user=CurrentUser):
+    return require_user(request, user) or render(request, "certificate.html", user)
 
 
-# ----- admin pages -----
+def _category_page(request: Request, user, category: str, template: str):
+    # Session first, so anonymous users learn nothing about enabled categories.
+    denied = require_user(request, user)
+    if denied:
+        return denied
+    if category not in ENABLED_CATEGORIES:
+        return render(request, "404.html", user, status_code=404)
+    return render(request, template, user, category=category)
+
+
+@router.get("/training/{category}", response_class=HTMLResponse)
+def training_page(request: Request, category: str, user=CurrentUser):
+    return _category_page(request, user, category, "training.html")
+
+
+@router.get("/test/{category}", response_class=HTMLResponse)
+def test_page(request: Request, category: str, user=CurrentUser):
+    return _category_page(request, user, category, "test.html")
+
+
+@router.get("/result/{attempt_id}", response_class=HTMLResponse)
+def result_page(request: Request, attempt_id: int, user=CurrentUser):
+    return require_user(request, user) or render(request, "result.html", user, attempt_id=attempt_id)
+
+
+# --- Admin pages -----------------------------------------------------------
+
+
 @router.get("/admin", response_class=HTMLResponse)
-def admin_page(request: Request, user: User | None = Depends(optional_user)):
-    if user is None:
-        return _login_redirect()
-    if user.role != "admin":
-        return RedirectResponse("/dashboard", status_code=303)
-    return _render(request, "admin.html", user)
+def admin_page(request: Request, user=CurrentUser):
+    return require_admin(request, user) or render(request, "admin.html", user)
 
 
 @router.get("/admin/generate", response_class=HTMLResponse)
-def admin_generate_page(request: Request, user: User | None = Depends(optional_user)):
-    if user is None:
-        return _login_redirect()
-    if user.role != "admin":
-        return RedirectResponse("/dashboard", status_code=303)
-    return _render(request, "admin_generate.html", user)
+def admin_generate_page(request: Request, user=CurrentUser):
+    return require_admin(request, user) or render(request, "admin_generate.html", user)

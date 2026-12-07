@@ -1,6 +1,7 @@
 spec.md
 *.patch
 .env
+.kiro
 .venv/
 __pycache__/
 *.pyc
