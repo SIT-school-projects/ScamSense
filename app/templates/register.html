@@ -1,5 +1,42 @@
 {% extends "base.html" %}
+{% block title %}Register · ScamSense{% endblock %}
+{% block page_id %}register{% endblock %}
 {% block content %}
-<!-- PLACEHOLDER written by B so the route works. C: replace with the real page. It should fetch its data from /api/*. -->
-<h1>register</h1>
+<h1>Create your account</h1>
+<p class="muted">Already have an account? <a href="/login">Log in</a>.</p>
+
+<form id="register-form" class="stack" novalidate>
+  <div class="field">
+    <label for="name">Name</label>
+    <input id="name" name="name" type="text" required autocomplete="name" aria-describedby="name-error">
+    <p class="field-error" id="name-error"></p>
+  </div>
+
+  <div class="field">
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" required autocomplete="email" aria-describedby="email-error">
+    <p class="field-error" id="email-error"></p>
+  </div>
+
+  <div class="field">
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" required minlength="8" autocomplete="new-password" aria-describedby="password-hint password-error">
+    <p class="muted" id="password-hint">At least 8 characters.</p>
+    <p class="field-error" id="password-error"></p>
+  </div>
+
+  <div class="field">
+    <label for="org_code">Organisation code (optional)</label>
+    <input id="org_code" name="org_code" type="text" autocomplete="off" aria-describedby="org_code-hint org_code-error">
+    <p class="muted" id="org_code-hint">Enter the code from your organisation, if you have one.</p>
+    <p class="field-error" id="org_code-error"></p>
+  </div>
+
+  <p class="form-message"></p>
+
+  <div class="actions">
+    <button type="submit">Create account</button>
+  </div>
+</form>
 {% endblock %}
+{% block scripts %}{{ super() }}<script type="module" src="/static/js/pages/register.js"></script>{% endblock %}

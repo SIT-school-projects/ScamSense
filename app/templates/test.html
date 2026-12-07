@@ -1,5 +1,24 @@
 {% extends "base.html" %}
+{% block title %}{{ category_names.get(category, category) }} test · ScamSense{% endblock %}
+{% block page_id %}test{% endblock %}
+{% block main_attrs %}data-category="{{ category }}"{% endblock %}
 {% block content %}
-<!-- PLACEHOLDER written by B so the route works. C: replace with the real page. It should fetch its data from /api/*. -->
-<h1>test</h1>
+<h1>{{ category_names.get(category, category) }} test</h1>
+
+<section id="test-start" class="stack" aria-labelledby="test-start-heading">
+  <h2 id="test-start-heading" class="visually-hidden">Before you start</h2>
+  <ul>
+    <li>5 questions</li>
+    <li>Pass mark: 4 out of 5</li>
+  </ul>
+  <p class="muted">No time limit. Take as long as you need to read each message.</p>
+  <p class="muted">Starting a new test replaces any test you started earlier and did not submit.</p>
+  <div id="start-message"></div>
+  <div class="actions">
+    <button id="start-test" type="button">Start test</button>
+  </div>
+</section>
+
+<section id="test-questions" class="stack" aria-label="Test questions" hidden></section>
 {% endblock %}
+{% block scripts %}{{ super() }}<script type="module" src="/static/js/pages/test.js"></script>{% endblock %}

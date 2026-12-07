@@ -1,0 +1,102 @@
+"""Static checks over frontend templates and JavaScript (file scans only).
+
+Req 3.2 (every page template extends base.html) is covered by
+``test_template_extends_base`` in tests/test_pages.py and is not repeated here.
+"""
+
+import re
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+TEMPLATES = ROOT / "app" / "templates"
+JS = ROOT / "app" / "static" / "js"
+PAGES_JS = JS / "pages"
+
+JS_FILES = sorted(JS.rglob("*.js"))
+PAGE_JS_FILES = sorted(PAGES_JS.glob("*.js"))
+TEMPLATE_FILES = sorted(TEMPLATES.glob("*.html"))
+
+
+def _id(path: Path) -> str:
+    return path.relative_to(ROOT).as_posix()
+
+
+def _read(path: Path) -> str:
+    return path.read_text(encoding="utf-8")
+
+
+def test_files_found():
+    assert JS_FILES and PAGE_JS_FILES and TEMPLATE_FILES
+
+
+# --- Req 2.5: no HTML-string insertion in JS ---------------------------------
+
+UNSAFE_DOM = re.compile(r"\b(innerHTML|outerHTML|insertAdjacentHTML|document\.write)\b")
+
+
+@pytest.mark.parametrize("path", JS_FILES, ids=_id)
+def test_no_unsafe_dom_apis(path):
+    hits = UNSAFE_DOM.findall(_read(path))
+    assert not hits, f"{_id(path)} uses {sorted(set(hits))}"
+
+
+# --- Req 1.8: only local scripts and stylesheets ------------------------------
+
+SCRIPT_SRC = re.compile(r"<script\b[^>]*\bsrc\s*=\s*[\"']([^\"']*)[\"']", re.I)
+LINK_HREF = re.compile(r"<link\b[^>]*\bhref\s*=\s*[\"']([^\"']*)[\"']", re.I)
+REMOTE = re.compile(r"^(https?:)?//", re.I)
+
+
+@pytest.mark.parametrize("path", TEMPLATE_FILES, ids=_id)
+def test_scripts_and_links_are_local(path):
+    text = _read(path)
+    for src in SCRIPT_SRC.findall(text):
+        assert src.startswith("/static/"), f"{_id(path)}: script src {src!r}"
+    for href in LINK_HREF.findall(text):
+        assert not REMOTE.match(href), f"{_id(path)}: link href {href!r}"
+
+
+# --- Req 2.8: page scripts do not hardcode category keys ----------------------
+
+# "email" is also a form field name and input type, so it is only checked in
+# pages that have no email form field.
+FORM_PAGES = {"register.js", "login.js", "org_register.js"}
+
+
+def _category_pattern(keys):
+    return re.compile(r"([\"'`])(" + "|".join(keys) + r")\1")
+
+
+@pytest.mark.parametrize("path", PAGE_JS_FILES, ids=_id)
+def test_no_hardcoded_category_keys(path):
+    keys = ["sms", "social_media", "links", "phone"]
+    if path.name not in FORM_PAGES:
+        keys.append("email")
+    hits = [m.group(0) for m in _category_pattern(keys).finditer(_read(path))]
+    assert not hits, f"{_id(path)} hardcodes category keys {hits}"
+
+
+# --- Req 1.9, 12.8: no accuracy or protection claims --------------------------
+
+CLAIMS = re.compile(r"100%|guarantee|immune|never get scammed", re.I)
+
+
+@pytest.mark.parametrize("path", TEMPLATE_FILES + JS_FILES, ids=_id)
+def test_no_overclaiming_text(path):
+    hits = CLAIMS.findall(_read(path))
+    assert not hits, f"{_id(path)} contains {hits}"
+
+
+# --- Req 10.12: the test page has no timer ------------------------------------
+
+TIMER = re.compile(r"setInterval|countdown|count-down|timer", re.I)
+
+
+@pytest.mark.parametrize(
+    "path", [TEMPLATES / "test.html", PAGES_JS / "test.js"], ids=_id
+)
+def test_test_page_has_no_timer(path):
+    hits = TIMER.findall(_read(path))
+    assert not hits, f"{_id(path)} contains timer code {hits}"

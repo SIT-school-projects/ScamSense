@@ -1,5 +1,13 @@
 {% extends "base.html" %}
+{% block title %}Certificate · ScamSense{% endblock %}
+{% block page_id %}certificate{% endblock %}
 {% block content %}
-<!-- PLACEHOLDER written by B so the route works. C: replace with the real page. It should fetch its data from /api/*. -->
-<h1>certificate</h1>
+<h1 id="certificate-heading">Your certificate</h1>
+<p>This certificate is proof of training completion. It shows that you finished every training module and passed each category's test.</p>
+<div id="certificate" class="stack">
+  <p class="muted">Loading your certificate…</p>
+</div>
+{% endblock %}
+{% block scripts %}{{ super() }}
+<script type="module" src="/static/js/pages/certificate.js"></script>
 {% endblock %}

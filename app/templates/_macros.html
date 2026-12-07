@@ -1,0 +1,13 @@
+{# Shared Jinja macros. Markup must match ui/question.js questionCard(). #}
+
+{% macro question_card(brand, domain, message) -%}
+<article class="qcard">
+  <p class="qcard__brand">{{ brand }}</p>
+  <p class="domain">Official domain: {{ domain }}</p>
+  <p class="message">{{ message }}</p>
+</article>
+{%- endmacro %}
+
+{% macro status_badge(text, kind) -%}
+<span class="status status--{{ kind }}">{{ text }}</span>
+{%- endmacro %}
