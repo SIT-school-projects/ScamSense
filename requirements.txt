@@ -4,8 +4,9 @@ jinja2
 python-multipart
 sqlalchemy
 psycopg2-binary
-passlib[bcrypt]
+argon2-cffi
 itsdangerous
+slowapi
 python-dotenv
 reportlab
 qrcode[pil]

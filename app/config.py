@@ -5,12 +5,22 @@ from dotenv import load_dotenv
 load_dotenv()
 
 DATABASE_URL = os.getenv("DATABASE_URL", "")
+# Neon/Supabase/Render hand out "postgres://..." or "postgresql://..."; SQLAlchemy needs the driver named.
+for _prefix in ("postgres://", "postgresql://"):
+    if DATABASE_URL.startswith(_prefix):
+        DATABASE_URL = "postgresql+psycopg2://" + DATABASE_URL[len(_prefix):]
+        break
 SECRET_KEY = os.getenv("SECRET_KEY", "")
 LLM_PROVIDER = os.getenv("LLM_PROVIDER", "")
 LLM_API_KEY = os.getenv("LLM_API_KEY", "")
 LLM_MODEL_GENERATE = os.getenv("LLM_MODEL_GENERATE", "")
 LLM_MODEL_CHECK = os.getenv("LLM_MODEL_CHECK", "")
 BASE_URL = os.getenv("BASE_URL", "http://localhost:8000")
+ADMIN_SEED_EMAIL = os.getenv("ADMIN_SEED_EMAIL", "")
+ADMIN_SEED_PASSWORD = os.getenv("ADMIN_SEED_PASSWORD", "")
+
+# "production" turns on the Secure flag for the session cookie.
+ENVIRONMENT = os.getenv("ENVIRONMENT", "development")
 
 ENABLED_CATEGORIES = ["sms", "social_media", "email"]
 QUESTIONS_PER_TEST = 5
@@ -18,3 +28,8 @@ SCAM_PER_TEST = 3
 LEGIT_PER_TEST = 2
 PASS_MARK = 4
 CERT_VALIDITY_DAYS = 365
+
+SESSION_DAYS = 7
+REPORT_FLAG_THRESHOLD = 3  # distinct reporters before a question is hidden (status=flagged)
+AUTH_RATE_LIMIT = "10/minute"
+GENERATE_RATE_LIMIT = "5/minute"
