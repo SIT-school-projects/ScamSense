@@ -1,1 +1,31 @@
-{"category": "email", "lesson": [], "examples": [], "mini_question": {}}
+{
+    "category":  "email",
+    "title":  "Email scams",
+    "placeholder":  "Written by B so the API works end to end. C: replace with the real hand-written content, keeping this shape.",
+    "lesson":  [
+                   {
+                       "body":  "Replace with: what it is, how it works, red flags, what to do.",
+                       "heading":  "Placeholder lesson"
+                   }
+               ],
+    "examples":  [
+                     {
+                         "verdict":  "scam",
+                         "message_text":  "Northgate Logistics: Invoice 4471 is overdue. Open the attached file today to avoid a penalty: northgate-billing.example/invoice",
+                         "why":  "The link does not match the official domain and the message creates urgency."
+                     }
+                 ],
+    "mini_question":  {
+                          "message_text":  "Northgate Logistics: Invoice 4471 is overdue. Open the attached file today to avoid a penalty: northgate-billing.example/invoice",
+                          "brand_name":  "Northgate Logistics",
+                          "official_domain":  "northgatelogistics.example",
+                          "options":  [
+                                          "Scam: the link does not match northgatelogistics.example and a deadline is used to rush you",
+                                          "Scam: legitimate organisations never send any messages",
+                                          "Legitimate: it names the organisation, so it must be real",
+                                          "Legitimate: organisations often ask you to verify through links in messages"
+                                      ],
+                          "correct_index":  0,
+                          "explanation":  "Always compare the link with the official domain and be wary of deadlines."
+                      }
+}

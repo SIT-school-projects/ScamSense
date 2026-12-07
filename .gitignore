@@ -2,3 +2,9 @@ spec.md
 *.patch
 .env
 .kiro
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.neon
+node_modules/

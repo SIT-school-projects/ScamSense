@@ -1,7 +1,7 @@
 // Result_Page: score, per-question review and report forms (Requirements 11.1–11.13).
 import { api, errorText } from "../lib/api.js";
 import { loginUrl } from "../lib/nav.js";
-import { resultView } from "../lib/views.js";
+import { allPassed, resultView } from "../lib/views.js";
 import { el, clear, announce, showError } from "../ui/dom.js";
 import { questionCard } from "../ui/question.js";
 import { displayName } from "../main.js";
@@ -68,7 +68,7 @@ function reportForm(item, index) {
     message.textContent = "";
     const { ok, status, data } = await api(
       "POST",
-      `/api/questions/${encodeURIComponent(item.question_id)}/report`,
+      `/api/questions/${encodeURIComponent(item.id)}/report`,
       { reason },
       { onUnauthorized },
     );
@@ -111,7 +111,7 @@ function reviewItem(item, view, index) {
       name: `review-${index}`,
       selectable: false,
       highlightIndex: item.correct_index,
-      chosenIndex: item.chosen_index,
+      chosenIndex: item.chosen,
       legend: `Question ${index + 1}`,
     }),
     el("p", {}, el("strong", {}, "Why: "), item.explanation ?? ""),
@@ -125,8 +125,8 @@ function reviewItem(item, view, index) {
   );
 }
 
-function render(result) {
-  const view = resultView(result);
+function render(result, everyPassed) {
+  const view = resultView(result, everyPassed);
   const name = displayName(result.category);
   const headingText = `${name} test result`;
   if (heading) heading.textContent = headingText;
@@ -185,7 +185,13 @@ async function load() {
     { onUnauthorized },
   );
   if (ok && data) {
-    render(data);
+    // The result has no all-categories flag; ask progress only after a pass.
+    let everyPassed = false;
+    if (data.passed) {
+      const progress = await api("GET", "/api/progress", undefined, { onUnauthorized });
+      everyPassed = progress.ok && allPassed(progress.data);
+    }
+    render(data, everyPassed);
     return;
   }
   if (status === 401) return; // redirecting to login

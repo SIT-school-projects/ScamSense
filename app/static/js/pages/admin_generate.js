@@ -1,7 +1,7 @@
 // Generate_Live_Page: one live pipeline pass shown as four panels (Requirements 15.1–15.14).
 import { api, errorText, WAIT_TEXT } from "../lib/api.js";
 import { loginUrl } from "../lib/nav.js";
-import { buildGenerateRequest, panelStates, NOT_RUN_TEXT } from "../lib/generate.js";
+import { buildGenerateRequest, finalStatus, panelStates, NOT_RUN_TEXT } from "../lib/generate.js";
 import { el, clear, announce, showError } from "../ui/dom.js";
 import { questionCard } from "../ui/question.js";
 import { displayName } from "../main.js";
@@ -104,24 +104,21 @@ function questionContent(question) {
   ];
 }
 
-function validationContent(rules) {
-  if (!Array.isArray(rules) || rules.length === 0) return el("p", { class: "muted" }, "No rules reported.");
-  return el(
-    "ul",
-    { class: "rule-list" },
-    rules.map((rule) => {
-      const passed = Boolean(rule && rule.passed);
-      const detail = rule && rule.detail !== null && rule.detail !== undefined && rule.detail !== "" ? rule.detail : null;
-      return el(
-        "li",
-        {},
-        badge(passed ? "PASS" : "FAIL", passed ? "status--ok" : "status--bad"),
-        " ",
-        rule ? rule.rule ?? "" : "",
-        detail !== null ? el("div", { class: "muted" }, String(detail)) : null,
-      );
-    }),
-  );
+// validation: {passed, errors: [str]}. Each error is one failed rule.
+function validationContent(validation) {
+  if (!validation || typeof validation !== "object") return el("p", { class: "muted" }, "No result reported.");
+  const errors = Array.isArray(validation.errors) ? validation.errors : [];
+  const passed = validation.passed === true;
+  return [
+    el("p", {}, badge(passed ? "PASS" : "FAIL", passed ? "status--ok" : "status--bad"), passed ? " All code rules passed." : " Some code rules failed."),
+    errors.length > 0
+      ? el(
+          "ul",
+          { class: "rule-list" },
+          errors.map((e) => el("li", {}, badge("FAIL", "status--bad"), " ", String(e))),
+        )
+      : null,
+  ];
 }
 
 function chosenOptionText(checker, question) {
@@ -155,8 +152,10 @@ function panel(title, state, buildContent) {
   if (state.state === "failed") {
     classes.push("panel--failed");
     titleParts.push(badge("Failed", "status--bad"));
+    // Keep the stage's own output visible so the audience can see why it failed.
     body = [
-      el("p", {}, el("strong", {}, "Error: "), state.text || "Unknown error"),
+      state.text ? el("p", {}, el("strong", {}, "Why: "), state.text) : null,
+      buildContent(),
     ];
   } else if (state.state === "skipped") {
     classes.push("panel--skipped");
@@ -169,18 +168,19 @@ function panel(title, state, buildContent) {
 
 function renderTrace(trace) {
   const states = panelStates(trace);
-  const finalStatus = typeof trace.status === "string" ? trace.status : "error";
-  const savedText = trace.saved
-    ? `Yes${trace.question_id !== null && trace.question_id !== undefined ? ` (question #${trace.question_id})` : ""}`
-    : "No";
+  const status = finalStatus(trace);
+  const savedId = trace.saved_question_id;
+  const savedText = savedId !== null && savedId !== undefined ? `Yes (question #${savedId})` : "No";
 
   clear(root);
   root.appendChild(
     el(
       "div",
       { class: "stack" },
-      el("p", {}, el("strong", {}, "Final status: "), badge(finalStatus, FINAL_STATUS_CLASS[finalStatus] || "status--bad")),
+      el("p", {}, el("strong", {}, "Final status: "), badge(status, FINAL_STATUS_CLASS[status] || "status--bad")),
       el("p", {}, el("strong", {}, "Saved to pool: "), savedText),
+      trace.generator_model ? el("p", {}, el("strong", {}, "Generator model: "), String(trace.generator_model)) : null,
+      trace.mock ? el("p", { class: "notice" }, "This is a mock pipeline run. The real AI pipeline is not connected yet.") : null,
     ),
   );
   root.appendChild(
@@ -193,7 +193,7 @@ function renderTrace(trace) {
       panel("4. Checker Verdict", states.checker, () => checkerContent(trace.checker, trace.question)),
     ),
   );
-  announce(`Pipeline finished: ${finalStatus}. Saved to pool: ${savedText}.`);
+  announce(`Pipeline finished: ${status}. Saved to pool: ${savedText}.`);
 }
 
 // ---------- Generate ----------

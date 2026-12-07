@@ -8,6 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.config import ENABLED_CATEGORIES
+from app.db import get_db
 from app.main import app
 from app.routes import pages
 
@@ -23,7 +24,9 @@ ADMIN = SimpleNamespace(name="Ada", role="admin")
 
 @pytest.fixture
 def client(monkeypatch):
-    monkeypatch.setattr(pages, "verify_lookup", lambda code: {"status": "NOT FOUND"})
+    # Page tests never touch a database: verify is stubbed and get_db yields nothing.
+    monkeypatch.setattr(pages, "verify_lookup", lambda code, db: cert_stub("VALID"))
+    app.dependency_overrides[get_db] = lambda: None
     yield TestClient(app, follow_redirects=False)
     app.dependency_overrides.clear()
 
@@ -169,7 +172,7 @@ def test_anonymous_disabled_category_goes_to_login_first(client):
 
 def test_verify_is_public(client, monkeypatch):
     seen = []
-    monkeypatch.setattr(pages, "verify_lookup", lambda code: seen.append(code) or {"status": "NOT FOUND"})
+    monkeypatch.setattr(pages, "verify_lookup", lambda code, db: seen.append(code) or cert_stub("VALID"))
     r = client.get("/verify/XYZ789")
     assert r.status_code == 200
     assert seen == ["XYZ789"]
@@ -227,9 +230,10 @@ def cert_stub(status, **overrides):
 
 
 def get_verify(client, monkeypatch, result, code="ABC123"):
-    monkeypatch.setattr(pages, "verify_lookup", lambda c: result)
+    monkeypatch.setattr(pages, "verify_lookup", lambda c, db: result)
     r = client.get(f"/verify/{code}")
-    assert r.status_code == 200
+    found = isinstance(result, dict) and result.get("status") in ("VALID", "EXPIRED")
+    assert r.status_code == (200 if found else 404)
     return r.text
 
 

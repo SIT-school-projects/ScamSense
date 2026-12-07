@@ -25,12 +25,30 @@ function completedBlock() {
   );
 }
 
+// Lesson section: {heading, body}. Blank lines in body split paragraphs.
 function renderSection(section) {
   const block = el("section", { class: "stack" }, el("h2", {}, section.heading ?? ""));
-  for (const para of section.paragraphs || []) block.appendChild(el("p", {}, para));
-  for (const example of section.examples || []) {
+  const paragraphs = String(section.body ?? "").split(/\n\s*\n/).filter((p) => p.trim());
+  for (const para of paragraphs) block.appendChild(el("p", {}, para.trim()));
+  return block;
+}
+
+// Examples: [{message_text, verdict, why, brand_name?, official_domain?}].
+function renderExamples(examples) {
+  const block = el("section", { class: "stack" }, el("h2", {}, "Examples"));
+  for (const example of examples) {
     block.appendChild(questionCard(example, { selectable: false }));
-    if (example.note) block.appendChild(el("p", { class: "muted" }, example.note));
+    const verdict = example.verdict === "legit" ? "Legitimate" : example.verdict === "scam" ? "Scam" : "";
+    const kind = example.verdict === "legit" ? "status--ok" : "status--bad";
+    block.appendChild(
+      el(
+        "p",
+        {},
+        verdict ? el("span", { class: `status ${kind}` }, verdict) : null,
+        verdict && example.why ? " " : null,
+        example.why ?? "",
+      ),
+    );
   }
   return block;
 }
@@ -105,7 +123,8 @@ function render(data) {
   clear(root);
   root.appendChild(el("h1", {}, data.title || name));
   if (data.completed === true) root.appendChild(completedBlock());
-  for (const section of data.sections || []) root.appendChild(renderSection(section));
+  for (const section of data.lesson || []) root.appendChild(renderSection(section));
+  if (Array.isArray(data.examples) && data.examples.length) root.appendChild(renderExamples(data.examples));
   if (data.mini_question) root.appendChild(renderMiniQuestion(data.mini_question));
 }
 

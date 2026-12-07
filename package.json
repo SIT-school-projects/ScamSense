@@ -3,5 +3,9 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/js/"
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.17",
+    "@neon/env": "^2.1.20"
   }
 }

@@ -1,0 +1,14 @@
+# Local Postgres for development. Start with: docker compose up -d
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: scamsense
+      POSTGRES_PASSWORD: scamsense
+      POSTGRES_DB: scamsense
+    ports:
+      - "5433:5432"   # 5433 on the host so it won't clash with a local Postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:

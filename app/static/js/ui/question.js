@@ -12,8 +12,9 @@ export function questionCard(
   const card = el(
     "article",
     { class: "qcard" },
-    el("p", { class: "qcard__brand" }, brand_name ?? ""),
-    el("p", { class: "domain" }, `Official domain: ${official_domain ?? ""}`),
+    // Training examples may omit brand and domain; skip those lines then.
+    brand_name ? el("p", { class: "qcard__brand" }, brand_name) : null,
+    official_domain ? el("p", { class: "domain" }, `Official domain: ${official_domain}`) : null,
     el("p", { class: "message" }, message_text ?? ""),
   );
 

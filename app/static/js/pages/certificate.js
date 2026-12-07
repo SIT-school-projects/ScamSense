@@ -50,11 +50,13 @@ function renderIncomplete(progress) {
 }
 
 // Requirements 12.4–12.6
-function renderCertificate(cert) {
+// The certificate has no scores, so each category's best score comes from progress.
+function renderCertificate(cert, progress) {
   const code = String(cert.cert_code || "");
   const expires = formatDate(cert.expires_at);
   const categories = Array.isArray(cert.categories) ? cert.categories : [];
-  const scores = cert.scores && typeof cert.scores === "object" ? cert.scores : {};
+  const entries = progress && Array.isArray(progress.categories) ? progress.categories : [];
+  const scores = Object.fromEntries(entries.map((p) => [p.category, p.best_score]));
 
   show(
     el("div", { class: "success-box" }, el("p", {}, "Your certificate of training completion is ready.")),
@@ -74,8 +76,8 @@ function renderCertificate(cert) {
       {},
       categories.map((cat) => {
         const score = scores[cat];
-        const scoreText = score === null || score === undefined ? "–" : String(score);
-        return el("li", {}, `${displayName(cat)}: ${scoreText} / 5`);
+        const text = score === null || score === undefined ? "" : `: best score ${score} / 5`;
+        return el("li", {}, `${displayName(cat)}${text}`);
       }),
     ),
     el(
@@ -102,12 +104,12 @@ function renderCertificate(cert) {
 }
 
 // Requirements 12.3, 12.7
-async function issue() {
+async function issue(progress) {
   show(el("p", { class: "muted" }, "Issuing your certificate…"));
   const res = await api("POST", "/api/certificates/issue", undefined, { onUnauthorized: toLogin });
   if (res.status === 401) return;
   if (res.ok && res.data) {
-    renderCertificate(res.data);
+    renderCertificate(res.data, progress);
     return;
   }
   if (res.status === 403) {
@@ -120,7 +122,7 @@ async function issue() {
     return;
   }
   const retryable = res.status === 0 || res.status >= 500;
-  showError(container, errorText(res.status, res.data), retryable ? issue : undefined);
+  showError(container, errorText(res.status, res.data), retryable ? () => issue(progress) : undefined);
 }
 
 // Requirement 12.1
@@ -135,8 +137,8 @@ async function load() {
   }
   const me = res.data;
   const state = certificateState(me);
-  if (state === "held") renderCertificate(me.certificate);
-  else if (state === "eligible") issue();
+  if (state === "held") renderCertificate(me.certificate, me.progress);
+  else if (state === "eligible") issue(me.progress);
   else renderIncomplete(me.progress);
 }
 

@@ -8,34 +8,34 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
+from sqlalchemy.orm import Session
+
+from app.auth import optional_user as current_user_optional
 from app.config import ENABLED_CATEGORIES
-
-# --- Adapter for functions owned by B -------------------------------------
-# Until app.auth / app.routes.certificates provide these, fall back to stubs:
-# every visitor is anonymous and every certificate code is NOT FOUND.
-try:
-    from app.auth import current_user_optional
-except ImportError:
-
-    def current_user_optional(request: Request):
-        return None
+from app.db import get_db
+from app.routes.certificates import verify_data
 
 
-try:
-    from app.routes.certificates import verify_lookup
-except ImportError:
-
-    def verify_lookup(code: str) -> dict:
+def verify_lookup(code: str, db: Session) -> dict:
+    """B's verify_data, in the shape verify.html reads (spec.md section 7)."""
+    data = verify_data(db, code)
+    if data.get("status") not in ("VALID", "EXPIRED"):
         return {"status": "NOT FOUND"}
+    return {
+        "status": data["status"],
+        "name": data.get("name"),
+        "org": data.get("org"),
+        "issued": data.get("issued_at"),
+        "expires": data.get("expires_at"),
+        "categories": data.get("categories") or [],
+    }
 
 
 # Tests switch users with:
 #     app.dependency_overrides[pages.current_user_optional] = lambda: some_user
-# Routes depend on this module-level name directly, so B's real function keeps
-# any sub-dependencies of its own. Stub verify with
-#     monkeypatch.setattr(pages, "verify_lookup", fake)
+# and stub verify with
+#     monkeypatch.setattr(pages, "verify_lookup", lambda code, db: {...})
 # (the verify route looks it up through the module globals at call time).
-# ---------------------------------------------------------------------------
 
 CATEGORY_NAMES = {
     "sms": "SMS",
@@ -150,9 +150,12 @@ def login_page(request: Request, user=CurrentUser):
 
 
 @router.get("/verify/{code}", response_class=HTMLResponse)
-def verify_page(request: Request, code: str, user=CurrentUser):
-    result = verify_lookup(code)
-    return render(request, "verify.html", user, code=code, result=result)
+def verify_page(request: Request, code: str, user=CurrentUser, db: Session = Depends(get_db)):
+    result = verify_lookup(code, db) or {"status": "NOT FOUND"}
+    if result.get("status") not in ("VALID", "EXPIRED"):
+        result = {"status": "NOT FOUND"}
+    status_code = 404 if result.get("status") == "NOT FOUND" else 200
+    return render(request, "verify.html", user, status_code=status_code, code=code, result=result)
 
 
 # --- Learner pages ---------------------------------------------------------
