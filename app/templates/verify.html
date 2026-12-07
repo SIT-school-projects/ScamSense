@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Verify certificate{% endblock %}
+{% block content %}
+<!-- B wrote this one so verification works end to end. C: restyle freely, keep the data used. -->
+<h1>Certificate verification</h1>
+{% if cert.status == "NOT_FOUND" %}
+  <p><strong>NOT FOUND</strong> &mdash; no certificate with code {{ code }}.</p>
+{% else %}
+  <p><strong>{{ cert.status }}</strong> &mdash; proof of training completion</p>
+  <ul>
+    <li>Name: {{ cert.name }}</li>
+    {% if cert.org %}<li>Organisation: {{ cert.org }}</li>{% endif %}
+    <li>Issued: {{ cert.issued_at[:10] }}</li>
+    <li>Expires: {{ cert.expires_at[:10] }}</li>
+    <li>Categories completed: {{ cert.categories | join(", ") }}</li>
+    <li>Certificate ID: {{ cert.cert_code }}</li>
+  </ul>
+{% endif %}
+{% endblock %}
