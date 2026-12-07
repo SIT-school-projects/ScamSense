@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+jinja2
+python-multipart
+sqlalchemy
+psycopg2-binary
+passlib[bcrypt]
+itsdangerous
+python-dotenv
+reportlab
+qrcode[pil]
+pytest
+httpx
