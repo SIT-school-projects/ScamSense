@@ -2,23 +2,49 @@
 
 Scam-awareness training + AI-generated tests + verifiable proof-of-completion certificate. HackRift 2026.
 
-See [SPEC.md](SPEC.md) for the full spec (single source of truth).
+See `spec.md` for the full spec (single source of truth).
 
-## Setup
-```bash
-python -m venv .venv && source .venv/bin/activate
+## Setup (Python 3.12, Docker)
+
+Windows (PowerShell):
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-cp .env.example .env   # fill in values, never commit .env
-uvicorn app.main:app --reload
+copy .env.example .env        # then fill in values, never commit .env
+docker compose up -d          # local Postgres on port 5433
+```
+macOS / Linux: `python3.12 -m venv .venv && source .venv/bin/activate`, then the same `pip`, `cp .env.example .env` and `docker compose up -d`.
+
+For local development set this in `.env`:
+```
+DATABASE_URL=postgresql+psycopg2://scamsense:scamsense@localhost:5433/scamsense
+SECRET_KEY=<any long random string>
+ADMIN_SEED_EMAIL=admin@scamsense.example
+ADMIN_SEED_PASSWORD=<pick one>
 ```
 
+Create the tables and starter data, then run:
+```powershell
+python -m scripts.seed_admin           # creates the admin account from .env
+python -m scripts.seed_backup          # loads data/backup_questions.json into the pool
+python -m scripts.seed_dev_questions   # DEV ONLY: fake placeholder questions so tests can be tried
+uvicorn app.main:app --reload          # http://localhost:8000
+```
+Tables are created automatically on startup.
+
 ## Run tests
-```bash
+Needs the local database running (`docker compose up -d`). Tests use a separate database, `scamsense_test`, which they create themselves.
+```powershell
 pytest
 ```
 
-## Deploy
-TODO
+## Deploy (Render free web service + Neon free Postgres)
+1. Neon: create a free project, copy its connection string (the `postgresql://...` one).
+2. Render: New > Blueprint, point it at this repo (it reads `render.yaml`).
+3. In the Render dashboard set `DATABASE_URL` (Neon string), `BASE_URL` (the `https://...onrender.com` address, used in certificate QR codes), `ADMIN_SEED_EMAIL`, `ADMIN_SEED_PASSWORD` and the `LLM_*` values. `SECRET_KEY` is generated for you.
+4. From your laptop, with `DATABASE_URL` in `.env` pointing at Neon, run `python -m scripts.seed_admin` and `python -m scripts.seed_backup` once.
+5. Free Render services sleep when idle. Open the site a few minutes before any demo.
 
 ## Demo link / test account
 TODO
