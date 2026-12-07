@@ -5,7 +5,7 @@ import string
 from datetime import timedelta
 
 import qrcode
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import Response
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4, landscape
@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 from app import config, progress
 from app.auth import current_user
 from app.db import Certificate, User, get_db, utcnow
+from app.limiter import limiter
 
 router = APIRouter()
 
@@ -149,7 +150,8 @@ def certificate_pdf(code: str, user: User = Depends(current_user), db: Session =
 
 
 @router.get("/api/verify/{code}")
-def api_verify(code: str, db: Session = Depends(get_db)):
+@limiter.limit(config.VERIFY_RATE_LIMIT)
+def api_verify(request: Request, code: str, db: Session = Depends(get_db)):
     data = verify_data(db, code)
     if data["status"] == "NOT_FOUND":
         raise HTTPException(404, detail={"status": "NOT_FOUND"})

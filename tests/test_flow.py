@@ -4,6 +4,7 @@ from datetime import timedelta
 from sqlalchemy import select, update
 
 from app import config
+from app.limiter import limiter
 from app.db import Certificate, TestAttempt, TrainingProgress, utcnow
 from tests.helpers import do_training, pass_everything, register, take_test
 
@@ -319,3 +320,39 @@ def test_learner_redirected_from_admin_pages(client):
     r = client.get("/admin", follow_redirects=False)
     assert r.status_code == 303 and r.headers["location"] == "/dashboard"
     assert client.get("/dashboard").status_code == 200
+
+
+# ---------- hardening ----------
+def test_security_headers(client):
+    r = client.get("/login")
+    assert r.headers["x-content-type-options"] == "nosniff" and r.headers["x-frame-options"] == "DENY"
+
+
+def test_duplicate_email_race_gives_409_not_500(Session):
+    """If two registrations pass the 'email free?' check together, the database unique rule must turn into a 409."""
+    import pytest
+    from fastapi import HTTPException
+
+    from app.auth import _commit_or_conflict
+    from app.db import User
+
+    with Session() as db:
+        db.add(User(name="A", email="dup@example.com", password_hash="x"))
+        db.commit()
+        db.add(User(name="B", email="dup@example.com", password_hash="x"))
+        with pytest.raises(HTTPException) as e:
+            _commit_or_conflict(db)
+        assert e.value.status_code == 409
+
+
+def test_login_rate_limit(client):
+    limiter.enabled = True
+    try:
+        limiter.reset()
+        codes = [
+            client.post("/api/login", json={"email": "x@example.com", "password": "nopenope1"}).status_code
+            for _ in range(12)
+        ]
+    finally:
+        limiter.enabled = False
+    assert codes[:10] == [401] * 10 and 429 in codes[10:]

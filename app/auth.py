@@ -10,6 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from itsdangerous import BadSignature, URLSafeTimedSerializer
 from pydantic import BaseModel, Field
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app import config
@@ -122,6 +123,15 @@ def make_org_code(db: Session, org_name: str) -> str:
     return code
 
 
+def _commit_or_conflict(db: Session) -> None:
+    """Two people registering the same email at once: the database rejects the second; answer 409, not 500."""
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "That email is already registered")
+
+
 # ---------- routes ----------
 @router.post("/api/register", status_code=201)
 @limiter.limit(config.AUTH_RATE_LIMIT)
@@ -142,7 +152,7 @@ def register(request: Request, body: RegisterIn, response: Response, db: Session
         org_id=org.id if org else None,
     )
     db.add(user)
-    db.commit()
+    _commit_or_conflict(db)
     set_session_cookie(response, user.id)
     return {"id": user.id, "name": user.name, "role": user.role}
 
@@ -183,6 +193,6 @@ def register_org(request: Request, body: OrgRegisterIn, response: Response, db: 
         org_id=org.id,
     )
     db.add(admin)
-    db.commit()
+    _commit_or_conflict(db)
     set_session_cookie(response, admin.id)
     return {"org_name": org.name, "org_code": org.code, "admin_id": admin.id}

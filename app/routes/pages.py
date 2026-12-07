@@ -7,7 +7,9 @@ from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 
 from app.auth import optional_user
+from app import config
 from app.db import User, get_db
+from app.limiter import limiter
 from app.routes.certificates import verify_data
 from app.routes.training import check_category
 
@@ -40,6 +42,7 @@ def login_page(request: Request, user: User | None = Depends(optional_user)):
 
 
 @router.get("/verify/{code}", response_class=HTMLResponse)
+@limiter.limit(config.VERIFY_RATE_LIMIT)
 def verify_page(code: str, request: Request, db: Session = Depends(get_db)):
     data = verify_data(db, code)
     return templates.TemplateResponse(
