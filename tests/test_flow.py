@@ -1,0 +1,321 @@
+"""End-to-end checks of the backend rules: auth, training lock, grading, certificates, expiry, admin scope."""
+from datetime import timedelta
+
+from sqlalchemy import select, update
+
+from app import config
+from app.db import Certificate, TestAttempt, TrainingProgress, utcnow
+from tests.helpers import do_training, pass_everything, register, take_test
+
+
+# ---------- auth ----------
+def test_register_login_logout(client):
+    register(client)
+    assert client.get("/api/me").json()["user"]["email"] == "a@example.com"
+    client.post("/api/logout")
+    assert client.get("/api/me").status_code == 401
+    assert client.post("/api/login", json={"email": "A@Example.com", "password": "password123"}).status_code == 200
+    assert client.post("/api/login", json={"email": "a@example.com", "password": "wrong-pass"}).status_code == 401
+
+
+def test_duplicate_email_and_bad_org_code(client):
+    register(client)
+    r = client.post("/api/register", json={"name": "B", "email": "a@example.com", "password": "password123"})
+    assert r.status_code == 409
+    r = client.post(
+        "/api/register", json={"name": "B", "email": "b@example.com", "password": "password123", "org_code": "NOPE-1"}
+    )
+    assert r.status_code == 422
+
+
+def test_password_is_hashed(client, Session):
+    register(client)
+    from app.db import User
+
+    with Session() as db:
+        assert db.scalar(select(User)).password_hash.startswith("$argon2")
+
+
+# ---------- training lock and test rules ----------
+def test_test_locked_until_training_done(client, questions):
+    register(client)
+    assert client.post("/api/tests/sms/start").status_code == 403
+    do_training(client, "sms")
+    assert client.post("/api/tests/sms/start").status_code == 200
+
+
+def test_wrong_training_answer_does_not_unlock(client, questions):
+    register(client)
+    r = client.post("/api/training/sms/answer", json={"choice": 1})
+    assert r.json()["correct"] is False
+    assert client.post("/api/tests/sms/start").status_code == 403
+
+
+def test_served_content_never_leaks_answers(client, questions):
+    register(client)
+    training = client.get("/api/training/sms").json()
+    assert "correct_index" not in training["mini_question"] and "explanation" not in training["mini_question"]
+    do_training(client, "sms")
+    data = client.post("/api/tests/sms/start").json()
+    assert len(data["questions"]) == config.QUESTIONS_PER_TEST
+    for q in data["questions"]:
+        assert set(q) == {"id", "brand_name", "official_domain", "message_text", "options"}
+
+
+def test_grading_pass_and_fail(client, Session, questions):
+    register(client)
+    do_training(client, "sms")
+    bad = take_test(client, Session, "sms", right=False)
+    assert bad["score"] == 0 and bad["passed"] is False
+    good = take_test(client, Session, "sms", right=True)
+    assert good["score"] == 5 and good["passed"] is True
+    assert all(item["correct"] for item in good["review"])
+    prog = client.get("/api/progress").json()["categories"][0]
+    assert prog["passed"] is True and prog["best_score"] == 5
+
+
+def test_pass_mark_is_four_of_five(client, Session, questions):
+    register(client)
+    do_training(client, "sms")
+    data = client.post("/api/tests/sms/start").json()
+    with Session() as db:
+        from app.db import Question
+
+        keys = {q.id: q.correct_index for q in db.scalars(select(Question))}
+    answers = [keys[q["id"]] for q in data["questions"]]
+    answers[0] = (answers[0] + 1) % 4  # one wrong
+    r = client.post(f"/api/tests/{data['attempt_id']}/submit", json={"answers": answers}).json()
+    assert r["score"] == 4 and r["passed"] is True
+
+
+def test_mix_is_three_scam_two_legit(client, Session, questions):
+    register(client)
+    do_training(client, "sms")
+    data = client.post("/api/tests/sms/start").json()
+    from app.db import Question
+
+    with Session() as db:
+        kinds = [db.get(Question, q["id"]).kind for q in data["questions"]]
+    assert kinds.count("scam") == 3 and kinds.count("legit") == 2
+
+
+def test_submit_validation(client, questions):
+    register(client)
+    do_training(client, "sms")
+    attempt = client.post("/api/tests/sms/start").json()["attempt_id"]
+    assert client.post(f"/api/tests/{attempt}/submit", json={"answers": [0, 1]}).status_code == 422
+    assert client.post(f"/api/tests/{attempt}/submit", json={"answers": [0, 1, 2, 3, 9]}).status_code == 422
+    assert client.post(f"/api/tests/{attempt}/submit", json={"answers": [0, 0, 0, 0, 0]}).status_code == 200
+    assert client.post(f"/api/tests/{attempt}/submit", json={"answers": [0, 0, 0, 0, 0]}).status_code == 409
+
+
+def test_cannot_touch_someone_elses_attempt(client, questions):
+    register(client, email="a@example.com")
+    do_training(client, "sms")
+    attempt = client.post("/api/tests/sms/start").json()["attempt_id"]
+    client.post("/api/logout")
+    register(client, email="b@example.com", name="Bob")
+    assert client.post(f"/api/tests/{attempt}/submit", json={"answers": [0] * 5}).status_code == 404
+    assert client.get(f"/api/tests/{attempt}/result").status_code == 404
+
+
+def test_new_start_abandons_old_attempt(client, Session, questions):
+    register(client)
+    do_training(client, "sms")
+    first = client.post("/api/tests/sms/start").json()["attempt_id"]
+    second = client.post("/api/tests/sms/start").json()["attempt_id"]
+    assert first != second
+    assert client.post(f"/api/tests/{first}/submit", json={"answers": [0] * 5}).status_code == 404
+
+
+def test_retake_prefers_unseen_questions(client, Session, questions):
+    register(client)
+    do_training(client, "sms")
+    first = {q["id"] for q in client.post("/api/tests/sms/start").json()["questions"]}
+    second = {q["id"] for q in client.post("/api/tests/sms/start").json()["questions"]}
+    assert not first & second  # pool is big enough for two disjoint tests
+
+
+def test_small_pool_returns_503(client):
+    register(client)
+    do_training(client, "sms")
+    assert client.post("/api/tests/sms/start").status_code == 503
+
+
+def test_unknown_category_404(client):
+    register(client)
+    assert client.get("/api/training/nope").status_code == 404
+    assert client.post("/api/tests/nope/start").status_code == 404
+
+
+def test_report_flags_after_threshold(client, Session, questions):
+    from app.db import Question, User, UserQuestionSeen
+
+    with Session() as db:
+        qid = db.scalar(select(Question.id).where(Question.category == "sms"))
+    for i in range(config.REPORT_FLAG_THRESHOLD):
+        client.post("/api/logout")
+        register(client, email=f"u{i}@example.com", name=f"U{i}")
+        with Session() as db:  # pretend this learner was shown the question
+            uid = db.scalar(select(User.id).where(User.email == f"u{i}@example.com"))
+            db.add(UserQuestionSeen(user_id=uid, question_id=qid))
+            db.commit()
+        with Session() as db:
+            assert db.get(Question, qid).status == "approved"
+        assert client.post(f"/api/questions/{qid}/report", json={"reason": "wrong"}).status_code == 201
+    with Session() as db:
+        assert db.get(Question, qid).status == "flagged"
+
+def test_cannot_report_unseen_question(client, questions):
+    register(client)
+    assert client.post("/api/questions/1/report", json={"reason": "x"}).status_code == 404
+
+
+# ---------- certificates ----------
+def test_certificate_needs_all_categories(client, Session, questions):
+    register(client)
+    do_training(client, "sms")
+    take_test(client, Session, "sms")
+    assert client.post("/api/certificates/issue").status_code == 403
+
+
+def test_certificate_issue_pdf_verify(client, Session, questions):
+    register(client, name="Ann Lee")
+    pass_everything(client, Session)
+    cert = client.post("/api/certificates/issue")
+    assert cert.status_code == 200
+    code = cert.json()["cert_code"]
+    assert code.startswith(f"SS-{utcnow().year}-") and len(code) == len("SS-2026-ABCD1234")
+    # asking again returns the same certificate
+    assert client.post("/api/certificates/issue").json()["cert_code"] == code
+
+    pdf = client.get(f"/api/certificates/{code}/pdf")
+    assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF")
+
+    client.post("/api/logout")  # verification is public
+    v = client.get(f"/api/verify/{code}").json()
+    assert v["status"] == "VALID" and v["name"] == "Ann Lee" and "email" not in v
+    assert client.get(f"/verify/{code}").status_code == 200
+    assert client.get("/api/verify/SS-2026-NOPENOPE").status_code == 404
+    assert client.get("/verify/SS-2026-NOPENOPE").status_code == 404
+
+
+def test_only_owner_can_download_pdf(client, Session, questions):
+    register(client)
+    pass_everything(client, Session)
+    code = client.post("/api/certificates/issue").json()["cert_code"]
+    client.post("/api/logout")
+    assert client.get(f"/api/certificates/{code}/pdf").status_code == 401
+    register(client, email="b@example.com", name="Bob")
+    assert client.get(f"/api/certificates/{code}/pdf").status_code == 404
+
+
+def _age_everything(Session, days_ago_expired=1):
+    """Pretend the learner's work and certificate are old, and the certificate expired."""
+    with Session() as db:
+        db.execute(update(TrainingProgress).values(completed_at=utcnow() - timedelta(days=days_ago_expired + 1)))
+        db.execute(update(TestAttempt).values(submitted_at=utcnow() - timedelta(days=days_ago_expired + 1)))
+        db.execute(
+            update(Certificate).values(
+                issued_at=utcnow() - timedelta(days=366 + days_ago_expired),
+                expires_at=utcnow() - timedelta(days=days_ago_expired),
+            )
+        )
+        db.commit()
+
+
+def test_expiry_means_redo_everything(client, Session, questions):
+    register(client)
+    pass_everything(client, Session)
+    old_code = client.post("/api/certificates/issue").json()["cert_code"]
+
+    _age_everything(Session)
+    assert client.get(f"/api/verify/{old_code}").json()["status"] == "EXPIRED"
+    prog = client.get("/api/progress").json()
+    assert prog["all_passed"] is False
+    assert all(not c["training_done"] and not c["passed"] for c in prog["categories"])
+    assert client.get("/api/me").json()["certificate"] is None
+    assert client.post("/api/certificates/issue").status_code == 403
+    assert client.post("/api/tests/sms/start").status_code == 403  # training must be redone first
+
+    pass_everything(client, Session)
+    new_code = client.post("/api/certificates/issue").json()["cert_code"]
+    assert new_code != old_code
+    assert client.get(f"/api/verify/{old_code}").json()["status"] == "EXPIRED"  # history kept
+    assert client.get(f"/api/verify/{new_code}").json()["status"] == "VALID"
+    with Session() as db:
+        assert len(db.scalars(select(Certificate)).all()) == 2
+
+
+# ---------- orgs and admin ----------
+def test_org_register_and_admin_scope(client, Session, questions):
+    r = client.post(
+        "/api/org/register",
+        json={"org_name": "Singapore Institute", "admin_name": "Boss", "email": "boss@example.com", "password": "password123"},
+    )
+    assert r.status_code == 201
+    code = r.json()["org_code"]
+    assert code == f"SING-{utcnow().year}"
+
+    # a learner in the org, and one outside it
+    client.post("/api/logout")
+    register(client, email="in@example.com", name="Inside", org_code=code)
+    do_training(client, "sms")
+    take_test(client, Session, "sms", right=False)
+    client.post("/api/logout")
+    register(client, email="out@example.com", name="Outside")
+    client.post("/api/logout")
+
+    client.post("/api/login", json={"email": "boss@example.com", "password": "password123"})
+    summary = client.get("/api/admin/summary").json()
+    assert summary["learners"] == 1 and summary["org_code"] == code
+    sms = next(c for c in summary["categories"] if c["category"] == "sms")
+    assert sms["training_completed"] == 1 and sms["attempts"] == 1 and sms["pass_rate"] == 0.0
+    assert summary["weakest_category"] == "sms"
+    rows = client.get("/api/admin/learners").json()["learners"]
+    assert [r["email"] for r in rows] == ["in@example.com"]
+    csv_text = client.get("/api/admin/export.csv")
+    assert csv_text.status_code == 200 and "in@example.com" in csv_text.text and "out@example.com" not in csv_text.text
+
+
+def test_learner_cannot_use_admin_api(client):
+    register(client)
+    for path in ("/api/admin/summary", "/api/admin/learners", "/api/admin/export.csv"):
+        assert client.get(path).status_code == 403
+    assert client.post("/api/admin/generate", json={}).status_code == 403
+
+
+def test_csv_blocks_formula_injection():
+    from app.routes.admin import _csv_safe
+
+    assert _csv_safe("=HYPERLINK(1)") == "'=HYPERLINK(1)"
+    assert _csv_safe("+1") == "'+1" and _csv_safe("@x") == "'@x"
+    assert _csv_safe("Ann") == "Ann" and _csv_safe(None) == ""
+
+def test_admin_generate_trace_and_save_guard(client):
+    client.post(
+        "/api/org/register",
+        json={"org_name": "Org", "admin_name": "Boss", "email": "boss@example.com", "password": "password123"},
+    )
+    r = client.post("/api/admin/generate", json={"category": "sms"})
+    assert r.status_code == 200
+    trace = r.json()
+    assert {"recipe", "question", "validation", "checker"} <= set(trace)
+    assert client.post("/api/admin/generate", json={"save": True}).status_code == 409  # mock never saved
+    assert client.post("/api/admin/generate", json={"category": "bogus"}).status_code == 422
+
+
+# ---------- pages ----------
+def test_pages_redirect_when_logged_out(client):
+    for path in ("/dashboard", "/training/sms", "/certificate", "/admin"):
+        r = client.get(path, follow_redirects=False)
+        assert r.status_code == 303 and r.headers["location"] == "/login"
+    assert client.get("/").status_code == 200
+    assert client.get("/login").status_code == 200
+
+
+def test_learner_redirected_from_admin_pages(client):
+    register(client)
+    r = client.get("/admin", follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"] == "/dashboard"
+    assert client.get("/dashboard").status_code == 200

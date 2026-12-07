@@ -1,0 +1,73 @@
+"""Test setup: a throwaway Postgres database (scamsense_test) on the same server as DATABASE_URL.
+
+Needs the local database running:  docker compose up -d
+"""
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, text
+from sqlalchemy.engine import make_url
+from sqlalchemy.orm import sessionmaker
+
+from app import config
+from app.db import Base, get_db
+from app.limiter import limiter
+from app.main import app
+from scripts.seed_dev_questions import build
+
+TEST_DB_NAME = "scamsense_test"
+
+
+@pytest.fixture(scope="session")
+def engine():
+    if not config.DATABASE_URL:
+        pytest.skip("DATABASE_URL is not set")
+    url = make_url(config.DATABASE_URL)
+    admin_engine = create_engine(url, isolation_level="AUTOCOMMIT")
+    with admin_engine.connect() as conn:
+        exists = conn.execute(text("SELECT 1 FROM pg_database WHERE datname = :n"), {"n": TEST_DB_NAME}).scalar()
+        if not exists:
+            conn.execute(text(f'CREATE DATABASE "{TEST_DB_NAME}"'))
+    admin_engine.dispose()
+    test_engine = create_engine(url.set(database=TEST_DB_NAME))
+    Base.metadata.drop_all(test_engine)
+    Base.metadata.create_all(test_engine)
+    yield test_engine
+    test_engine.dispose()
+
+
+@pytest.fixture()
+def Session(engine):
+    # empty every table before each test
+    with engine.begin() as conn:
+        for table in reversed(Base.metadata.sorted_tables):
+            conn.execute(table.delete())
+    return sessionmaker(bind=engine, expire_on_commit=False)
+
+
+@pytest.fixture()
+def client(Session):
+    def _get_db():
+        db = Session()
+        try:
+            yield db
+        finally:
+            db.close()
+
+    app.dependency_overrides[get_db] = _get_db
+    limiter.enabled = False
+    with TestClient(app) as c:  # note: runs lifespan, which calls init_db on the real DB (harmless)
+        yield c
+    app.dependency_overrides.clear()
+
+
+@pytest.fixture()
+def questions(Session):
+    """Seed placeholder questions: 8 scam + 5 legit in every enabled category."""
+    from app.db import Question
+
+    with Session() as db:
+        for cat in config.ENABLED_CATEGORIES:
+            for kind, n in (("scam", 8), ("legit", 5)):
+                for i in range(n):
+                    db.add(Question(**build(cat, kind, i), generator_model="test", status="approved"))
+        db.commit()
