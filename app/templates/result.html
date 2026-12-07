@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Test result · ScamSense{% endblock %}
+{% block page_id %}result{% endblock %}
+{% block main_attrs %}data-attempt-id="{{ attempt_id }}"{% endblock %}
+{% block content %}
+<h1 id="result-heading">Test result</h1>
+<div id="result-root" class="stack">
+  <p class="muted">Loading your result…</p>
+</div>
+<noscript><p class="notice">This page needs JavaScript to show your result.</p></noscript>
+{% endblock %}
+{% block scripts %}
+{{ super() }}
+<script type="module" src="/static/js/pages/result.js"></script>
+{% endblock %}

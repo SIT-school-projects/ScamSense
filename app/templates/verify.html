@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{# Server-rendered so it works after a QR scan without JavaScript (Req 13.1).
+   Never reads result.email (Req 13.6). #}
+{% block title %}Certificate verification · ScamSense{% endblock %}
+{% block page_id %}verify{% endblock %}
+{% block content %}
+{% set raw_status = (result.status if result else none) %}
+{% set status = raw_status if raw_status in ["VALID", "EXPIRED"] else "NOT FOUND" %}
+{% set kind = {"VALID": "valid", "EXPIRED": "expired"}.get(status, "not-found") %}
+<h1>Certificate verification</h1>
+<p>A ScamSense certificate is proof of training completion.</p>
+
+{{ status_badge(status, "large status--" ~ kind) }}
+
+{% if status == "NOT FOUND" %}
+<p>No certificate was found for code <strong>{{ code }}</strong>.</p>
+{% else %}
+<dl class="cert-details">
+  <dt>Learner</dt>
+  <dd>{{ result.name }}</dd>
+  <dt>Organisation</dt>
+  <dd>{{ result.org if result.org else "Individual learner" }}</dd>
+  <dt>Issued</dt>
+  <dd>{{ result.issued | date_dmy }}</dd>
+  <dt>{{ "Expired" if status == "EXPIRED" else "Expires" }}</dt>
+  <dd>{{ result.expires | date_dmy }}</dd>
+  <dt>Categories completed</dt>
+  <dd>
+    <ul>
+      {% for c in (result.categories or []) %}
+      {% set key = c.category if c is mapping else c %}
+      <li>{{ category_names.get(key) or (key | string).replace("_", " ") | title }}</li>
+      {% endfor %}
+    </ul>
+  </dd>
+  <dt>Certificate code</dt>
+  <dd>{{ code }}</dd>
+</dl>
+{% if status == "EXPIRED" %}
+<p>This certificate has expired. The learner must redo the training and pass every category again to get a new certificate.</p>
+{% endif %}
+<p class="muted">This certificate is proof that the learner completed ScamSense scam-awareness training. It is not a measure of skill or protection from scams.</p>
+{% endif %}
+{% endblock %}
+{% block category_names_json %}{% endblock %}
+{% block scripts %}{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Log in · ScamSense{% endblock %}
+{% block page_id %}login{% endblock %}
+{% block content %}
+<h1>Log in</h1>
+<p class="muted">New here? <a href="/register">Create an account</a>. Registering an organisation? <a href="/org/register">Set up your organisation</a>.</p>
+
+<form id="login-form" class="stack" novalidate>
+  <div class="field">
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" required autocomplete="email" aria-describedby="email-error">
+    <p class="field-error" id="email-error"></p>
+  </div>
+
+  <div class="field">
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" required autocomplete="current-password" aria-describedby="password-error">
+    <p class="field-error" id="password-error"></p>
+  </div>
+
+  <p class="form-message" role="alert"></p>
+
+  <div class="actions">
+    <button type="submit">Log in</button>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}{{ super() }}<script type="module" src="/static/js/pages/login.js"></script>{% endblock %}

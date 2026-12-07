@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · ScamSense{% endblock %}
+{% block page_id %}dashboard{% endblock %}
+{% block content %}
+<h1 id="dashboard-heading">Dashboard</h1>
+<div id="dashboard" class="stack">
+  <p class="muted">Loading your progress…</p>
+</div>
+{% endblock %}
+{% block scripts %}{{ super() }}
+<script type="module" src="/static/js/pages/dashboard.js"></script>
+{% endblock %}

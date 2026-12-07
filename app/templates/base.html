@@ -7,7 +7,37 @@
   <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
-  {% block content %}{% endblock %}
-  <footer>Training aid — certificate reflects course completion. When unsure, contact your bank or the official source directly.</footer>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <nav class="site-nav container" aria-label="Main">
+      <a class="brand" href="/">ScamSense</a>
+      <ul class="nav-links">
+        {% if not user %}
+        <li><a href="/">Home</a></li>
+        <li><a href="/login">Log in</a></li>
+        <li><a href="/register">Register</a></li>
+        {% elif user.role == "admin" %}
+        <li><a href="/admin">Admin</a></li>
+        <li><a href="/admin/generate">Generate live</a></li>
+        <li><button id="logout" type="button" class="button--link">Log out</button></li>
+        {% else %}
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/certificate">Certificate</a></li>
+        <li><button id="logout" type="button" class="button--link">Log out</button></li>
+        {% endif %}
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1" class="container {% block container_class %}{% endblock %}" data-page="{% block page_id %}{% endblock %}" {% block main_attrs %}{% endblock %}>
+    {% block content %}{% endblock %}
+  </main>
+
+  <div id="live" aria-live="polite" class="visually-hidden"></div>
+
+  <footer class="site-footer">Training aid — certificate reflects course completion. When unsure, contact your bank or the official source directly.</footer>
+
+  {% block category_names_json %}<script type="application/json" id="category-names">{{ category_names | default({}) | tojson }}</script>{% endblock %}
+  {% block scripts %}<script type="module" src="/static/js/main.js"></script>{% endblock %}
 </body>
 </html>

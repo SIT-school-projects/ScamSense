@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Admin · ScamSense{% endblock %}
+{% block page_id %}admin{% endblock %}
+{% block content %}
+<h1 id="admin-heading">Admin dashboard</h1>
+<div id="admin" class="stack">
+  <p class="muted">Loading organisation progress…</p>
+</div>
+{% endblock %}
+{% block scripts %}{{ super() }}
+<script type="module" src="/static/js/pages/admin.js"></script>
+{% endblock %}

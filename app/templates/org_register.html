@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Register your organisation · ScamSense{% endblock %}
+{% block page_id %}org_register{% endblock %}
+{% block content %}
+<section id="org-register" class="stack">
+  <h1>Register your organisation</h1>
+  <p class="muted">Create your organisation and its admin account. You will get an organisation code to share with your learners.</p>
+
+  <form id="org-register-form" novalidate>
+    <div class="field">
+      <label for="org_name">Organisation name</label>
+      <input id="org_name" name="org_name" type="text" required autocomplete="organization" aria-describedby="org_name-error">
+      <p class="field-error" id="org_name-error"></p>
+    </div>
+    <div class="field">
+      <label for="admin_name">Your name</label>
+      <input id="admin_name" name="admin_name" type="text" required autocomplete="name" aria-describedby="admin_name-error">
+      <p class="field-error" id="admin_name-error"></p>
+    </div>
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" required autocomplete="email" aria-describedby="email-error">
+      <p class="field-error" id="email-error"></p>
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" required minlength="8" autocomplete="new-password" aria-describedby="password-error">
+      <p class="field-error" id="password-error"></p>
+    </div>
+    <div class="actions">
+      <button type="submit">Register organisation</button>
+    </div>
+    <p class="form-message" role="status"></p>
+  </form>
+
+  <p>Registering as an individual learner? <a href="/register">Register here</a>. Already have an account? <a href="/login">Log in</a>.</p>
+</section>
+{% endblock %}
+{% block scripts %}{{ super() }}<script type="module" src="/static/js/pages/org_register.js"></script>{% endblock %}

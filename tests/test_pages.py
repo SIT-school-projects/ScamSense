@@ -1,0 +1,292 @@
+"""Page routing and access-control tests (frontend-pages spec, Req 1.1-1.4, 3.1-3.7)."""
+
+from pathlib import Path
+from types import SimpleNamespace
+from urllib.parse import quote
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.config import ENABLED_CATEGORIES
+from app.main import app
+from app.routes import pages
+
+DISCLAIMER = (
+    "Training aid — certificate reflects course completion. "
+    "When unsure, contact your bank or the official source directly."
+)
+TEMPLATES = Path(__file__).resolve().parent.parent / "app" / "templates"
+
+LEARNER = SimpleNamespace(name="Lee", role="learner")
+ADMIN = SimpleNamespace(name="Ada", role="admin")
+
+
+@pytest.fixture
+def client(monkeypatch):
+    monkeypatch.setattr(pages, "verify_lookup", lambda code: {"status": "NOT FOUND"})
+    yield TestClient(app, follow_redirects=False)
+    app.dependency_overrides.clear()
+
+
+def login_as(user):
+    app.dependency_overrides[pages.current_user_optional] = lambda: user
+
+
+# Every route from Req 3.1 with a role allowed to see it.
+ALLOWED = [
+    ("/", None),
+    ("/register", None),
+    ("/org/register", None),
+    ("/login", None),
+    ("/verify/ABC123", None),
+    ("/dashboard", LEARNER),
+    ("/certificate", LEARNER),
+    ("/training/sms", LEARNER),
+    ("/test/sms", LEARNER),
+    ("/result/1", LEARNER),
+    ("/admin", ADMIN),
+    ("/admin/generate", ADMIN),
+]
+
+PROTECTED = [
+    "/dashboard",
+    "/certificate",
+    "/training/sms",
+    "/test/sms",
+    "/result/1",
+    "/admin",
+    "/admin/generate",
+]
+
+
+# --- Req 3.1, 1.1: every page is served and carries the disclaimer ---------
+
+
+@pytest.mark.parametrize("path,user", ALLOWED)
+def test_page_served_with_disclaimer(client, path, user):
+    login_as(user)
+    r = client.get(path)
+    assert r.status_code == 200
+    assert r.headers["content-type"].startswith("text/html")
+    assert DISCLAIMER in r.text
+
+
+def test_404_page_has_disclaimer(client):
+    login_as(LEARNER)
+    r = client.get("/training/phone")
+    assert r.status_code == 404
+    assert DISCLAIMER in r.text
+
+
+# --- Req 1.2-1.4: navigation matches the role --------------------------------
+
+
+def test_nav_anonymous(client):
+    html = client.get("/").text
+    for href in ('href="/"', 'href="/login"', 'href="/register"'):
+        assert href in html
+    for absent in ('href="/dashboard"', 'href="/admin"', 'id="logout"'):
+        assert absent not in html
+
+
+def test_nav_learner(client):
+    login_as(LEARNER)
+    html = client.get("/dashboard").text
+    for href in ('href="/dashboard"', 'href="/certificate"', 'id="logout"'):
+        assert href in html
+    for absent in ('href="/admin"', 'href="/admin/generate"', 'href="/login"'):
+        assert absent not in html
+
+
+def test_nav_admin(client):
+    login_as(ADMIN)
+    html = client.get("/admin").text
+    for href in ('href="/admin"', 'href="/admin/generate"', 'id="logout"'):
+        assert href in html
+    for absent in ('href="/dashboard"', 'href="/login"'):
+        assert absent not in html
+
+
+# --- Req 3.3: anonymous users are sent to login with `next` ------------------
+
+
+@pytest.mark.parametrize("path", PROTECTED)
+def test_protected_redirects_to_login(client, path):
+    r = client.get(path)
+    assert r.status_code == 303
+    assert r.headers["location"] == "/login?next=" + quote(path, safe="")
+
+
+def test_protected_redirect_keeps_query_string(client):
+    r = client.get("/dashboard?x=1&y=2")
+    assert r.status_code == 303
+    assert r.headers["location"] == "/login?next=%2Fdashboard%3Fx%3D1%26y%3D2"
+
+
+def test_result_non_int_attempt_is_rejected(client):
+    login_as(LEARNER)
+    assert client.get("/result/abc").status_code == 422
+
+
+# --- Req 3.4: learners cannot open admin pages -------------------------------
+
+
+@pytest.mark.parametrize("path", ["/admin", "/admin/generate"])
+def test_learner_on_admin_page_goes_to_dashboard(client, path):
+    login_as(LEARNER)
+    r = client.get(path)
+    assert r.status_code == 303
+    assert r.headers["location"] == "/dashboard"
+
+
+# --- Req 3.5: disabled categories return the 404 page ------------------------
+
+
+@pytest.mark.parametrize("path", ["/training/phone", "/test/unknown", "/test/links"])
+def test_disabled_category_is_404(client, path):
+    assert "links" not in ENABLED_CATEGORIES
+    login_as(LEARNER)
+    r = client.get(path)
+    assert r.status_code == 404
+    assert "Page not found" in r.text
+
+
+@pytest.mark.parametrize("category", ENABLED_CATEGORIES)
+def test_enabled_categories_are_served(client, category):
+    login_as(LEARNER)
+    assert client.get(f"/training/{category}").status_code == 200
+    assert client.get(f"/test/{category}").status_code == 200
+
+
+def test_anonymous_disabled_category_goes_to_login_first(client):
+    r = client.get("/test/phone")
+    assert r.status_code == 303
+    assert r.headers["location"] == "/login?next=%2Ftest%2Fphone"
+
+
+# --- Req 3.6: verify page is public ------------------------------------------
+
+
+def test_verify_is_public(client, monkeypatch):
+    seen = []
+    monkeypatch.setattr(pages, "verify_lookup", lambda code: seen.append(code) or {"status": "NOT FOUND"})
+    r = client.get("/verify/XYZ789")
+    assert r.status_code == 200
+    assert seen == ["XYZ789"]
+
+
+# --- Req 3.7: logged-in users skip guest pages -------------------------------
+
+
+@pytest.mark.parametrize("path", ["/login", "/register", "/org/register"])
+@pytest.mark.parametrize("user,home", [(LEARNER, "/dashboard"), (ADMIN, "/admin")])
+def test_logged_in_user_redirected_from_guest_pages(client, path, user, home):
+    login_as(user)
+    r = client.get(path)
+    assert r.status_code == 303
+    assert r.headers["location"] == home
+
+
+# --- Req 3.2: every page template extends base.html --------------------------
+
+
+PAGE_TEMPLATES = sorted(
+    p for p in TEMPLATES.glob("*.html") if p.name != "base.html" and not p.name.startswith("_")
+)
+
+
+def test_page_templates_found():
+    assert len(PAGE_TEMPLATES) >= 13
+
+
+@pytest.mark.parametrize("template", PAGE_TEMPLATES, ids=lambda p: p.name)
+def test_template_extends_base(template):
+    first = template.read_text(encoding="utf-8").lstrip().splitlines()[0]
+    assert first.strip() == '{% extends "base.html" %}'
+
+
+# --- Req 13.1, 13.3-13.7: verify page content --------------------------------
+
+
+PROOF_LABEL = "proof of training completion"
+SECRET_EMAIL = "secret@example.com"
+
+
+def cert_stub(status, **overrides):
+    data = {
+        "status": status,
+        "name": "Tan Mei Ling",
+        "org": "Acme Pte Ltd",
+        "email": SECRET_EMAIL,
+        "issued": "2026-06-07",
+        "expires": "2026-12-07T00:00:00Z",
+        "categories": [{"category": "sms", "score": 5}, {"category": "social_media", "score": 4}],
+    }
+    data.update(overrides)
+    return data
+
+
+def get_verify(client, monkeypatch, result, code="ABC123"):
+    monkeypatch.setattr(pages, "verify_lookup", lambda c: result)
+    r = client.get(f"/verify/{code}")
+    assert r.status_code == 200
+    return r.text
+
+
+@pytest.mark.parametrize("status,kind", [("VALID", "valid"), ("EXPIRED", "expired")])
+def test_verify_found_shows_details(client, monkeypatch, status, kind):
+    html = get_verify(client, monkeypatch, cert_stub(status))
+    assert f"status--{kind}" in html
+    assert f">{status}</span>" in html
+    for text in ("Tan Mei Ling", "Acme Pte Ltd", "7 Jun 2026", "7 Dec 2026", "SMS", "Social Media", "ABC123"):
+        assert text in html
+    assert SECRET_EMAIL not in html  # Req 13.6
+    assert PROOF_LABEL in html  # Req 13.7
+
+
+def test_verify_expired_explains_renewal(client, monkeypatch):
+    html = get_verify(client, monkeypatch, cert_stub("EXPIRED"))
+    assert "has expired" in html
+
+
+def test_verify_without_org_shows_individual_learner(client, monkeypatch):
+    html = get_verify(client, monkeypatch, cert_stub("VALID", org=None))
+    assert "Individual learner" in html
+
+
+def test_verify_category_strings_use_display_names(client, monkeypatch):
+    html = get_verify(client, monkeypatch, cert_stub("VALID", categories=["social_media", "phone"]))
+    assert "Social Media" in html
+    assert "Phone Call" in html
+
+
+@pytest.mark.parametrize(
+    "result",
+    [
+        {"status": "NOT FOUND"},
+        None,
+        # Unknown status must never be shown as a found certificate.
+        cert_stub("REVOKED"),
+    ],
+    ids=["not-found", "none", "unknown-status"],
+)
+def test_verify_not_found_shows_only_status_and_code(client, monkeypatch, result):
+    html = get_verify(client, monkeypatch, result, code="NOPE42")
+    assert "status--not-found" in html
+    assert ">NOT FOUND</span>" in html
+    assert "NOPE42" in html
+    for absent in ("Tan Mei Ling", "Acme Pte Ltd", "Individual learner", "7 Jun 2026", "7 Dec 2026",
+                   "Social Media", SECRET_EMAIL, "REVOKED", "<dl"):
+        assert absent not in html
+
+
+@pytest.mark.parametrize("result", [cert_stub("VALID"), cert_stub("EXPIRED"), {"status": "NOT FOUND"}])
+def test_verify_has_no_script_tags(client, monkeypatch, result):
+    html = get_verify(client, monkeypatch, result)
+    assert "<script" not in html.lower()  # Req 13.1
+
+
+def test_verify_escapes_learner_name(client, monkeypatch):
+    html = get_verify(client, monkeypatch, cert_stub("VALID", name="<b>x</b>"))
+    assert "<b>x</b>" not in html
+    assert "&lt;b&gt;x&lt;/b&gt;" in html
