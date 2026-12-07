@@ -1,0 +1,936 @@
+diff --git a/.env.example b/.env.example
+new file mode 100644
+index 0000000..2583bdf
+--- /dev/null
++++ b/.env.example
+@@ -0,0 +1,9 @@
++DATABASE_URL=
++SECRET_KEY=
++LLM_PROVIDER=
++LLM_API_KEY=
++LLM_MODEL_GENERATE=
++LLM_MODEL_CHECK=
++BASE_URL=http://localhost:8000
++ADMIN_SEED_EMAIL=
++ADMIN_SEED_PASSWORD=
+diff --git a/.gitignore b/.gitignore
+new file mode 100644
+index 0000000..045b10b
+--- /dev/null
++++ b/.gitignore
+@@ -0,0 +1,10 @@
++.env
++__pycache__/
++*.pyc
++.venv/
++venv/
++.pytest_cache/
++*.sqlite3
++.DS_Store
++.idea/
++.vscode/
+diff --git a/README.md b/README.md
+new file mode 100644
+index 0000000..bebf269
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,24 @@
++# ScamSense
++
++Scam-awareness training + AI-generated tests + verifiable proof-of-completion certificate. HackRift 2026.
++
++See [SPEC.md](SPEC.md) for the full spec (single source of truth).
++
++## Setup
++```bash
++python -m venv .venv && source .venv/bin/activate
++pip install -r requirements.txt
++cp .env.example .env   # fill in values, never commit .env
++uvicorn app.main:app --reload
++```
++
++## Run tests
++```bash
++pytest
++```
++
++## Deploy
++TODO
++
++## Demo link / test account
++TODO
+diff --git a/SPEC.md b/SPEC.md
+new file mode 100644
+index 0000000..4b54cfd
+--- /dev/null
++++ b/SPEC.md
+@@ -0,0 +1,561 @@
++# ScamSense — Project Spec (HackRift 2026)
++
++> **Working name:** ScamSense (placeholder, change anytime — do a quick search that the name isn't already taken).
++> **This file is the single source of truth.** Paste it into every Claude / Kiro session before asking for code. If you change a decision, change it HERE first, then tell the other two.
++
++---
++
++## 0. One-minute summary (ELI5)
++
++ScamSense is a website that teaches people to spot scams, tests them with a large, refreshable pool of AI-made scam and legitimate messages, and gives them a certificate as proof of completion.
++
++- **Who buys/uses it:** schools, government agencies and any organisation that wants staff or students trained. (A future government mandate could use the certificate as proof of training completion. That is a *scenario we pitch*, not something that exists today. Never claim it as fact.)
++- **Why AI is essential:** tests draw from a large, refreshable pool of AI-generated questions so people can't memorise or share static answer keys. A second AI check makes sure the answer key is right.
++- **Learner flow:** sign up → Training (hand-written) per category → Test unlocks for that category → pass with 80% (4 of 5) → after all categories passed, get a certificate with a verify page.
++- **Organisation flow:** an admin sees who has finished, pass rates, the weakest category, and can trigger a live AI question generation demo.
++
++---
++
++## 1. Hackathon context (so we build for the judges)
++
++| Item | Detail |
++|---|---|
++| Event | HackRift 2026, SIT. Hacking 7–10 Dec, finals 11 Dec (finalists only, in person) |
++| Problem statement | How might we harness AI to make the world more sustainable, inclusive, **safe**, and **resilient** by building practical solutions to real-world challenges? |
++| Our area | **Trust** (safer digital world) and **Community** |
++| AI requirement | Meaningful AI functionality is **required**. Vibe coding and existing models are fine |
++| Submission (by Thu 10 Dec morning) | GitHub repo (readable code + setup path), demo video link, documentation (decisions, architecture, next steps) |
++| Finals pitch | 5 min pitch + demo, then 2 min Q&A |
++| Optional award | Best Use of Adaption (does not affect main judging) |
++
++### Judging rubric and how we score on it
++
++| Criterion | Weight | Our plan |
++|---|---|---|
++| Problem & Impact | 25% | Real, common problem. Evidence: before/after scores from the same cohort (5-question pre-test form vs post-training test). Named user: orgs that must train people |
++| Prototype & Technical Execution | 25% | Full flow works end to end on a live link: signup → training → AI test → certificate → verify → admin |
++| Solution & Innovation | 20% | Large, refreshable AI question pool, AI answer-key checker, live admin generation showcase, per-category unlock, verifiable certificate |
++| Feasibility & Future Potential | 15% | Org code + admin dashboard, cheap to run (pre-generated pool), clear roadmap (phone, links, languages, SSO) |
++| Demo & Pitch | 15% | Live 5-minute story: judge could take a test on the spot and watch the AI generate + verify a question live |
++
++**Strong submission checklist:** real problem, meaningful AI, working prototype, evidence of impact (testing/feedback).
++
++---
++
++## 2. Scope
++
++### Must have (demo cannot happen without these)
++1. Sign up / log in (email + password).
++2. Training tab with **3 categories: SMS, Social Media, Email**. Each has lesson, examples, 1 fixed question.
++3. Testing tab: per-category unlock after training is completed.
++4. AI-generated 5-question MCQ test per category, pass mark 80% (4/5). Unlimited retakes drawing fresh questions from the pool.
++5. Question pool pre-generated and verified (generator + checker + code rules).
++6. Auto-generated PDF certificate (proof of completion) with unique ID + QR code.
++7. Public verify page.
++8. Deployed to a public link.
++
++### Should have (after Must is done)
++9. Admin dashboard (org code, learners, completion, pass rate, weakest category, CSV export).
++10. **Admin-only "Generate live" page** showing the step-by-step pipeline (`recipe → generated question → checker verdict`) so judges can see the AI work in real time.
++11. "Report this question" button.
++12. Links category (fake link spotting).
++
++### Stretch (only if Must + Should work)
++13. **Live AI scammer chat:** interactive roleplay simulator where an AI plays a scammer trying to hook the user (e.g., wrong-number/parcel/job scam), followed by a debrief of red flags missed or caught. *(New scope — build ONLY after the Must list works completely.)*
++14. Phone call category (text transcript or audio clip, 1 test question set).
++15. Adaption: train a small scam/legit classifier as an extra checker (see section 10).
++16. Adaptive difficulty (show more of the category the user is weakest at).
++
++### Out of scope (say so in the docs, don't build)
++Multiple languages, mobile app, real SMS/email integration, SSO, payments, real-time AI generation during standard learner tests.
++
++---
++
++## 3. User roles and flows
++
++### Learner
++1. Register (name, email, password, optional **org code**).
++2. Dashboard shows two tabs: **Training** and **Testing**.
++3. Training tab has one sub-tab per category. Each: lesson → examples → mini-question (1 fixed, hand-written) → mark as completed (only when the mini-question is answered correctly; retry allowed).
++4. Testing tab has one sub-tab per category. Locked until that category's training is completed.
++5. Start test → 5 AI-pool questions (each displaying the sender brand's official domain for reference) → submit → see score, explanation per question, pass/fail.
++6. Fail: retake any time with fresh questions from the pool. Pass: category marked passed.
++7. When **all enabled categories** are passed → certificate becomes available (download PDF as proof of completion).
++
++### Admin (organisation)
++1. Registers an organisation (gets an org code, e.g. `SIT-2026`), shares code with learners.
++2. Dashboard: number of learners, training completion per category, test pass rate per category, average score, weakest category, per-learner table (progress, certificate yes/no), CSV export.
++3. **"Generate live" page (`/admin/generate`):** admin clicks a button (optionally picking category/difficulty) to run a single live pipeline pass and inspect the raw **Recipe → Generated Question → Code Validation → Checker Verdict** side by side.
++
++### Verifier (anyone, no login)
++Opens `/verify/<certificate_code>` (or scans the QR code) and sees VALID / EXPIRED / NOT FOUND, learner name, organisation, date issued, expiry, categories completed.
++
++---
++
++## 4. Test rules (decisions locked)
++
++| Rule | Value |
++|---|---|
++| Questions per test | 5 (per category) |
++| Mix | **3 scam + 2 legitimate** messages, shuffled (so "always say scam" fails) |
++| Context provided | Each question displays the message along with the **brand's official domain** (e.g., `Official domain: swiftparcel.example`) so link checks are fair |
++| Question format | Message + official domain shown + **4 options, exactly 1 correct** |
++| Option balance | **All 4 options must give believable reasons, split 2 "Scam: ..." and 2 "Legitimate: ..."** (enforced by validator so learners can't eliminate options by verdict count) |
++| Pass mark | 80% = 4 of 5 |
++| Retakes | Unlimited; draws unseen questions from the large, refreshable pool when available |
++| Unlock | A category's test unlocks when that category's training is complete |
++| Certificate | Issued when all **enabled** categories are passed (config: `ENABLED_CATEGORIES`); acts as **proof of completion** |
++| Certificate validity | 12 months from issue date |
++| Timer | None (keep simple) |
++
++Option style example (scam message, `Official domain: harborbank.example`):
++- A. "Scam: the link uses a lookalike domain instead of harborbank.example and creates false urgency" ← correct
++- B. "Scam: legitimate banks never include account alert reference numbers in SMS messages" (plausible-sounding false rule)
++- C. "Legitimate: banks routinely send security verification links when unusual login activity is detected"
++- D. "Legitimate: the message includes your partial reference ID and does not ask for your PIN directly"
++
++All 4 distractors must sound plausible and provide a concrete reason, while being clearly wrong to someone who completed training.
++
++---
++
++## 5. Architecture
++
++### Stack (decided)
++| Layer | Choice | Note |
++|---|---|---|
++| Backend | Python **FastAPI** | Team's strongest language |
++| Frontend | Plain **HTML + CSS + vanilla JS**, served by FastAPI (static files + Jinja templates) | No heavy framework, fastest to vibe-code |
++| Database | **Free hosted Postgres** (Neon or Supabase) | Do NOT use a local SQLite file on a free host: disk can be wiped on restart. Confirm current free-tier limits |
++| Auth | Email + password, hashed (bcrypt/argon2), session via signed token in httpOnly cookie | Never store plain passwords |
++| LLM | Thin wrapper `app/ai/llm.py` so the provider can be swapped (Claude API, Adaption, other) | One function: `complete(system, user, model) -> str` |
++| PDF | `reportlab` | Certificate |
++| QR | `qrcode` library | Points to verify page |
++| Hosting | Free tier (e.g. Render) | Free services may sleep: open the site before demo. Verify current terms |
++
++If using the Claude API, example model strings: `claude-haiku-5-5` (fast/cheap, good for checker) and `claude-sonnet-5-5` (higher quality, good for generator). Confirm in Anthropic docs before relying on them. **Use a different model (or provider) for the checker than the generator** so they don't share the same blind spots.
++
++### Repo layout (suggested)
++```
++scamsense/
++  README.md                  # setup + run + deploy (judges read this)
++  SPEC.md                    # this file
++  requirements.txt
++  .env.example               # names only, no secrets
++  app/
++    main.py                  # FastAPI app, routes included
++    config.py                # env vars, ENABLED_CATEGORIES, constants
++    db.py                    # connection + models
++    auth.py                  # register/login/session
++    routes/
++      training.py
++      tests.py
++      certificates.py
++      admin.py               # includes admin-only /generate endpoint
++      pages.py               # HTML pages
++    ai/
++      llm.py                 # provider wrapper
++      generator.py           # builds recipe, calls LLM
++      checker.py             # second-opinion check (receives official_domain)
++      validators.py          # plain-code rules (enforces 2 Scam / 2 Legit split)
++      prompts.py             # all prompts as constants
++    content/
++      training/              # hand-written lessons (json/md per category)
++    templates/               # HTML (includes admin_generate.html)
++    static/                  # css, js, images
++  scripts/
++    generate_pool.py         # fills question pool (run offline)
++    seed_admin.py
++    review_sample.py         # prints random approved questions for manual review
++  data/
++    backup_questions.json    # hand-written fallback bank (10+ per category)
++  docs/
++    ARCHITECTURE.md
++    DECISIONS.md
++    EVIDENCE.md              # before/after results, accuracy numbers
++    NEXT_STEPS.md
++```
++
++### Environment variables (names only; values never committed)
++`DATABASE_URL`, `SECRET_KEY`, `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL_GENERATE`, `LLM_MODEL_CHECK`, `BASE_URL` (used in QR codes), `ADMIN_SEED_EMAIL`, `ADMIN_SEED_PASSWORD`.
++
++---
++
++## 6. Data model
++
++```
++users(id, name, email UNIQUE, password_hash, role['learner'|'admin'], org_id NULL, created_at)
++orgs(id, name, code UNIQUE, created_at)
++
++training_progress(id, user_id, category, completed BOOL, completed_at)
++  UNIQUE(user_id, category)
++
++questions(id, category, kind['scam'|'legit'], scam_subtype, brand_name,
++          official_domain, message_text, options JSON[4], correct_index 0-3,
++          red_flags JSON[], explanation, difficulty['easy'|'medium'|'hard'],
++          generator_model, checker_model, checker_agrees BOOL,
++          status['approved'|'rejected'|'flagged'], created_at)
++
++user_question_seen(user_id, question_id, seen_at)
++
++test_attempts(id, user_id, category, question_ids JSON[], answers JSON[],
++              score INT, total INT, passed BOOL, started_at, submitted_at)
++
++certificates(id, cert_code UNIQUE, user_id, issued_at, expires_at,
++             categories JSON, scores JSON)
++
++question_reports(id, question_id, user_id, reason, created_at)
++```
++
++Certificate code format: `SS-<YEAR>-<8 random uppercase alphanumeric>`, generated with a cryptographically random source (not sequential, not guessable).
++
++### Question JSON (what the AI pipeline outputs and what the API serves, minus answer fields)
++```json
++{
++  "category": "sms",
++  "kind": "scam",
++  "scam_subtype": "parcel_fee",
++  "difficulty": "medium",
++  "brand_name": "SwiftParcel",
++  "official_domain": "swiftparcel.example",
++  "message_text": "SwiftParcel: Your parcel SP-48213 is on hold. Pay the $1.80 redelivery fee within 12 hours: swiftparcel-redeliver.example/pay",
++  "options": [
++    "Scam: urgent deadline plus a link that does not match swiftparcel.example",
++    "Scam: real courier companies never send tracking updates via SMS",
++    "Legitimate: couriers routinely collect small redelivery fees via SMS links",
++    "Legitimate: the message cites a specific parcel tracking ID and exact fee"
++  ],
++  "correct_index": 0,
++  "red_flags": ["artificial urgency", "payment request by link", "lookalike domain"],
++  "explanation": "Real couriers do not ask for card payment via an SMS link, and the URL does not match the official domain swiftparcel.example."
++}
++```
++**The API must never send `correct_index`, `red_flags` or `explanation` to the browser until the attempt is submitted (except on the admin-only `/admin/generate` inspection view).**
++
++---
++
++## 7. API contract (keep stable; update here if changed)
++
++| Method + path | Auth | Purpose |
++|---|---|---|
++| `POST /api/register` | none | name, email, password, optional org_code |
++| `POST /api/login` | none | sets session cookie |
++| `POST /api/logout` | user | |
++| `GET /api/me` | user | profile + progress summary |
++| `GET /api/training/{category}` | user | lesson content + training mini-question (no answer in payload; check via next endpoint) |
++| `POST /api/training/{category}/answer` | user | `{choice}` → `{correct, explanation}`; if correct mark training complete |
++| `GET /api/progress` | user | per category: training done, best score, passed |
++| `POST /api/tests/{category}/start` | user | 403 if training incomplete; returns `attempt_id` + 5 questions including `brand_name` and `official_domain` (no answers) |
++| `POST /api/tests/{attempt_id}/submit` | user | `{answers:[0-3 x5]}` → score, passed, per-question review |
++| `POST /api/questions/{id}/report` | user | `{reason}` |
++| `POST /api/certificates/issue` | user | 403 unless all enabled categories passed; creates or returns existing valid cert |
++| `GET /api/certificates/{code}/pdf` | owner | PDF download |
++| `GET /verify/{code}` | **public** | HTML verify page |
++| `GET /api/verify/{code}` | **public** | JSON: status, name, org, issued, expires, categories |
++| `POST /api/org/register` | none | creates org + admin account, returns org code |
++| `GET /api/admin/summary` | admin | counts, pass rates, weakest category |
++| `GET /api/admin/learners` | admin | table (progress, certificate) |
++| `GET /api/admin/export.csv` | admin | CSV of learners |
++| `POST /api/admin/generate` | admin | runs 1 live recipe → generator → validators → checker pass; returns full trace (optionally saves to pool) |
++
++Pages: `/`, `/register`, `/login`, `/dashboard` (Training | Testing tabs), `/training/{category}`, `/test/{category}`, `/result/{attempt_id}`, `/certificate`, `/verify/{code}`, `/admin`, `/admin/generate`.
++
++Server rules: grade on the server only; validate that submitted answers match the served attempt; one active attempt per user per category (starting a new one abandons the old); basic rate limiting on login/register.
++
++---
++
++## 8. AI question pipeline (the "meaningful AI")
++
++**ELI5:** We don't ask the AI to invent from nothing. We hand it a recipe (so *we* know the right answer), it writes the message, a second AI double-checks the answer key (seeing the same official domain the learner sees), and plain code checks the rules. Only questions that pass everything enter the pool. The test draws 5 from the pool, and admins have a live generation page so judges can watch this pipeline run in real time.
++
++### Steps
++1. **Recipe** (code picks it randomly): `category`, `kind` (scam/legit), `scam_subtype`, `difficulty`, 2–3 `red_flags` to include (for scam) or "safe traits" (for legit), a random fictional brand + its `official_domain` from the allowed list, a random persona/tone.
++2. **Generator call** → returns the Question JSON above (JSON only, no extra text).
++3. **Code validators** (`validators.py`), reject if any fails:
++   - valid JSON with all fields; `brand_name` and `official_domain` present and match the recipe; `correct_index` in 0–3; options unique
++   - **Option balance & formatting:** exactly 4 options; **exactly 2 options start with `"Scam: "` and exactly 2 start with `"Legitimate: "`**; every option includes a reason (minimum length check after the colon)
++   - correct option's prefix matches `kind` (`"Scam: "` for scam, `"Legitimate: "` for legit)
++   - only fictional brands; links only use the reserved `.example` domain; if `kind == "legit"` and a link is present, its host must match `official_domain` (or a valid subdomain of it); no real phone numbers (use clearly fake like `+65 0000 0000` patterns or omit); no real person names of public figures
++   - message length within limit (SMS < 320 chars, email < 1200, etc.)
++   - not a near-duplicate of an existing question (simple similarity check)
++4. **Checker call** (different model): given the message, **`brand_name`**, **`official_domain`**, and the 4 options (NOT the key), pick the best answer. If it disagrees with `correct_index` → mark `rejected` (or `flagged` for manual review).
++5. **Store** as `approved`. Aim for **100+ approved per category** (minimum 40 for demo).
++6. **Manual spot-check:** two teammates read 30–50 random approved questions, record error rate before/after the checker in `docs/EVIDENCE.md`. This is a pitch number.
++7. **Serving:** test draws 3 scam + 2 legit, preferring questions the user hasn't seen. Fallback to `data/backup_questions.json` if the pool is short or DB/LLM fails. Learner tests never call the LLM live.
++8. **Admin "Generate live" page (`/admin/generate`):** lets an admin (or judge during the demo) trigger Steps 1–4 on demand and view the JSON recipe, generated message + options, validator checks, and checker's independent verdict on one screen.
++9. **Report button** flags a question (`flagged` after N reports, hidden until reviewed).
++
++### Allowed fictional brands & official domains (extend freely; never use real ones)
++- **Banks:** Harbor Bank (`harborbank.example`), Lion Trust Bank (`liontrustbank.example`), Maple Savings (`maplesavings.example`)
++- **Couriers:** SwiftParcel (`swiftparcel.example`), QuickBox (`quickbox.example`)
++- **Telcos:** Horizon Mobile (`horizonmobile.example`), NovaTel (`novatel.example`)
++- **Marketplaces:** BazaarHub (`bazaarhub.example`)
++- **Government-style:** National e-Services Portal (`eservices-portal.example`) — generic, not a real agency
++- **Employers:** Northgate Logistics (`northgatelogistics.example`)
++
++*(All links in messages must use `*.example`.)*
++
++### Generator prompt (starting point, put in `prompts.py`)
++```
++SYSTEM:
++You write training questions for a scam-awareness course for adults in Singapore.
++All content is FICTIONAL. Never use real company names, real people, real phone
++numbers or real working URLs. Use only the brand and official domain provided.
++Links must use the domain suffix .example. Output ONLY valid JSON, no markdown,
++no commentary.
++
++USER:
++Create ONE multiple-choice question.
++category: {category}              # sms | social_media | email | links | phone
++kind: {kind}                      # scam | legit
++scam_subtype: {subtype}
++difficulty: {difficulty}          # easy | medium | hard
++brand_name: {brand_name}
++official_domain: {official_domain}
++red_flags_to_include: {flags}     # for scam; for legit these are "safe traits"
++tone/persona: {persona}
++
++Rules:
++- Write a realistic {category} message ({length_hint}) from or claiming to be {brand_name}.
++- The learner will be shown "Official domain: {official_domain}" alongside the message.
++- If kind=legit, the message must be genuinely normal: no urgency, no payment
++  link, no request for passwords/OTP. Any link MUST belong to {official_domain}.
++  Its correct option starts with "Legitimate: " and gives a real reason.
++- If kind=scam, the correct option starts with "Scam: " and names the actual red flag(s).
++- Provide exactly 4 options:
++  - Exactly 2 options MUST start with "Scam: "
++  - Exactly 2 options MUST start with "Legitimate: "
++  - Every option must give a believable, concrete reason after the colon.
++  - Exactly ONE option is factually and logically correct. The 3 distractors must
++    be plausible misconceptions or false rules, not silly/obvious throwaways.
++- Difficulty hard = subtle (good grammar, plausible context, small tells).
++- explanation: 1-2 plain-English sentences, readable by a teenager or grandparent.
++
++JSON schema:
++{ "brand_name": str, "official_domain": str, "message_text": str,
++  "options": [str,str,str,str], "correct_index": int,
++  "red_flags": [str], "explanation": str }
++```
++
++### Checker prompt
++```
++SYSTEM:
++You are a careful scam-analysis expert. Answer only with JSON.
++
++USER:
++Brand: {brand_name}
++Official domain: {official_domain}
++Message:
++"""{message_text}"""
++Options:
++0) {o0}
++1) {o1}
++2) {o2}
++3) {o3}
++
++Using the official domain above as ground truth for the legitimate organisation,
++which single option is the best answer? Also say if more than one option is
++defensible or if none is correct.
++Return: {"best_index": int, "ambiguous": bool, "none_correct": bool, "reason": str}
++```
++Reject if `best_index != correct_index` or `ambiguous` or `none_correct`.
++
++---
++
++## 9. Training content (hand-written; do NOT AI-generate live)
++
++Each category = **What it is → How it works → Red flags → Example(s) → What to do → 1 mini-question**. All examples fictional. Teammates must sanity-check content against official public guidance (e.g. Singapore Police Force and ScamShield scam-awareness pages, CSA/SG Cyber Safe resources) before publishing; don't invent statistics.
++
++### SMS (core)
++Scam types to cover (use as `scam_subtype` values too):
++1. `parcel_fee` — "parcel on hold, pay small redelivery fee at link"
++2. `bank_alert` — "account locked / unusual login, verify now"
++3. `govt_fine_refund` — "unpaid fine or tax refund, claim before deadline"
++4. `wrong_number` — "Hi, is this Michael?" friendly chat that later turns to investment/romance
++5. `job_offer` — "earn $300/day, reply YES", later asks for a deposit
++6. `account_expiry` — "your e-services account expires today, update details"
++7. `telco_bill` — "bill overdue, service will be cut off"
++8. `prize_draw` — "you won, click to collect"
++Legit examples: genuine appointment reminder, OTP you requested (and the rule "never share OTP"), delivery notification with no payment request.
++Key lessons: urgency, links asking for login/payment, unknown sender, requests for OTP, "verify via the official app/website you type yourself".
++
++### Social Media (core)
++Cover: phishing links that capture your login and then message your friends from your account; "is this you in this video?" DMs; friend asking for urgent money or gift cards (account takeover); fake giveaways; fake customer-support accounts; fake login pages after clicking a link in DM. Lessons: confirm with the friend by another channel, never log in via a link in DM, enable 2-factor authentication, report and secure the account if hijacked.
++
++### Email (core)
++Cover: fake invoice/payment request; "verify your account" sign-up scams; fake prize or sign-up bonus; boss/colleague impersonation asking for urgent transfer or gift cards; unexpected attachments; lookalike sender addresses. Lessons: check the actual sender address, compare links against the official domain, verify requests through a separate known channel, don't open unexpected attachments.
++
++### Links (should have)
++Cover: lookalike domains (extra words, swapped letters), subdomain tricks (`bank.login.evil.example`), shortened links, "HTTPS padlock means safe" myth, QR code links. Mini-skill: "read the domain from right to left up to the first single slash and compare it to the official domain". Test format can show a list of links and ask which is the real one.
++
++### Phone Call (stretch)
++Cover: fake bank officer / police / government official, "transfer to a safe account", requests for OTP or remote-access apps, spoofed caller ID. Use a text transcript (or short audio clip if time). Lessons: hang up and call the official number yourself; real officials never ask for OTPs or transfers to "safe accounts".
++
++### Training mini-question (1 fixed per category)
++Hand-write one MCQ per category (same 4-option style: 2 Scam, 2 Legit, with official domain shown). Learner must answer correctly (retries allowed) to mark training complete. Keep explanations short.
++
++---
++
++## 10. Adaption (optional, stretch)
++
++- Adaption (tech partner) lets teams build/train custom models on their own data. From public info: web app, API + Python SDK, dataset and training tools.
++- **Do first:** claim the $1,250 credits via the participant referral link, join the 8 Dec 1:00–1:30 PM SGT workshop, and ask whether credits can be used for text generation or only data/training.
++- **Idea (only if Must + Should are done):** build a small labelled dataset (scam vs legit messages from our approved pool plus hand-written ones) and train a classifier as a **third** verification layer. Report its agreement rate with our key in `docs/EVIDENCE.md`. Submit via the Best Use of Adaption form.
++- Never make the core flow depend on Adaption.
++
++---
++
++## 11. Certificate
++
++- **Framing:** The certificate is **proof of training completion** (that the learner finished all modules and passed the required checks), **not** a guarantee of lifelong skill or immunity to scams, especially since retakes are unlimited.
++- PDF (A4 landscape): name, `"Certificate of Completion — Scam Awareness Training"`, categories completed + scores, organisation (if any), issue date, expiry date, certificate ID, QR code to `BASE_URL/verify/<code>`.
++- Verify page states VALID, EXPIRED, or NOT FOUND clearly, labelled as proof of training completion. Show name and org, hide email.
++- Data stored: name, email, organisation, scores. State this in the docs and mention PDPA awareness. Don't collect more than needed.
++- Future upgrade (mention in docs, don't build): digitally signed certificates, expiry reminders, org-managed revocation, proctored assessment tiers.
++
++---
++
++## 12. Security, safety and privacy
++
++- API keys only on the server, in env vars. `.env` in `.gitignore`. Never commit secrets.
++- Passwords hashed. Login/register rate-limited. Session cookie httpOnly + secure in production.
++- Do **not** expose any public endpoint that generates scam text. Generation runs only from scripts and the **admin-only** `/api/admin/generate` endpoint (with rate limiting).
++- Generated scams are fictional and clearly non-functional (`.example` links, fake brands). Keep it that way so the pool can't be reused as a real scam kit.
++- The server never reveals answers before submission (except on the authenticated admin live-generation inspection page).
++- No claims of 100% accuracy or guaranteed scam immunity anywhere in the product. Disclaimer: "Training aid — certificate reflects course completion. When unsure, contact your bank or the official source directly."
++- Certificate IDs are random, not sequential.
++
++---
++
++## 13. Team split (3 people, vibe coding)
++
++> Rule: **split by module, not by skill.** Agree the data shapes in sections 6–7 first, then each builds against them. Use mock data until the real module exists.
++
++| Person | Owns | Deliverables |
++|---|---|---|
++| **A: AI & Content** | `app/ai/*`, `scripts/generate_pool.py`, question pool, evidence numbers, (stretch) Adaption | Generator, checker (with official domain), validators (2 Scam / 2 Legit), 100+ approved questions per core category, spot-check results, backup question bank |
++| **B: Backend** | `app/main.py`, db, auth, tests flow, certificates, verify, admin API (including `/api/admin/generate`), deployment | All endpoints in section 7, DB schema, deploy pipeline, seed scripts |
++| **C: Frontend & Story** | templates/static, training lessons content, certificate layout, admin UI (including `/admin/generate`), README/docs, demo video, pitch | All pages, 3 training categories written, polished UX, docs, video, slides |
++
++Everyone: write mini-questions and lessons for at least one category, test the whole flow, and collect before/after scores from friends and family using the pre-test form.
++
++### Rules for AI coding assistants (paste with this file)
++1. Follow SPEC.md. Do not change endpoint names, JSON shapes or table names without updating SPEC.md.
++2. Keep each file small and single-purpose. Add comments only where logic isn't obvious.
++3. Ask before adding a new dependency. List it in `requirements.txt`.
++4. Never hardcode secrets. Read config from env vars.
++5. Never return answer keys to the browser before submission (except on admin-only `/admin/generate`).
++6. Write at least a simple test for validators (including the 2 Scam / 2 Legit split), grading and certificate verification.
++7. Commit small and often with clear messages. Pull before you push. Don't work on the same file at the same time.
++
++---
++
++## 14. Timeline
++
++Times SGT. Hacking begins Mon 7 Dec, 14:00 (problem statements 13:30).
++
++### Mon 7 Dec (afternoon): foundation
++- [ ] Read the official problem statement, confirm ScamSense fits (safe + resilient).
++- [ ] Repo exists. Add SPEC.md, `.env.example`, `.gitignore`, README stub.
++- [ ] Claim Adaption credits; apply for GitHub Student Developer Pack (don't depend on it).
++- [ ] Create free Postgres + hosting accounts. Confirm LLM API access and which models.
++- [ ] Skeleton app running locally; deploy "hello world" to the host to prove deployment early.
++- [ ] A: LLM wrapper + first generated SMS question end to end. B: DB + auth. C: base layout + SMS lesson draft.
++
++### Tue 8 Dec: first working version (remote)
++- [ ] Core journey works for **SMS**: register → training → mini-question → test (from pool) → score.
++- [ ] Pool generation running for SMS, checker + validators (official domain + 2 Scam / 2 Legit rule) in place.
++- [ ] 1:00–1:30 PM: Adaption workshop (A attends).
++- [ ] **Before close: commit a working checkpoint** (website requirement).
++
++### Wed 9 Dec: complete, test, and freeze
++- [ ] Social Media + Email categories (content + pool).
++- [ ] Certificate PDF (proof of completion) + QR + verify page.
++- [ ] Admin dashboard + **"Generate live" page (`/admin/generate`)** (should have).
++- [ ] Deploy latest; test the live link on phone and laptop.
++- [ ] **Before/after impact study (same people):** because training locks the in-app test, send friends/family a **separate 5-question pre-test form** (using 5 approved pool questions) *before* they touch ScamSense, then have the **same people** complete training and take the in-app test. Record paired before/after scores in `docs/EVIDENCE.md`.
++- [ ] Spot-check 30–50 questions; record error rate before/after checker.
++- [ ] **Feature freeze on Wed 9 Dec night.** No new features after tonight; only bug fixes, docs, and recording.
++
++### Thu 10 Dec (morning): polish, record, and submit
++- [ ] Final bug fixes and clean deploy check first thing in the morning.
++- [ ] README with setup + run + deploy steps, tested by someone who didn't write it.
++- [ ] Docs: ARCHITECTURE, DECISIONS, NEXT_STEPS, EVIDENCE.
++- [ ] Record demo video (problem → signup → training → test → certificate → verify → admin dashboard + live AI generation → evidence).
++- [ ] **Submit repo, video link and docs by Thu 10 Dec morning.**
++- [ ] Evening: finalists and presentation order announced → start rehearsing.
++
++### Fri 11 Dec: finals (finalists only, in person)
++- Arrive 09:00 for registration/technical setup. 5-min pitch + demo, 2-min Q&A.
++- Have a backup: demo video, screenshots, and a pre-created test account in case Wi-Fi or hosting fails.
++
++---
++
++## 15. Demo and pitch plan (5 minutes)
++
++1. **Hook (30s):** a realistic scam message + official domain on screen. "Real or fake? Most of us hesitate."
++2. **Problem (45s):** scams hit everyone; organisations need staff and students trained, and need proof of completion. *[Insert one verified statistic from an official source with the source named; don't use unverified numbers.]*
++3. **Solution (30s):** ScamSense: train, test from a large refreshable pool, issue verifiable proof of completion.
++4. **Live demo (2 min):** register → training in one category → unlocked test → answer 5 AI-generated questions → pass → certificate (proof of completion) → scan QR/verify page → admin dashboard + **click "Generate live" so judges watch `recipe → question → checker verdict` run in real time**.
++5. **How the AI works (30s):** recipe → generator → independent checker (with official domain) → code rules (2 Scam / 2 Legit balance); pre-verified pool for fast tests, live generation for transparency.
++6. **Evidence (30s):** paired before/after scores from the same N people (5-question pre-test form vs post-training); checker error-rate improvement; question accuracy from manual review.
++7. **Future (30s):** orgs adopt it, more categories (phone, links), live AI scammer roleplay chat, languages, signed certificates, a possible mandate scenario using the certificate as proof of training completion.
++
++### Likely judge questions (prepare answers)
++- *Why not use existing scam-awareness material?* Ours tests learners against a large, refreshable pool of AI-generated messages, tracks completion per organisation, and issues verifiable proof of completion.
++- *How do you make sure the AI's answers are right?* Recipe-controlled answer key + independent checker (given the brand's official domain) + code rules enforcing balanced 2-Scam/2-Legit options + manual spot-check numbers.
++- *Isn't a certificate with unlimited retakes gameable?* Yes — that's why we explicitly frame and label it as **proof of training completion**, not proof of lifelong skill. Organisations also see attempt counts and scores on their admin dashboard.
++- *Who would adopt this?* Schools, agencies, companies needing compliance-style training. First pilot: a school/CCA or similar.
++- *What if the AI generates something harmful?* Fictional brands, `.example` links, generation restricted to offline scripts and an admin-only endpoint.
++- *What did you build in 3 days vs. what's future?* Honest table from section 2.
++
++---
++
++## 16. Documentation deliverables (for submission)
++
++| File | Content |
++|---|---|
++| `README.md` | What it is, features, tech, **setup + run + deploy**, demo link, test account |
++| `docs/ARCHITECTURE.md` | Diagram + data model + AI pipeline |
++| `docs/DECISIONS.md` | Why FastAPI, why pre-generated pool + admin live-gen view, why checker + official domain, why "proof of completion", scope cuts |
++| `docs/EVIDENCE.md` | Paired before/after learner scores (same cohort), question accuracy before/after checker, number of testers |
++| `docs/NEXT_STEPS.md` | Roadmap: phone/links, live AI scammer chat, languages, admin tools, signed certificates, pilot with an organisation |
++
++---
++
++## 17. Risks and fallbacks
++
++| Risk | Fallback |
++|---|---|
++| LLM API fails or is slow | Learner tests use the pre-generated pool; backup bank in `data/backup_questions.json` |
++| Credits/cost run out | Pre-generate pool early; cache everything; learner tests never call the LLM |
++| Bad AI question slips through | Checker (with official domain) + validators (2 Scam / 2 Legit) + Report button + manual spot-check |
++| Hosting sleeps or goes down on demo | Open the site beforehand; keep demo video + screenshots + backup account |
++| Database free tier limit | Keep data small; export backup before demo |
++| Three people overwrite each other's code | Module ownership, small commits, pull before push |
++| Scope creep | Feature freeze Wed 9 Dec night; stretch features (including live AI scammer chat) only after Must + Should work |
++| Wrong or invented facts in training content | Verify against official public guidance; no unsourced statistics |
++| Judges find it generic | Emphasise org adoption, live AI generation showcase, official-domain fairness, verifiable proof of completion, paired evidence |
++
++---
++
++## 18. Open items (decide as a team, update this file)
++
++- [ ] Final product name.
++- [ ] LLM provider and models actually available to us (and whether Adaption credits cover generation).
++- [ ] Hosting provider + database provider chosen and confirmed working.
++- [ ] Who is A / B / C.
++- [ ] Which first pilot organisation or group to mention in the pitch (even an informal one).
++- [ ] Whether Links is built before Phone (current plan: Links first).
++
++---
++
++## 19. Definition of done (MVP)
++
++- [ ] A stranger can open the live link, register, and complete SMS training and test without help.
++- [ ] 3 core categories each have lesson, mini-question, and 40+ approved pool questions (target 100+).
++- [ ] Questions display `official_domain` and enforce the 2 Scam / 2 Legit option split.
++- [ ] Failing then retaking draws fresh questions from the pool.
++- [ ] Passing all core categories issues a PDF (proof of completion) with a working QR and verify page.
++- [ ] Admin can see completion and pass rates for an org, and run the `/admin/generate` live demo page.
++- [ ] No secrets in the repo; README setup works on a clean machine.
++- [ ] Demo video recorded; paired before/after evidence file filled; submission sent by Thu 10 Dec morning.
+\ No newline at end of file
+diff --git a/app/__init__.py b/app/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/app/ai/__init__.py b/app/ai/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/app/ai/checker.py b/app/ai/checker.py
+new file mode 100644
+index 0000000..f600640
+--- /dev/null
++++ b/app/ai/checker.py
+@@ -0,0 +1 @@
++# Second-opinion check using a different model; receives official_domain. Owner: A.
+diff --git a/app/ai/generator.py b/app/ai/generator.py
+new file mode 100644
+index 0000000..84b315b
+--- /dev/null
++++ b/app/ai/generator.py
+@@ -0,0 +1 @@
++# Build recipe, call LLM, return Question JSON (SPEC.md section 8). Owner: A.
+diff --git a/app/ai/llm.py b/app/ai/llm.py
+new file mode 100644
+index 0000000..4f44645
+--- /dev/null
++++ b/app/ai/llm.py
+@@ -0,0 +1,3 @@
++def complete(system: str, user: str, model: str) -> str:
++    """Thin provider wrapper so the LLM can be swapped. Owner: A."""
++    raise NotImplementedError
+diff --git a/app/ai/prompts.py b/app/ai/prompts.py
+new file mode 100644
+index 0000000..863cf38
+--- /dev/null
++++ b/app/ai/prompts.py
+@@ -0,0 +1 @@
++# Generator + checker prompts as constants (SPEC.md section 8). Owner: A.
+diff --git a/app/ai/validators.py b/app/ai/validators.py
+new file mode 100644
+index 0000000..45aef69
+--- /dev/null
++++ b/app/ai/validators.py
+@@ -0,0 +1 @@
++# Plain-code rules, incl. exactly 2 "Scam: " + 2 "Legitimate: " options. Owner: A.
+diff --git a/app/auth.py b/app/auth.py
+new file mode 100644
+index 0000000..6d02374
+--- /dev/null
++++ b/app/auth.py
+@@ -0,0 +1 @@
++# Register/login/session (bcrypt + signed httpOnly cookie). Owner: B.
+diff --git a/app/config.py b/app/config.py
+new file mode 100644
+index 0000000..7011b1e
+--- /dev/null
++++ b/app/config.py
+@@ -0,0 +1,20 @@
++import os
++
++from dotenv import load_dotenv
++
++load_dotenv()
++
++DATABASE_URL = os.getenv("DATABASE_URL", "")
++SECRET_KEY = os.getenv("SECRET_KEY", "")
++LLM_PROVIDER = os.getenv("LLM_PROVIDER", "")
++LLM_API_KEY = os.getenv("LLM_API_KEY", "")
++LLM_MODEL_GENERATE = os.getenv("LLM_MODEL_GENERATE", "")
++LLM_MODEL_CHECK = os.getenv("LLM_MODEL_CHECK", "")
++BASE_URL = os.getenv("BASE_URL", "http://localhost:8000")
++
++ENABLED_CATEGORIES = ["sms", "social_media", "email"]
++QUESTIONS_PER_TEST = 5
++SCAM_PER_TEST = 3
++LEGIT_PER_TEST = 2
++PASS_MARK = 4
++CERT_VALIDITY_DAYS = 365
+diff --git a/app/content/training/email.json b/app/content/training/email.json
+new file mode 100644
+index 0000000..a0e8f96
+--- /dev/null
++++ b/app/content/training/email.json
+@@ -0,0 +1 @@
++{"category": "email", "lesson": [], "examples": [], "mini_question": {}}
+diff --git a/app/content/training/sms.json b/app/content/training/sms.json
+new file mode 100644
+index 0000000..baef2a9
+--- /dev/null
++++ b/app/content/training/sms.json
+@@ -0,0 +1 @@
++{"category": "sms", "lesson": [], "examples": [], "mini_question": {}}
+diff --git a/app/content/training/social_media.json b/app/content/training/social_media.json
+new file mode 100644
+index 0000000..67944cc
+--- /dev/null
++++ b/app/content/training/social_media.json
+@@ -0,0 +1 @@
++{"category": "social_media", "lesson": [], "examples": [], "mini_question": {}}
+diff --git a/app/db.py b/app/db.py
+new file mode 100644
+index 0000000..a55279a
+--- /dev/null
++++ b/app/db.py
+@@ -0,0 +1 @@
++# DB connection + models (see SPEC.md section 6). Owner: B.
+diff --git a/app/main.py b/app/main.py
+new file mode 100644
+index 0000000..f26830b
+--- /dev/null
++++ b/app/main.py
+@@ -0,0 +1,15 @@
++from fastapi import FastAPI
++from fastapi.staticfiles import StaticFiles
++
++from app.routes import admin, certificates, pages, tests, training
++
++app = FastAPI(title="ScamSense")
++app.mount("/static", StaticFiles(directory="app/static"), name="static")
++
++for r in (pages, training, tests, certificates, admin):
++    app.include_router(r.router)
++
++
++@app.get("/health")
++def health():
++    return {"ok": True}
+diff --git a/app/routes/__init__.py b/app/routes/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/app/routes/admin.py b/app/routes/admin.py
+new file mode 100644
+index 0000000..5383a51
+--- /dev/null
++++ b/app/routes/admin.py
+@@ -0,0 +1,5 @@
++from fastapi import APIRouter
++
++router = APIRouter()
++
++# TODO: implement per SPEC.md section 7
+diff --git a/app/routes/certificates.py b/app/routes/certificates.py
+new file mode 100644
+index 0000000..5383a51
+--- /dev/null
++++ b/app/routes/certificates.py
+@@ -0,0 +1,5 @@
++from fastapi import APIRouter
++
++router = APIRouter()
++
++# TODO: implement per SPEC.md section 7
+diff --git a/app/routes/pages.py b/app/routes/pages.py
+new file mode 100644
+index 0000000..5383a51
+--- /dev/null
++++ b/app/routes/pages.py
+@@ -0,0 +1,5 @@
++from fastapi import APIRouter
++
++router = APIRouter()
++
++# TODO: implement per SPEC.md section 7
+diff --git a/app/routes/tests.py b/app/routes/tests.py
+new file mode 100644
+index 0000000..5383a51
+--- /dev/null
++++ b/app/routes/tests.py
+@@ -0,0 +1,5 @@
++from fastapi import APIRouter
++
++router = APIRouter()
++
++# TODO: implement per SPEC.md section 7
+diff --git a/app/routes/training.py b/app/routes/training.py
+new file mode 100644
+index 0000000..5383a51
+--- /dev/null
++++ b/app/routes/training.py
+@@ -0,0 +1,5 @@
++from fastapi import APIRouter
++
++router = APIRouter()
++
++# TODO: implement per SPEC.md section 7
+diff --git a/app/static/css/style.css b/app/static/css/style.css
+new file mode 100644
+index 0000000..26b70f2
+--- /dev/null
++++ b/app/static/css/style.css
+@@ -0,0 +1 @@
++/* ScamSense styles */
+diff --git a/app/static/js/.gitkeep b/app/static/js/.gitkeep
+new file mode 100644
+index 0000000..e69de29
+diff --git a/app/templates/admin_generate.html b/app/templates/admin_generate.html
+new file mode 100644
+index 0000000..e69de29
+diff --git a/app/templates/base.html b/app/templates/base.html
+new file mode 100644
+index 0000000..3afb029
+--- /dev/null
++++ b/app/templates/base.html
+@@ -0,0 +1,13 @@
++<!doctype html>
++<html lang="en">
++<head>
++  <meta charset="utf-8">
++  <meta name="viewport" content="width=device-width, initial-scale=1">
++  <title>{% block title %}ScamSense{% endblock %}</title>
++  <link rel="stylesheet" href="/static/css/style.css">
++</head>
++<body>
++  {% block content %}{% endblock %}
++  <footer>Training aid — certificate reflects course completion. When unsure, contact your bank or the official source directly.</footer>
++</body>
++</html>
+diff --git a/data/backup_questions.json b/data/backup_questions.json
+new file mode 100644
+index 0000000..fe51488
+--- /dev/null
++++ b/data/backup_questions.json
+@@ -0,0 +1 @@
++[]
+diff --git a/docs/ARCHITECTURE.md b/docs/ARCHITECTURE.md
+new file mode 100644
+index 0000000..63ea52a
+--- /dev/null
++++ b/docs/ARCHITECTURE.md
+@@ -0,0 +1,2 @@
++# Architecture
++TODO: diagram, data model, AI pipeline.
+diff --git a/docs/DECISIONS.md b/docs/DECISIONS.md
+new file mode 100644
+index 0000000..03d46a7
+--- /dev/null
++++ b/docs/DECISIONS.md
+@@ -0,0 +1,2 @@
++# Decisions
++TODO: why FastAPI, pre-generated pool + live-gen view, checker + official domain, proof of completion, scope cuts.
+diff --git a/docs/EVIDENCE.md b/docs/EVIDENCE.md
+new file mode 100644
+index 0000000..aa31fd9
+--- /dev/null
++++ b/docs/EVIDENCE.md
+@@ -0,0 +1,2 @@
++# Evidence
++TODO: paired before/after scores, checker error rate, number of testers.
+diff --git a/docs/NEXT_STEPS.md b/docs/NEXT_STEPS.md
+new file mode 100644
+index 0000000..1132ea3
+--- /dev/null
++++ b/docs/NEXT_STEPS.md
+@@ -0,0 +1,2 @@
++# Next steps
++TODO: phone/links, live AI scammer chat, languages, admin tools, signed certificates, pilot.
+diff --git a/requirements.txt b/requirements.txt
+new file mode 100644
+index 0000000..f69d88f
+--- /dev/null
++++ b/requirements.txt
+@@ -0,0 +1,13 @@
++fastapi
++uvicorn[standard]
++jinja2
++python-multipart
++sqlalchemy
++psycopg2-binary
++passlib[bcrypt]
++itsdangerous
++python-dotenv
++reportlab
++qrcode[pil]
++pytest
++httpx
+diff --git a/scripts/generate_pool.py b/scripts/generate_pool.py
+new file mode 100644
+index 0000000..726d451
+--- /dev/null
++++ b/scripts/generate_pool.py
+@@ -0,0 +1 @@
++"""Fill the question pool offline (recipe -> generator -> validators -> checker -> store)."""
+diff --git a/scripts/review_sample.py b/scripts/review_sample.py
+new file mode 100644
+index 0000000..9dda475
+--- /dev/null
++++ b/scripts/review_sample.py
+@@ -0,0 +1 @@
++"""Print random approved questions for manual spot-check."""
+diff --git a/scripts/seed_admin.py b/scripts/seed_admin.py
+new file mode 100644
+index 0000000..8059acf
+--- /dev/null
++++ b/scripts/seed_admin.py
+@@ -0,0 +1 @@
++"""Create the seed admin from ADMIN_SEED_EMAIL / ADMIN_SEED_PASSWORD."""
+diff --git a/tests/test_smoke.py b/tests/test_smoke.py
+new file mode 100644
+index 0000000..ceb8f87
+--- /dev/null
++++ b/tests/test_smoke.py
+@@ -0,0 +1,7 @@
++from fastapi.testclient import TestClient
++
++from app.main import app
++
++
++def test_health():
++    assert TestClient(app).get("/health").json() == {"ok": True}
