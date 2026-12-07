@@ -16,7 +16,9 @@ docker compose up -d          # local Postgres on port 5433
 ```
 macOS / Linux: `python3.12 -m venv .venv && source .venv/bin/activate`, then the same `pip`, `cp .env.example .env` and `docker compose up -d`.
 
-For local development set this in `.env`:
+The project's Neon database is linked through `neon.ts` (run `neon login`, then `neon env pull` to write `DATABASE_URL` into `.env`). Tests never use it: they always run against the local Docker database.
+
+To develop against the local Docker database instead, set this in `.env`:
 ```
 DATABASE_URL=postgresql+psycopg2://scamsense:scamsense@localhost:5433/scamsense
 SECRET_KEY=<any long random string>

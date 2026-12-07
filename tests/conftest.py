@@ -1,7 +1,10 @@
-"""Test setup: a throwaway Postgres database (scamsense_test) on the same server as DATABASE_URL.
+"""Test setup: a throwaway Postgres database (scamsense_test) on the LOCAL docker database.
 
 Needs the local database running:  docker compose up -d
+Override with TEST_DATABASE_URL if needed. Tests never touch DATABASE_URL (which may point at Neon).
 """
+import os
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, text
@@ -15,13 +18,12 @@ from app.main import app
 from scripts.seed_dev_questions import build
 
 TEST_DB_NAME = "scamsense_test"
+LOCAL_URL = "postgresql+psycopg2://scamsense:scamsense@localhost:5433/scamsense"
 
 
 @pytest.fixture(scope="session")
 def engine():
-    if not config.DATABASE_URL:
-        pytest.skip("DATABASE_URL is not set")
-    url = make_url(config.DATABASE_URL)
+    url = make_url(os.getenv("TEST_DATABASE_URL", LOCAL_URL))
     admin_engine = create_engine(url, isolation_level="AUTOCOMMIT")
     with admin_engine.connect() as conn:
         exists = conn.execute(text("SELECT 1 FROM pg_database WHERE datname = :n"), {"n": TEST_DB_NAME}).scalar()
@@ -55,8 +57,7 @@ def client(Session):
 
     app.dependency_overrides[get_db] = _get_db
     limiter.enabled = False
-    with TestClient(app) as c:  # note: runs lifespan, which calls init_db on the real DB (harmless)
-        yield c
+    yield TestClient(app)  # no "with": skips the startup hook so the real DB is never touched
     app.dependency_overrides.clear()
 
 
