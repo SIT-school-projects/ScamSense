@@ -1,1 +1,31 @@
-{"category": "social_media", "lesson": [], "examples": [], "mini_question": {}}
+{
+    "category":  "social_media",
+    "title":  "Social media scams",
+    "placeholder":  "Written by B so the API works end to end. C: replace with the real hand-written content, keeping this shape.",
+    "lesson":  [
+                   {
+                       "body":  "Replace with: what it is, how it works, red flags, what to do.",
+                       "heading":  "Placeholder lesson"
+                   }
+               ],
+    "examples":  [
+                     {
+                         "verdict":  "scam",
+                         "message_text":  "BazaarHub support: your seller account is suspended. Log in here to appeal: bazaarhub-help.example/appeal",
+                         "why":  "The link does not match the official domain and the message creates urgency."
+                     }
+                 ],
+    "mini_question":  {
+                          "message_text":  "BazaarHub support: your seller account is suspended. Log in here to appeal: bazaarhub-help.example/appeal",
+                          "brand_name":  "BazaarHub",
+                          "official_domain":  "bazaarhub.example",
+                          "options":  [
+                                          "Scam: the link does not match bazaarhub.example and asks you to log in from a DM",
+                                          "Scam: legitimate organisations never send any messages",
+                                          "Legitimate: it names the organisation, so it must be real",
+                                          "Legitimate: organisations often ask you to verify through links in messages"
+                                      ],
+                          "correct_index":  0,
+                          "explanation":  "Always compare the link with the official domain and be wary of deadlines."
+                      }
+}
