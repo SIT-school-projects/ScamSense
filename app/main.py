@@ -8,7 +8,7 @@ from slowapi.errors import RateLimitExceeded
 from app import auth, config
 from app.db import init_db
 from app.limiter import limiter
-from app.routes import admin, certificates, pages, tests, training
+from app.routes import admin, calls, certificates, pages, tests, training
 
 
 @asynccontextmanager
@@ -40,7 +40,7 @@ async def security_headers(request, call_next):
     return response
 
 
-for r in (auth, pages, training, tests, certificates, admin):
+for r in (auth, pages, training, tests, calls, certificates, admin):
     app.include_router(r.router)
 
 

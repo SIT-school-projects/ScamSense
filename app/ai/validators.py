@@ -31,6 +31,8 @@ MIN_PHONE_DIGITS = 8         # digit runs this long are treated as phone numbers
 # Domain-like tokens: "swiftparcel.example", "https://a.b.example/pay", "x@bank.example".
 # Not followed by "@", so the name part of an email address ("m.tan@bank.example") is skipped.
 _DOMAIN_RE = re.compile(r"(?<![\w.-])(?:https?://)?((?:[a-z0-9-]+\.)+[a-z]{2,})(?![\w@-])", re.I)
+# Rest of an email address's name part after a match, e.g. ".ceo@" in "david.lim.ceo@bank.example".
+_EMAIL_NAME_TAIL_RE = re.compile(r"[\w.+-]*@")
 # A written name with a title or initial, e.g. "Mr.Tan" or "M.Tan" (capitalised surname).
 # "t.me" is still treated as a domain because "me" is lowercase.
 _NAME_RE = re.compile(r"(?:Mr|Mrs|Ms|Mdm|Dr|[A-Za-z])\.[A-Z][a-z]+")
@@ -143,7 +145,8 @@ def _check_links(q: dict, kind: str) -> list[str]:
     errors = []
     official = q["official_domain"].lower()
     text = q["message_text"]
-    hosts = {m.group(1).lower() for m in _DOMAIN_RE.finditer(text) if not _NAME_RE.fullmatch(m.group(0))}
+    hosts = {m.group(1).lower() for m in _DOMAIN_RE.finditer(text)
+             if not _NAME_RE.fullmatch(m.group(0)) and not _EMAIL_NAME_TAIL_RE.match(text, m.end())}
     for host in sorted(hosts):
         if not host.endswith(".example"):
             errors.append(f"link/domain {host!r} does not use the .example suffix")

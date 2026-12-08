@@ -1,30 +1,55 @@
 {% extends "base.html" %}
 {% from "_macros.html" import category_icon %}
-{% block title %}{{ category_names.get(category, category) }} test · ScamSense{% endblock %}
+{% block title %}{{ t("test.page_title", name=category_names.get(category, category)) }} · ScamSense{% endblock %}
 {% block tab_icon %}{{ category_icon(category) }}{% endblock %}
 {% block page_id %}test{% endblock %}
 {% block main_attrs %}data-category="{{ category }}"{% endblock %}
 {% block content %}
-<h1>{{ category_names.get(category, category) }} test</h1>
+<h1>{{ t("test.page_title", name=category_names.get(category, category)) }}</h1>
 
-<section id="test-start" class="stack" aria-labelledby="test-start-heading">
-  <h2 id="test-start-heading" class="visually-hidden">Before you start</h2>
+{% if category == "phone" %}
+<section id="call-start" class="stack" aria-labelledby="call-start-heading">
+  <h2 id="call-start-heading" class="visually-hidden">{{ t("test.before_start") }}</h2>
   <ul>
-    <li>5 questions, one at a time</li>
-    <li>Pass mark: 4 out of 5</li>
-    <li>After each answer you'll see if you were right and why</li>
+    <li>{{ t("test.call_1") }}</li>
+    {% set scam_word %}<strong>{{ t("test.word_scam") }}</strong>{% endset %}{% set real_word %}<strong>{{ t("test.word_real") }}</strong>{% endset %}
+    <li>{{ t("test.call_2", scam=scam_word, real=real_word) }}</li>
+    <li>{{ t("test.call_3") }}</li>
   </ul>
-  <p class="muted">The AI writes new questions for every test, so each question may take a few seconds to appear.</p>
-  <p class="muted">No time limit. Take as long as you need to read each message.</p>
-  <p class="muted">Starting a new test replaces any test you started earlier and did not finish.</p>
+  <div class="notice" role="note">
+    <p><strong>{{ t("test.call_warning_title") }}</strong> {{ t("test.call_warning") }}</p>
+  </div>
+  <p class="muted">{{ t("test.call_sound") }}</p>
   <div id="start-message"></div>
   <div class="actions">
-    <button id="start-test" type="button">Start test</button>
+    <button id="start-call" type="button">{{ t("test.start_call") }}</button>
+  </div>
+</section>
+
+<section id="call-root" class="stack" aria-label="{{ t('test.call_region') }}" hidden></section>
+{% else %}
+<section id="test-start" class="stack" aria-labelledby="test-start-heading">
+  <h2 id="test-start-heading" class="visually-hidden">{{ t("test.before_start") }}</h2>
+  <ul>
+    <li>{{ t("test.rule_1") }}</li>
+    <li>{{ t("test.rule_2") }}</li>
+    <li>{{ t("test.rule_3") }}</li>
+  </ul>
+  <p class="muted">{{ t("test.ai_note") }}</p>
+  <p class="muted">{{ t("test.no_limit") }}</p>
+  <p class="muted">{{ t("test.replaces") }}</p>
+  <div id="start-message"></div>
+  <div class="actions">
+    <button id="start-test" type="button">{{ t("test.start") }}</button>
   </div>
 </section>
 
 <div id="test-app"></div>
 
-<section id="test-questions" class="stack test-stage" aria-label="Test progress" hidden></section>
+<section id="test-questions" class="stack test-stage" aria-label="{{ t('test.progress_region') }}" hidden></section>
+{% endif %}
 {% endblock %}
-{% block scripts %}{{ super() }}<script type="module" src="/static/js/pages/test.js"></script>{% endblock %}
+{% block scripts %}{{ super() }}
+{% if category == "phone" %}<script type="module" src="/static/js/pages/call.js"></script>
+{% else %}<script type="module" src="/static/js/pages/test.js"></script>{% endif %}
+{% endblock %}

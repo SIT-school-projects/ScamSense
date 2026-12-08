@@ -75,7 +75,7 @@ def test_page_served_with_disclaimer(client, path, user):
 
 def test_404_page_has_disclaimer(client):
     login_as(LEARNER)
-    r = client.get("/training/phone")
+    r = client.get("/training/links")
     assert r.status_code == 404
     assert DISCLAIMER in r.text
 
@@ -144,7 +144,7 @@ def test_learner_on_admin_page_goes_to_dashboard(client, path):
 # --- Req 3.5: disabled categories return the 404 page ------------------------
 
 
-@pytest.mark.parametrize("path", ["/training/phone", "/test/unknown", "/test/links"])
+@pytest.mark.parametrize("path", ["/training/links", "/test/unknown", "/test/links"])
 def test_disabled_category_is_404(client, path):
     assert "links" not in ENABLED_CATEGORIES
     login_as(LEARNER)
@@ -320,6 +320,33 @@ def test_verify_page_uses_theme_without_picker_or_scripts(client, monkeypatch):
     assert "<script" not in html.lower()
 
 
+# --- Language selector: the "lang" cookie is rendered on <html lang> -----------
+
+
+@pytest.mark.parametrize("cookie,expected", [
+    (None, "en"), ("zh", "zh"), ("ms", "ms"), ("ta", "ta"), ("fr", "en"), ('"><script>', "en"),
+])
+def test_lang_cookie_sets_html_lang(client, cookie, expected):
+    if cookie is not None:
+        client.cookies.set("lang", cookie)
+    html = client.get("/login").text
+    assert f'<html lang="{expected}" data-theme=' in html
+    assert f'<option value="{expected}" lang="{expected}" selected>' in html
+    assert html.count('id="lang-select"') == 1
+
+
+def test_lang_selector_on_framed_pages(client):
+    login_as(LEARNER)
+    assert client.get("/training/sms").text.count('id="lang-select"') == 1
+
+
+def test_verify_page_stays_english_without_selector(client, monkeypatch):
+    client.cookies.set("lang", "ta")
+    html = get_verify(client, monkeypatch, cert_stub("VALID"))
+    assert '<html lang="en"' in html
+    assert 'id="lang-select"' not in html
+
+
 # --- browser-frame-scope Req 1.1-1.3, 2.1-2.3 and immersive-browser Req 1-2 ----
 
 
@@ -392,7 +419,7 @@ def test_verify_page_has_no_browser_frame(client, monkeypatch):
 
 def test_disabled_category_404_is_plain(client):
     login_as(LEARNER)
-    r = client.get("/test/phone")
+    r = client.get("/test/links")
     assert r.status_code == 404
     for marker in FRAME_MARKERS:
         assert marker not in r.text
@@ -435,7 +462,7 @@ def test_root_redirects_by_role(client, user, target):
 
 def test_404_page_link_text(client):
     login_as(LEARNER)
-    assert "Go back to ScamSense" in client.get("/training/phone").text
+    assert "Go back to ScamSense" in client.get("/training/links").text
 
 
 # --- ui-refresh Req 2.3, 2.4: auth and dash layouts --------------------------
@@ -481,7 +508,7 @@ def test_dash_sidebar_per_role(client):
 
 def test_plain_layout_on_404_and_verify(client, monkeypatch):
     login_as(LEARNER)
-    html = client.get("/training/phone").text
+    html = client.get("/training/links").text
     for present in ('class="site-header"', 'class="site-footer'):
         assert present in html
     html = get_verify(client, monkeypatch, cert_stub("VALID"))
@@ -544,6 +571,6 @@ def test_verify_disclaimer_once_and_plain(client, monkeypatch, result):
 
 def test_404_disclaimer_once_and_theme_picker_once(client):
     login_as(LEARNER)
-    html = client.get("/training/phone").text
+    html = client.get("/training/links").text
     assert html.count(DISCLAIMER) == 1
     assert html.count('id="theme-select"') == 1

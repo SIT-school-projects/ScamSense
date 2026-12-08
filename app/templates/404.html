@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% block title %}Page not found · ScamSense{% endblock %}
+{% block title %}{{ t("notfound.title") }} · ScamSense{% endblock %}
 {% block page_id %}not-found{% endblock %}
 {% block content %}
 <section class="stack">
-  <h1>Page not found</h1>
-  <p>The page you asked for does not exist or is not available.</p>
-  <p><a href="/">Go back to ScamSense</a></p>
+  <h1>{{ t("notfound.title") }}</h1>
+  <p>{{ t("notfound.body") }}</p>
+  <p><a href="/">{{ t("notfound.home") }}</a></p>
 </section>
 {% endblock %}

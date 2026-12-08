@@ -1,1 +1,595 @@
-[]
+[
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "parcel_fee",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "SwiftParcel: Your parcel is on hold. Pay $2 at swiftparcel-fee.example within 2 hours or it will be sent back.",
+    "options": [
+      "Scam: real couriers never send text messages about parcels.",
+      "Scam: the link is not swiftparcel.example and it rushes you to pay.",
+      "Legitimate: couriers often ask for small fees by text, so paying is normal.",
+      "Legitimate: the fee is only $2, so it is too small to be a scam."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "lookalike link",
+      "rush to pay"
+    ],
+    "explanation": "The link is not SwiftParcel's real website, and the message rushes you to pay. Check your parcel on the official app or site instead."
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "bank_alert",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "Harbor Bank: Strange login on your account. Verify now at harborbank-secure.example or your account will be locked today.",
+    "options": [
+      "Scam: banks never send any text messages to their customers.",
+      "Legitimate: banks warn you about strange logins, so you should verify fast.",
+      "Legitimate: it uses the bank's real name, so it must be from the bank.",
+      "Scam: the link is not harborbank.example and it threatens to lock your account."
+    ],
+    "correct_index": 3,
+    "red_flags": [
+      "lookalike link",
+      "threat to lock account"
+    ],
+    "explanation": "The link is a fake copy of the bank's address, and the threat is there to scare you. Open the bank's app yourself to check."
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "govt_fine_refund",
+    "difficulty": "easy",
+    "brand_name": "National e-Services Portal",
+    "official_domain": "eservices-portal.example",
+    "message_text": "e-Services: You have a tax refund of $180. Claim it by today at eservices-refund.example/claim",
+    "options": [
+      "Scam: the link is not eservices-portal.example and it pushes you to claim today.",
+      "Scam: government services never give refunds to anyone.",
+      "Legitimate: refunds are good news, so there is no risk in clicking.",
+      "Legitimate: the amount is exact, which shows it came from the real portal."
+    ],
+    "correct_index": 0,
+    "red_flags": [
+      "lookalike link",
+      "deadline"
+    ],
+    "explanation": "A refund link that is not the official website is a trick to get your details. Type the official address yourself."
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "job_offer",
+    "difficulty": "easy",
+    "brand_name": "Northgate Logistics",
+    "official_domain": "northgatelogistics.example",
+    "message_text": "Northgate Logistics: Earn $300 a day from home! No experience needed. Reply YES and pay a $50 starter fee to begin.",
+    "options": [
+      "Scam: real companies never let people work from home.",
+      "Legitimate: it names a real-sounding company, so the job offer is real.",
+      "Scam: it promises easy high pay and asks you to pay a fee first.",
+      "Legitimate: replying YES is a normal way to apply for a job."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "too-good-to-be-true pay",
+      "upfront fee"
+    ],
+    "explanation": "Real jobs pay you; they do not ask you to pay first. Easy money for no experience is a warning sign."
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "telco_bill",
+    "difficulty": "easy",
+    "brand_name": "NovaTel",
+    "official_domain": "novatel.example",
+    "message_text": "NovaTel: Your bill is overdue. Pay $38 now at novatel-billing.example or your line will be cut in 1 hour.",
+    "options": [
+      "Scam: telcos never remind customers about unpaid bills.",
+      "Scam: the link is not novatel.example and it threatens to cut your line in 1 hour.",
+      "Legitimate: telcos do cut lines for unpaid bills, so paying fast is wise.",
+      "Legitimate: the bill amount looks normal, so the message is safe."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "lookalike link",
+      "threat"
+    ],
+    "explanation": "The payment link is not NovaTel's real website, and the 1-hour threat is meant to rush you. Check your bill in the official app."
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "prize_draw",
+    "difficulty": "easy",
+    "brand_name": "QuickBox",
+    "official_domain": "quickbox.example",
+    "message_text": "QuickBox: Congrats! You won a $500 voucher in our lucky draw. Enter your card details at quickbox-prize.example to claim.",
+    "options": [
+      "Scam: companies never run lucky draws for their customers.",
+      "Legitimate: winning a voucher is great news, so you should claim it quickly.",
+      "Legitimate: it congratulates you politely, which scammers never do.",
+      "Scam: it says you won a prize and asks for your card details to claim it."
+    ],
+    "correct_index": 3,
+    "red_flags": [
+      "surprise prize",
+      "asks for card details"
+    ],
+    "explanation": "A real prize never needs your card details. The link is also not QuickBox's real website."
+  },
+  {
+    "category": "sms",
+    "kind": "legit",
+    "scam_subtype": "appointment_reminder",
+    "difficulty": "easy",
+    "brand_name": "Maple Savings",
+    "official_domain": "maplesavings.example",
+    "message_text": "Maple Savings: Reminder of your branch appointment on 14 Mar at 10am. No reply needed. To change it, use the Maple Savings app.",
+    "options": [
+      "Legitimate: all reminders from banks are always safe to trust.",
+      "Scam: banks never book appointments with their customers.",
+      "Legitimate: it only reminds you of a booking and asks you for nothing.",
+      "Scam: saying 'no reply needed' is a trick to stop you checking."
+    ],
+    "correct_index": 2,
+    "red_flags": [],
+    "explanation": "It has no link, asks for no money or details, and tells you to use the official app. That is a normal reminder."
+  },
+  {
+    "category": "sms",
+    "kind": "legit",
+    "scam_subtype": "requested_otp",
+    "difficulty": "easy",
+    "brand_name": "Lion Trust Bank",
+    "official_domain": "liontrustbank.example",
+    "message_text": "Lion Trust Bank: Your OTP is 482915. It expires in 5 minutes. Never share this code with anyone, including bank staff.",
+    "options": [
+      "Legitimate: OTP messages can never be faked, so they are always safe.",
+      "Legitimate: it gives the code you asked for and warns you not to share it.",
+      "Scam: banks never send one-time codes by text message.",
+      "Scam: a 5-minute limit is a trick to rush you."
+    ],
+    "correct_index": 1,
+    "red_flags": [],
+    "explanation": "This is the code you asked for, and it reminds you never to share it. Keep the code to yourself."
+  },
+  {
+    "category": "sms",
+    "kind": "legit",
+    "scam_subtype": "delivery_notice",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "SwiftParcel: Your parcel will arrive tomorrow between 9am and 1pm. Track it at swiftparcel.example/track. Nothing to pay.",
+    "options": [
+      "Legitimate: every message that gives a delivery time is real.",
+      "Scam: couriers never share tracking links by text.",
+      "Scam: a delivery time window is used to rush you.",
+      "Legitimate: the link is on swiftparcel.example and it asks for no payment."
+    ],
+    "correct_index": 3,
+    "red_flags": [],
+    "explanation": "The link matches the official website and nothing is asked of you. It is a normal delivery update."
+  },
+  {
+    "category": "sms",
+    "kind": "legit",
+    "scam_subtype": "delivery_notice",
+    "difficulty": "easy",
+    "brand_name": "QuickBox",
+    "official_domain": "quickbox.example",
+    "message_text": "QuickBox: Your order was delivered to your door. Thank you for shopping! Questions? Visit quickbox.example/help",
+    "options": [
+      "Legitimate: it only says your order arrived, and the link is on quickbox.example.",
+      "Legitimate: thanking you for shopping proves it came from QuickBox.",
+      "Scam: delivery messages with a help link are always fake.",
+      "Scam: it does not say your name, so it must be a scam."
+    ],
+    "correct_index": 0,
+    "red_flags": [],
+    "explanation": "It just tells you about a delivery and the link matches QuickBox's real website. Nothing is asked of you."
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "is_this_you_video",
+    "difficulty": "easy",
+    "brand_name": "FriendSphere",
+    "official_domain": "friendsphere.example",
+    "message_text": "Hey, is this you in this video?? 😮 friendsphere-video.example/watch (log in to watch)",
+    "options": [
+      "Scam: the link is not friendsphere.example and it asks you to log in.",
+      "Scam: friends never send each other videos on social media.",
+      "Legitimate: it comes from a friend's account, so the link is safe.",
+      "Legitimate: you need to log in to watch videos, so this is normal."
+    ],
+    "correct_index": 0,
+    "red_flags": [
+      "lookalike link",
+      "asks you to log in"
+    ],
+    "explanation": "This fake login page steals your password. Your friend's account may have been hacked. Ask them another way."
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "friend_money_request",
+    "difficulty": "easy",
+    "brand_name": "Chirply",
+    "official_domain": "chirply.example",
+    "message_text": "Chirply message from your friend Mei: I'm stuck overseas and lost my wallet! Please buy a $100 gift card and send me the code. Don't call, my phone is broken.",
+    "options": [
+      "Scam: friends never message each other on Chirply.",
+      "Legitimate: it is from your friend's account, so it must really be Mei.",
+      "Scam: it asks for gift card codes and stops you from calling to check.",
+      "Legitimate: lost wallets happen, so helping quickly is the kind thing to do."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "asks for gift cards",
+      "stops you from checking"
+    ],
+    "explanation": "Scammers who take over an account ask friends for gift cards. Call Mei on her usual number before doing anything."
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "fake_giveaway",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "BazaarHub Giveaway! 🎁 Share this post and pay $5 delivery at bazaarhub-gifts.example to get a free phone!",
+    "options": [
+      "Scam: shops never run giveaways on social media.",
+      "Legitimate: $5 is a small price to pay for a free phone.",
+      "Legitimate: the post uses the BazaarHub name and a gift emoji.",
+      "Scam: a free prize needs a fee, paid on a link that is not bazaarhub.example."
+    ],
+    "correct_index": 3,
+    "red_flags": [
+      "pay to get a prize",
+      "lookalike link"
+    ],
+    "explanation": "A real free gift does not ask you to pay. The link is also not BazaarHub's real website."
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "fake_support",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "Harbor Bank Support here 👋 We saw your complaint. Send us your card number and PIN in this chat so we can fix it.",
+    "options": [
+      "Scam: banks never reply to complaints on social media.",
+      "Scam: real support never asks for your card number and PIN.",
+      "Legitimate: it replies to your complaint, so it must be the bank.",
+      "Legitimate: the friendly wave emoji shows a real support team."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "asks for PIN"
+    ],
+    "explanation": "No real bank asks for your PIN. Fake support accounts watch for complaints and then message people."
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "fake_login_page",
+    "difficulty": "easy",
+    "brand_name": "Chirply",
+    "official_domain": "chirply.example",
+    "message_text": "Chirply Security: Your account will be closed today. Log in at chirply-verify.example to keep it.",
+    "options": [
+      "Scam: Chirply never sends any messages to its users.",
+      "Scam: the link is not chirply.example and it threatens to close your account.",
+      "Legitimate: security teams warn you when there is a problem.",
+      "Legitimate: it gives you a way to keep your account, so it is helpful."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "lookalike link",
+      "threat"
+    ],
+    "explanation": "The login link is a fake copy of Chirply's address. Open the Chirply app yourself to check your account."
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "account_takeover_phish",
+    "difficulty": "easy",
+    "brand_name": "FriendSphere",
+    "official_domain": "friendsphere.example",
+    "message_text": "Your friend Ali: Please vote for me in a contest! Log in with your FriendSphere account here: friendsphere-vote.example",
+    "options": [
+      "Scam: people never ask friends to vote in contests online.",
+      "Legitimate: Ali is your friend, so his links are always safe.",
+      "Scam: it asks you to log in on a site that is not friendsphere.example.",
+      "Legitimate: voting for a friend is harmless and quick."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "lookalike link",
+      "asks you to log in"
+    ],
+    "explanation": "Fake 'vote for me' pages steal your login, then message your friends from your account. Check with Ali another way."
+  },
+  {
+    "category": "social_media",
+    "kind": "legit",
+    "scam_subtype": "official_announcement",
+    "difficulty": "easy",
+    "brand_name": "Chirply",
+    "official_domain": "chirply.example",
+    "message_text": "Chirply: We added dark mode! Turn it on in Settings, then Display. Learn more at chirply.example/news",
+    "options": [
+      "Legitimate: it shares news, asks for nothing and links to chirply.example.",
+      "Legitimate: all posts about new features are safe to trust.",
+      "Scam: apps never post about their new features.",
+      "Scam: telling you to open Settings is a trick to steal your account."
+    ],
+    "correct_index": 0,
+    "red_flags": [],
+    "explanation": "It only shares news, the link matches Chirply's real website, and it asks for nothing."
+  },
+  {
+    "category": "social_media",
+    "kind": "legit",
+    "scam_subtype": "security_tip_post",
+    "difficulty": "easy",
+    "brand_name": "FriendSphere",
+    "official_domain": "friendsphere.example",
+    "message_text": "FriendSphere tip: Turn on two-step login in Settings to keep your account safe. We will never ask for your password in a message.",
+    "options": [
+      "Legitimate: posts that mention safety always come from the real app.",
+      "Scam: safety tips are a trick to make you trust scammers.",
+      "Scam: asking you to change settings means hackers are involved.",
+      "Legitimate: it gives a safety tip and asks you for nothing."
+    ],
+    "correct_index": 3,
+    "red_flags": [],
+    "explanation": "It is a helpful tip with no link and no request for your details."
+  },
+  {
+    "category": "social_media",
+    "kind": "legit",
+    "scam_subtype": "promo_post_no_login",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "BazaarHub: Our year-end sale starts 1 Dec with up to 30% off. Shop in the BazaarHub app or at bazaarhub.example. No sign-up needed.",
+    "options": [
+      "Legitimate: sale posts with big discounts are always real.",
+      "Legitimate: it shares a sale, links to bazaarhub.example and asks for no details.",
+      "Scam: shops never announce sales on social media.",
+      "Scam: a 30% discount is too good to be true."
+    ],
+    "correct_index": 1,
+    "red_flags": [],
+    "explanation": "It points you to the official app or website and asks for nothing. A normal sale post."
+  },
+  {
+    "category": "social_media",
+    "kind": "legit",
+    "scam_subtype": "official_announcement",
+    "difficulty": "easy",
+    "brand_name": "Horizon Mobile",
+    "official_domain": "horizonmobile.example",
+    "message_text": "Horizon Mobile: Our app will be down for an update on 5 Apr from 1am to 3am. No action needed. Thank you for your patience.",
+    "options": [
+      "Legitimate: polite thanks at the end prove it is real.",
+      "Scam: companies never tell customers about app updates.",
+      "Legitimate: it gives update news with no link and no request.",
+      "Scam: saying 'no action needed' is a trick to make you relax."
+    ],
+    "correct_index": 2,
+    "red_flags": [],
+    "explanation": "It just tells you about an update. There is no link and nothing for you to do."
+  },
+  {
+    "category": "email",
+    "kind": "scam",
+    "scam_subtype": "fake_invoice",
+    "difficulty": "easy",
+    "brand_name": "Northgate Logistics",
+    "official_domain": "northgatelogistics.example",
+    "message_text": "From: accounts@northgate-billing.example\nSubject: Unpaid invoice\n\nHi, your invoice #4471 for $820 is overdue. Please pay today at northgate-billing.example/pay to avoid a late fee.",
+    "options": [
+      "Scam: companies never send invoices by email.",
+      "Scam: the sender and link are not northgatelogistics.example and it rushes you to pay.",
+      "Legitimate: it has an invoice number, so it must be real.",
+      "Legitimate: late fees are normal, so paying today is sensible."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "lookalike sender",
+      "rush to pay"
+    ],
+    "explanation": "The email and link use a fake copy of the company's address. Check invoices with the company using contact details you already know."
+  },
+  {
+    "category": "email",
+    "kind": "scam",
+    "scam_subtype": "verify_account",
+    "difficulty": "easy",
+    "brand_name": "Maple Savings",
+    "official_domain": "maplesavings.example",
+    "message_text": "From: alerts@maple-savings-help.example\nSubject: Verify your account\n\nDear customer, we need to check your details. Click maple-savings-help.example/verify and enter your password within 24 hours.",
+    "options": [
+      "Scam: banks never email their customers about anything.",
+      "Legitimate: banks check details now and then, so this is normal.",
+      "Legitimate: giving you 24 hours shows it is not rushing you.",
+      "Scam: the link is not maplesavings.example and it asks for your password."
+    ],
+    "correct_index": 3,
+    "red_flags": [
+      "lookalike link",
+      "asks for password"
+    ],
+    "explanation": "Banks never ask for your password by email, and the link is not the bank's real website."
+  },
+  {
+    "category": "email",
+    "kind": "scam",
+    "scam_subtype": "fake_prize",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "From: rewards@bazaarhub-winner.example\nSubject: You won!\n\nCongratulations! You won a $1,000 BazaarHub voucher. Reply with your full name, address and bank account number to claim.",
+    "options": [
+      "Scam: it says you won a big prize and asks for your bank account number.",
+      "Scam: shops never give vouchers to their customers.",
+      "Legitimate: it uses the BazaarHub name for the voucher, so it is real.",
+      "Legitimate: they need your address to send the voucher to you."
+    ],
+    "correct_index": 0,
+    "red_flags": [
+      "surprise prize",
+      "asks for bank details"
+    ],
+    "explanation": "A real prize never needs your bank account number. The sender is also not BazaarHub's real address."
+  },
+  {
+    "category": "email",
+    "kind": "scam",
+    "scam_subtype": "boss_impersonation",
+    "difficulty": "easy",
+    "brand_name": "Northgate Logistics",
+    "official_domain": "northgatelogistics.example",
+    "message_text": "From: David Lim <david.lim.ceo@northgate-ceo.example>\nSubject: Urgent favour\n\nHi, I'm in a meeting. Please buy 5 gift cards of $100 each and email me the codes. I'll pay you back later.",
+    "options": [
+      "Scam: bosses never email their staff during meetings.",
+      "Legitimate: it is from your boss, so you should do it quickly.",
+      "Scam: it asks for gift card codes from an address that is not northgatelogistics.example.",
+      "Legitimate: he promises to pay you back, so you won't lose money."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "asks for gift cards",
+      "lookalike sender"
+    ],
+    "explanation": "Scammers pretend to be the boss and ask for gift cards. Check with your boss in person or by phone first."
+  },
+  {
+    "category": "email",
+    "kind": "scam",
+    "scam_subtype": "unexpected_attachment",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "From: notice@swiftparcel-docs.example\nSubject: Delivery failed\n\nWe could not deliver your parcel. Open the attached zip file and print the label inside to get your parcel.",
+    "options": [
+      "Scam: couriers never tell you when a delivery fails.",
+      "Scam: the sender is not swiftparcel.example and it asks you to open a zip file.",
+      "Legitimate: printing a label is a normal step for parcels.",
+      "Legitimate: zip files are just smaller files, so they are safe."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "unexpected attachment",
+      "lookalike sender"
+    ],
+    "explanation": "Unexpected attachments can hold harmful software. The sender is not SwiftParcel's real address, so don't open it."
+  },
+  {
+    "category": "email",
+    "kind": "scam",
+    "scam_subtype": "lookalike_sender",
+    "difficulty": "easy",
+    "brand_name": "Lion Trust Bank",
+    "official_domain": "liontrustbank.example",
+    "message_text": "From: service@liontrustbnak.example\nSubject: New payee added\n\nA new payee was added to your account. If this was not you, log in at liontrustbnak.example to cancel it.",
+    "options": [
+      "Scam: banks never tell you when a payee is added.",
+      "Legitimate: it lets you cancel the payee, which shows the bank cares.",
+      "Legitimate: the bank name is spelled almost right, which is close enough.",
+      "Scam: 'liontrustbnak' swaps two letters, so it is not liontrustbank.example."
+    ],
+    "correct_index": 3,
+    "red_flags": [
+      "lookalike sender",
+      "lookalike link"
+    ],
+    "explanation": "Look closely: 'bnak' is not 'bank'. Open the bank's app yourself instead of using the link."
+  },
+  {
+    "category": "email",
+    "kind": "legit",
+    "scam_subtype": "monthly_statement",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "From: statements@harborbank.example\nSubject: Your March statement is ready\n\nHi Tan Wei, your March statement is ready. Open the Harbor Bank app to view it. We never ask for your PIN by email.",
+    "options": [
+      "Legitimate: it comes from harborbank.example and tells you to use the app yourself.",
+      "Legitimate: every email that uses your name is real.",
+      "Scam: banks never send emails about statements.",
+      "Scam: telling you to use the app is a trick to steal your login."
+    ],
+    "correct_index": 0,
+    "red_flags": [],
+    "explanation": "The sender matches the bank's real website, there is no link, and it asks for nothing."
+  },
+  {
+    "category": "email",
+    "kind": "legit",
+    "scam_subtype": "order_confirmation",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "From: orders@bazaarhub.example\nSubject: Order #20931 confirmed\n\nThanks for your order of 1 water bottle ($12). It will arrive in 3 days. Track it at bazaarhub.example/orders",
+    "options": [
+      "Legitimate: all order emails with an order number are real.",
+      "Scam: shops never send order emails.",
+      "Legitimate: it matches bazaarhub.example and asks for no payment or details.",
+      "Scam: tracking links in emails are always fake."
+    ],
+    "correct_index": 2,
+    "red_flags": [],
+    "explanation": "The sender and link match BazaarHub's real website, and it only confirms an order you made."
+  },
+  {
+    "category": "email",
+    "kind": "legit",
+    "scam_subtype": "requested_password_reset",
+    "difficulty": "easy",
+    "brand_name": "Chirply",
+    "official_domain": "chirply.example",
+    "message_text": "From: no-reply@chirply.example\nSubject: Reset your password\n\nYou asked to reset your password. Use this link within 1 hour: chirply.example/reset. If you did not ask, ignore this email.",
+    "options": [
+      "Legitimate: any password reset email is safe to click.",
+      "Legitimate: you asked for it, and the link is on chirply.example.",
+      "Scam: a 1-hour time limit always means it is a scam.",
+      "Scam: apps never let you reset a password by email."
+    ],
+    "correct_index": 1,
+    "red_flags": [],
+    "explanation": "You asked for this reset and the link matches Chirply's real website. If you did not ask, just ignore it."
+  },
+  {
+    "category": "email",
+    "kind": "legit",
+    "scam_subtype": "hr_announcement",
+    "difficulty": "easy",
+    "brand_name": "Northgate Logistics",
+    "official_domain": "northgatelogistics.example",
+    "message_text": "From: hr@northgatelogistics.example\nSubject: Office closed on 25 Dec\n\nHi team, the office will be closed on 25 Dec for Christmas. Have a good break!",
+    "options": [
+      "Legitimate: it is from northgatelogistics.example and only shares news.",
+      "Legitimate: emails about holidays are always real.",
+      "Scam: HR never emails all staff at once.",
+      "Scam: it has no link, so it must be hiding something."
+    ],
+    "correct_index": 0,
+    "red_flags": [],
+    "explanation": "The sender matches the company's real address, and it only shares news. Nothing is asked of you."
+  }
+]

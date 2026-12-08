@@ -21,6 +21,24 @@ TEST_DB_NAME = "scamsense_test"
 LOCAL_URL = "postgresql+psycopg2://scamsense:scamsense@localhost:5433/scamsense"
 
 
+def fake_call_ai(system, user, model):
+    """Fake AI for the call simulator: a polite caller, and a judge that says details were given
+    when the transcript has a hidden number. Records every prompt in fake_call_ai.prompts."""
+    import json
+
+    from app.ai import call_sim
+
+    fake_call_ai.prompts.append(user)
+    if system == call_sim.JUDGE_SYSTEM:
+        gave = "Learner:" in user and call_sim.HIDDEN in user.split("Learner:", 1)[1]
+        return json.dumps({"gave_details": gave, "what_they_gave": ["a code"] if gave else [],
+                           "red_flags": ["asks for a code"], "good_moves": [], "tip": "Hang up."})
+    return json.dumps({"line": "Hello, this is your bank calling.", "hang_up": False})
+
+
+fake_call_ai.prompts = []
+
+
 @pytest.fixture(scope="session")
 def engine():
     url = make_url(os.getenv("TEST_DATABASE_URL", LOCAL_URL))
@@ -51,6 +69,12 @@ def client(Session, monkeypatch):
     # Never call the real AI from tests (your .env may hold real keys): with no key, tests
     # fill from the pool. Tests of the live path switch it on with a fake pipeline.
     monkeypatch.setattr(config, "LLM_API_KEYS", [])
+    # The phone call simulator gets a fake caller and judge (see fake_call_ai).
+    from app.ai import call_sim
+
+    monkeypatch.setattr(call_sim, "available", lambda: True)
+    monkeypatch.setattr(call_sim, "_ask", fake_call_ai)
+    fake_call_ai.prompts = []
     def _get_db():
         db = Session()
         try:
@@ -66,12 +90,12 @@ def client(Session, monkeypatch):
 
 @pytest.fixture()
 def questions(Session):
-    """Seed placeholder questions: 8 scam + 5 legit in every enabled category."""
+    """Seed placeholder backup-bank questions: 8 scam + 5 legit in every enabled category."""
     from app.db import Question
 
     with Session() as db:
         for cat in config.ENABLED_CATEGORIES:
             for kind, n in (("scam", 8), ("legit", 5)):
                 for i in range(n):
-                    db.add(Question(**build(cat, kind, i), generator_model="test", status="approved"))
+                    db.add(Question(**build(cat, kind, i), generator_model="backup", status="approved"))
         db.commit()

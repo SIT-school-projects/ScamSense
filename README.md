@@ -35,11 +35,14 @@ uvicorn app.main:app --reload          # http://localhost:8000
 ```
 Tables are created automatically on startup.
 
-### Filling the fallback question pool (A)
-Tests generate their questions live; this pool is only the fallback when the AI is slow or down. Needs `LLM_PROVIDER=groq`, `LLM_API_KEY` (or several keys in `LLM_API_KEYS`), `LLM_MODEL_GENERATE` and `LLM_MODEL_CHECK` in `.env` (models are listed in `docs/QUESTIONS.md`). The script writes to whatever `DATABASE_URL` points at, so check it first (Neon = the live site).
+### Questions: live AI, backup bank, AI pool (A)
+Tests generate their questions live with the AI. If a question isn't ready after 20 s, the test uses the hand-written **backup bank** (`data/backup_questions.json`, 10 per category). Load it into the database once (safe to re-run):
 ```powershell
-python -m scripts.generate_pool --category sms --target 20 --dry-run   # try it, saves nothing
-python -m scripts.generate_pool --target 20 --workers 5                # every category, saved
+python -m scripts.seed_backup
+```
+`scripts/generate_pool.py` fills an AI question pool that tests no longer use (it's for spot-checks and evidence). Needs `LLM_PROVIDER=groq`, `LLM_API_KEY` (or several keys in `LLM_API_KEYS`), `LLM_MODEL_GENERATE` and `LLM_MODEL_CHECK` in `.env` (models are listed in `docs/QUESTIONS.md`). Scripts write to whatever `DATABASE_URL` points at, so check it first (Neon = the live site).
+```powershell
+python -m scripts.generate_pool --category sms --target 20 --workers 5 --dry-run   # try it, saves nothing
 ```
 The same `LLM_*` values, including all keys in `LLM_API_KEYS`, must also be set in Render: learner tests and the admin "Generate live" page both call the AI live.
 

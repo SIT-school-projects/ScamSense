@@ -117,7 +117,7 @@ class GenerationError(RuntimeError):
 
 
 def build_recipe(category: str | None = None, difficulty: str | None = None, kind: str | None = None) -> dict:
-    category = category or random.choice(config.ENABLED_CATEGORIES)
+    category = category or random.choice(config.MCQ_CATEGORIES)
     if category not in SUBTYPES:
         raise ValueError(f"No recipes for category {category!r}")
     kind = kind or random.choice(["scam", "legit"])
