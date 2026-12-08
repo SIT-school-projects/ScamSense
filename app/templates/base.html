@@ -1,41 +1,84 @@
 <!doctype html>
-<html lang="en">
+{% set theme = theme_of(request) %}
+<html lang="en" data-theme="{{ theme }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}ScamSense{% endblock %}</title>
   <link rel="stylesheet" href="/static/css/style.css">
+  {% block head_scripts %}<script src="/static/js/transitions.js"></script>{% endblock %}
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
-  <header class="site-header">
-    <nav class="site-nav container" aria-label="Main">
-      <a class="brand" href="/">ScamSense</a>
-      <ul class="nav-links">
-        {% if not user %}
-        <li><a href="/">Home</a></li>
-        <li><a href="/login">Log in</a></li>
-        <li><a href="/register">Register</a></li>
-        {% elif user.role == "admin" %}
-        <li><a href="/admin">Admin</a></li>
-        <li><a href="/admin/generate">Generate live</a></li>
-        <li><button id="logout" type="button" class="button--link">Log out</button></li>
-        {% else %}
-        <li><a href="/dashboard">Dashboard</a></li>
-        <li><a href="/certificate">Certificate</a></li>
-        <li><button id="logout" type="button" class="button--link">Log out</button></li>
-        {% endif %}
-      </ul>
-    </nav>
-  </header>
 
-  <main id="main" tabindex="-1" class="container {% block container_class %}{% endblock %}" data-page="{% block page_id %}{% endblock %}" {% block main_attrs %}{% endblock %}>
-    {% block content %}{% endblock %}
-  </main>
+  {# The app is drawn inside a small browser window. The tab strip and address
+     bar are decoration (aria-hidden); the back/forward/reload buttons work. #}
+  <div class="browser">
+    <div class="browser__tabs" aria-hidden="true">
+      <span class="browser__dots"><span></span><span></span><span></span></span>
+      <span class="browser__tab"><span class="browser__favicon">S</span><span class="browser__tab-title">{{ self.title() }}</span></span>
+    </div>
+
+    <div class="browser__toolbar">
+      {% block browser_controls %}
+      <div class="browser__controls">
+        <button type="button" class="browser__btn" id="browser-back" aria-label="Back">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" class="browser__btn" id="browser-forward" aria-label="Forward">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" class="browser__btn" id="browser-reload" aria-label="Reload page">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M19 12a7 7 0 1 1-2.05-4.95M19 4v4h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      {% endblock %}
+      <p class="browser__address" aria-hidden="true">
+        <span class="browser__site-icon">i</span>
+        <span class="browser__host">{{ request.url.netloc if request else "scamsense" }}</span><span class="browser__path">{{ request.url.path if request and request.url.path != "/" else "" }}</span>
+      </p>
+      {% block theme_picker %}
+      <p class="theme-picker">
+        <label for="theme-select">Theme</label>
+        <select id="theme-select" name="theme">
+          {% for key, label in THEMES.items() %}<option value="{{ key }}"{% if key == theme_of(request) %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </p>
+      {% endblock %}
+      <span class="browser__loading" aria-hidden="true"></span>
+    </div>
+
+    <div class="browser__viewport">
+      <header class="site-header">
+        <nav class="site-nav container" aria-label="Main">
+          <a class="brand" href="/">ScamSense</a>
+          <ul class="nav-links">
+            {% if not user %}
+            <li><a href="/">Home</a></li>
+            <li><a href="/login">Log in</a></li>
+            <li><a href="/register">Register</a></li>
+            {% elif user.role == "admin" %}
+            <li><a href="/admin">Admin</a></li>
+            <li><a href="/admin/generate">Generate live</a></li>
+            <li><button id="logout" type="button" class="button--link">Log out</button></li>
+            {% else %}
+            <li><a href="/dashboard">Dashboard</a></li>
+            <li><a href="/certificate">Certificate</a></li>
+            <li><button id="logout" type="button" class="button--link">Log out</button></li>
+            {% endif %}
+          </ul>
+        </nav>
+      </header>
+
+      <main id="main" tabindex="-1" class="container {% block container_class %}{% endblock %}" data-page="{% block page_id %}{% endblock %}" {% block main_attrs %}{% endblock %}>
+        {% block content %}{% endblock %}
+      </main>
+
+      <footer class="site-footer">Training aid — certificate reflects course completion. When unsure, contact your bank or the official source directly.</footer>
+    </div>
+  </div>
 
   <div id="live" aria-live="polite" class="visually-hidden"></div>
-
-  <footer class="site-footer">Training aid — certificate reflects course completion. When unsure, contact your bank or the official source directly.</footer>
 
   {% block category_names_json %}<script type="application/json" id="category-names">{{ category_names | default({}) | tojson }}</script>{% endblock %}
   {% block scripts %}<script type="module" src="/static/js/main.js"></script>{% endblock %}

@@ -29,23 +29,49 @@
    Code       .code-box (org code / certificate code display), pre
 */
 
+/* ---------- Themes ----------
+   <html data-theme="system|light|dark|contrast"> is set by the server from the
+   "theme" cookie (pages.py). Colours are light-dark(<light>, <dark>) pairs, so
+   color-scheme picks the side: "system" follows the device setting.
+   Every text/background pair is at least 4.5:1 in both modes. */
+:root, [data-theme="system"] { color-scheme: light dark; }
+[data-theme="light"], [data-theme="contrast"] { color-scheme: light; }
+[data-theme="dark"] { color-scheme: dark; }
+
 /* ---------- Palette ---------- */
 :root {
-  --text: #1a1a1a;          /* on #ffffff: ~17:1 */
-  --bg: #ffffff;
-  --muted: #555555;         /* on #ffffff: ~7.5:1 */
-  --border: #c4c7cc;
-  --surface: #f5f6f8;       /* --text on it: ~16:1 */
-  --accent: #0b57d0;        /* links/buttons; on #ffffff: ~6.6:1 */
-  --accent-dark: #0842a0;
-  --focus: #0b57d0;
+  --text: light-dark(#1a1a1a, #e8eaed);      /* ~17:1 / ~13:1 */
+  --bg: light-dark(#ffffff, #1e2127);
+  --muted: light-dark(#555555, #a9b0bb);     /* ~7.5:1 / ~7.6:1 */
+  --border: light-dark(#c4c7cc, #444b56);
+  --surface: light-dark(#f5f6f8, #262a31);
+  --accent: light-dark(#0b57d0, #8ab4f8);    /* links/buttons; ~6.6:1 / ~8:1 */
+  --accent-dark: light-dark(#0842a0, #aecbfa);
+  --on-accent: light-dark(#ffffff, #10131a); /* text on accent buttons */
+  --focus: light-dark(#0b57d0, #8ab4f8);
+  --selected-bg: light-dark(#eef3fd, #1f2c44);
+  --control-border: light-dark(#767676, #8a919b); /* >= 3:1 control boundary */
+  --disabled-fg: light-dark(#4a4a4a, #b4b9c0);
+  --disabled-bg: light-dark(#e0e0e0, #33373e);
+  --disabled-border: light-dark(#bdbdbd, #4a505a);
 
-  --ok-fg: #1b5e20;         /* valid / pass / correct */
-  --ok-bg: #e8f5e9;
-  --warn-fg: #6d4c00;       /* expired / locked */
-  --warn-bg: #fff4d6;
-  --bad-fg: #b71c1c;        /* not found / fail / incorrect */
-  --bad-bg: #fdecea;
+  --ok-fg: light-dark(#1b5e20, #81c995);     /* valid / pass / correct */
+  --ok-bg: light-dark(#e8f5e9, #16291c);
+  --warn-fg: light-dark(#6d4c00, #fdd663);   /* expired / locked */
+  --warn-bg: light-dark(#fff4d6, #2e2610);
+  --bad-fg: light-dark(#b71c1c, #f28b82);    /* not found / fail / incorrect */
+  --bad-bg: light-dark(#fdecea, #3a1d1c);
+
+  /* Browser window chrome and the desktop behind it */
+  --desk: light-dark(#e9edf3, #121418);
+  --desk-glow-1: light-dark(#dfe8fb, #1b2540);
+  --desk-glow-2: light-dark(#e6f2ea, #142a1d);
+  --chrome: light-dark(#dfe4ec, #2b3038);
+  --chrome-hover: light-dark(#e3e7ee, #353b45);
+  --chrome-icon: light-dark(#3c4350, #c4c9d1);
+  --chrome-idle: light-dark(#c4c9d1, #4a505a);
+  --window-border: light-dark(#b9c0cb, #444b56);
+  --window-shadow: light-dark(rgba(20, 30, 50, 0.16), rgba(0, 0, 0, 0.5));
 
   --radius: 6px;
   --font: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -60,13 +86,16 @@ html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   min-height: 100vh;
-  display: flex;
-  flex-direction: column;
+  padding: 1.5rem;
   font-family: var(--font);
   font-size: 1rem;
   line-height: 1.5;
   color: var(--text);
-  background: var(--bg);
+  /* The desktop behind the browser window */
+  background: radial-gradient(circle at 20% 0%, var(--desk-glow-1) 0, transparent 45%),
+              radial-gradient(circle at 90% 100%, var(--desk-glow-2) 0, transparent 40%),
+              var(--desk);
+  background-attachment: fixed;
   overflow-wrap: break-word;
 }
 
@@ -155,7 +184,7 @@ pre {
 .nav-links a { font-weight: 600; }
 .nav-links a[aria-current="page"] { text-decoration-thickness: 3px; }
 
-.site-footer, body > footer {
+.site-footer {
   margin-top: 2rem;
   padding: 1rem;
   border-top: 1px solid var(--border);
@@ -173,7 +202,7 @@ button, .button {
   font: inherit;
   font-weight: 600;
   line-height: 1.2;
-  color: #ffffff;
+  color: var(--on-accent);
   background: var(--accent);
   border: 2px solid var(--accent);
   border-radius: var(--radius);
@@ -181,7 +210,7 @@ button, .button {
   text-align: center;
   cursor: pointer;
 }
-button:hover, .button:hover { background: var(--accent-dark); border-color: var(--accent-dark); color: #ffffff; }
+button:hover, .button:hover { background: var(--accent-dark); border-color: var(--accent-dark); color: var(--on-accent); }
 
 .button--secondary, button.button--secondary {
   color: var(--accent);
@@ -200,12 +229,12 @@ button:hover, .button:hover { background: var(--accent-dark); border-color: var(
 }
 .button--link:hover, button.button--link:hover { color: var(--accent-dark); background: none; }
 
-/* Disabled: grey with dark text (#4a4a4a on #e0e0e0 ~ 7:1) */
+/* Disabled: grey with dark text (~7:1 light, ~6.5:1 dark) */
 button[disabled], .button[aria-disabled="true"],
 button[disabled]:hover, .button[aria-disabled="true"]:hover {
-  color: #4a4a4a;
-  background: #e0e0e0;
-  border-color: #bdbdbd;
+  color: var(--disabled-fg);
+  background: var(--disabled-bg);
+  border-color: var(--disabled-border);
   cursor: not-allowed;
 }
 
@@ -296,7 +325,7 @@ button[disabled]:hover, .button[aria-disabled="true"]:hover {
 }
 .option input { margin-top: 0.3rem; flex: 0 0 auto; width: 1.1rem; height: 1.1rem; }
 .option:hover { border-color: var(--accent); }
-.option:has(input:checked) { border-color: var(--accent); background: #eef3fd; }
+.option:has(input:checked) { border-color: var(--accent); background: var(--selected-bg); }
 .option:has(input:disabled) { cursor: default; }
 
 .option--correct, .option--correct:hover {
@@ -326,7 +355,7 @@ input[type="search"], select, textarea {
   font: inherit;
   color: var(--text);
   background: var(--bg);
-  border: 2px solid #767676; /* 4.5:1 on white for the control boundary */
+  border: 2px solid var(--control-border);
   border-radius: var(--radius);
 }
 textarea { min-height: 5rem; resize: vertical; }
@@ -510,3 +539,278 @@ tbody tr:last-child td { border-bottom: 0; }
 }
 .skip-link:focus { top: 0.5rem; }
 #main:focus { outline: none; }
+
+/* =====================================================================
+   Browser window (base.html)
+   .browser > .browser__tabs, .browser__toolbar, .browser__viewport
+   The tab strip and address bar are decoration; the address bar shows the
+   real host and path so learners practise reading the domain. It uses a
+   neutral "i" icon, not a padlock: a padlock does not mean a site is safe.
+   ===================================================================== */
+.browser {
+  display: flex;
+  flex-direction: column;
+  max-width: 1100px;
+  min-height: calc(100vh - 3rem);
+  margin: 0 auto;
+  background: var(--bg);
+  border: 1px solid var(--window-border);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 18px 48px var(--window-shadow);
+  overflow: clip;
+  view-transition-name: browser;
+}
+.browser:has(.container.wide) { max-width: 1400px; }
+
+.browser__tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+  padding: 0.5rem 0.75rem 0;
+  background: var(--chrome);
+}
+.browser__dots { display: flex; gap: 0.45rem; padding-bottom: 0.7rem; }
+.browser__dots span { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; }
+.browser__dots span:nth-child(2) { background: #febc2e; }
+.browser__dots span:nth-child(3) { background: #28c840; }
+.browser__tab {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  max-width: 18rem;
+  padding: 0.45rem 0.9rem;
+  background: var(--surface);
+  border-radius: 8px 8px 0 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  view-transition-name: browser-tab;
+}
+.browser__tab-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.browser__favicon {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.65rem;
+  font-weight: 800;
+}
+
+.browser__toolbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.75rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.browser__controls { display: flex; gap: 0.15rem; flex: 0 0 auto; }
+.browser__btn, button.browser__btn {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  min-height: 40px;
+  height: 40px;
+  padding: 0;
+  color: var(--chrome-icon);
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+button.browser__btn:hover { color: var(--text); background: var(--chrome-hover); border: 0; }
+button.browser__btn[disabled], button.browser__btn[disabled]:hover { color: var(--chrome-idle); background: transparent; border: 0; }
+.browser__controls--idle .browser__btn::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--chrome-idle);
+}
+
+.browser__address {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0.4rem 0.85rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  overflow: hidden;
+  view-transition-name: browser-address;
+}
+.browser__site-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin-right: 0.5rem;
+  border: 1.5px solid var(--muted);
+  border-radius: 50%;
+  color: var(--muted);
+  font: 700 0.7rem/1 Georgia, serif;
+}
+.browser__host { font-weight: 700; color: var(--text); }
+.browser__path { color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
+
+/* Loading bar under the toolbar while the next page loads (main.js adds .is-loading) */
+.browser__loading {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 3px;
+  width: 0;
+  background: var(--accent);
+  opacity: 0;
+}
+.browser.is-loading .browser__loading { opacity: 1; animation: browser-load 1.6s cubic-bezier(0.2, 0.7, 0.3, 1) forwards; }
+
+.browser__viewport {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.browser__viewport .site-header { background: var(--bg); view-transition-name: site-nav; }
+.browser__viewport .site-footer { margin-top: auto; }
+.browser__viewport main { padding-bottom: 2rem; }
+#main { view-transition-name: page; }
+
+@media (max-width: 600px) {
+  /* On phones the window fills the screen and keeps only the address bar. */
+  body { padding: 0; }
+  .browser { min-height: 100vh; border: 0; border-radius: 0; box-shadow: none; }
+  .browser__tabs { display: none; }
+  .browser__btn, button.browser__btn { width: 36px; min-height: 36px; height: 36px; }
+  .browser__controls #browser-forward, .browser__controls--idle .browser__btn:nth-child(2) { display: none; }
+}
+
+/* =====================================================================
+   Page transitions (cross-document View Transitions; browsers without
+   support simply load the next page, with the fade-in fallback below).
+   The window, tab, address bar and nav stay put; only the page content
+   slides. Going back (main.js adds the "back" type) slides the other way.
+   ===================================================================== */
+@view-transition { navigation: auto; }
+
+::view-transition-group(*) { animation-duration: 320ms; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+::view-transition-old(page) { animation: page-out 180ms ease-in both; }
+::view-transition-new(page) { animation: page-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+html:active-view-transition-type(back)::view-transition-old(page) { animation-name: page-out-back; }
+html:active-view-transition-type(back)::view-transition-new(page) { animation-name: page-in-back; }
+::view-transition-old(browser-address), ::view-transition-new(browser-address),
+::view-transition-old(browser-tab), ::view-transition-new(browser-tab) { animation-duration: 220ms; }
+
+@supports not (view-transition-name: none) {
+  #main { animation: page-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+}
+
+@keyframes page-out      { to   { opacity: 0; transform: translateX(-24px); } }
+@keyframes page-in       { from { opacity: 0; transform: translateX(32px); } }
+@keyframes page-out-back { to   { opacity: 0; transform: translateX(24px); } }
+@keyframes page-in-back  { from { opacity: 0; transform: translateX(-32px); } }
+@keyframes browser-load  { 0% { width: 0; } 60% { width: 70%; } 100% { width: 92%; } }
+
+/* =====================================================================
+   In-page motion: content that appears after a request (next test
+   question, feedback, tab switch, generate panels) rises in gently.
+   ===================================================================== */
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes pop  { 0% { transform: scale(0.96); } 60% { transform: scale(1.02); } 100% { transform: none; } }
+
+[role="tabpanel"]:not([hidden]),
+#test-questions > *, .qreview, .panel,
+.error-box, .notice, .success-box, .stat-card, .cat-row {
+  animation: rise 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.cat-list > :nth-child(2), .stats > :nth-child(2), .panels > :nth-child(2) { animation-delay: 60ms; }
+.cat-list > :nth-child(3), .stats > :nth-child(3), .panels > :nth-child(3) { animation-delay: 120ms; }
+.cat-list > :nth-child(4), .stats > :nth-child(4), .panels > :nth-child(4) { animation-delay: 180ms; }
+.cat-list > :nth-child(n+5), .stats > :nth-child(n+5) { animation-delay: 220ms; }
+
+.option--correct { animation: pop 360ms ease-out; }
+.option, .button, button, [role="tab"], input, select, textarea {
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+
+/* Respect reduced-motion settings: no slides, rises or loading animation. */
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* =====================================================================
+   High contrast theme: black on white, stronger borders and 112.5% text,
+   for learners with low vision (the spec targets elderly learners too).
+   ===================================================================== */
+[data-theme="contrast"] {
+  font-size: 112.5%;
+  --text: #000000;
+  --bg: #ffffff;
+  --muted: #1a1a1a;
+  --border: #000000;
+  --surface: #ffffff;
+  --accent: #0033cc;          /* ~10:1 on white */
+  --accent-dark: #001a80;
+  --on-accent: #ffffff;
+  --focus: #000000;
+  --selected-bg: #dde6ff;
+  --control-border: #000000;
+  --disabled-fg: #000000;
+  --disabled-bg: #d6d6d6;
+  --disabled-border: #000000;
+  --ok-fg: #004d00;  --ok-bg: #e6ffe6;
+  --warn-fg: #4d3300; --warn-bg: #fff3c4;
+  --bad-fg: #8b0000; --bad-bg: #ffecec;
+  --desk: #ffffff; --desk-glow-1: #ffffff; --desk-glow-2: #ffffff;
+  --chrome: #ffffff; --chrome-hover: #e6e6e6; --chrome-icon: #000000; --chrome-idle: #6b6b6b;
+  --window-border: #000000; --window-shadow: transparent;
+}
+[data-theme="contrast"] .browser { border-width: 2px; }
+[data-theme="contrast"] .browser__toolbar,
+[data-theme="contrast"] .browser__tab { border: 2px solid #000000; }
+[data-theme="contrast"] .qcard, [data-theme="contrast"] .cat-row,
+[data-theme="contrast"] .stat-card, [data-theme="contrast"] .panel,
+[data-theme="contrast"] .table-wrap { border-width: 2px; }
+[data-theme="contrast"] a { text-decoration-thickness: 2px; }
+[data-theme="contrast"] :focus-visible { outline-width: 4px; }
+
+/* ---------- Theme picker (browser toolbar) ---------- */
+.theme-picker { display: flex; align-items: center; gap: 0.4rem; flex: 0 0 auto; margin: 0; }
+.theme-picker label { font-size: 0.85rem; font-weight: 600; color: var(--chrome-icon); }
+.theme-picker select {
+  display: inline-block;
+  width: auto;
+  min-height: 40px;
+  padding: 0.3rem 0.5rem;
+  font-size: 0.9rem;
+  border-width: 1px;
+  border-radius: 999px;
+  background: var(--bg);
+}
+@media (max-width: 600px) {
+  .theme-picker label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+  .theme-picker select { min-height: 36px; max-width: 7.5rem; }
+}
+
+/* Theme switches cross-fade instead of sliding (main.js adds the "theme" type). */
+@keyframes vt-fade-out { to { opacity: 0; } }
+@keyframes vt-fade-in { from { opacity: 0; } }
+html:active-view-transition-type(theme)::view-transition-old(*) { animation: vt-fade-out 260ms ease both; }
+html:active-view-transition-type(theme)::view-transition-new(*) { animation: vt-fade-in 260ms ease both; }
+html:active-view-transition-type(theme)::view-transition-group(*) { animation-duration: 0s; }
