@@ -491,6 +491,27 @@ tbody tr:last-child td { border-bottom: 0; }
 }
 .stat-card__label { margin: 0; color: var(--muted); font-size: 0.875rem; font-weight: 600; }
 .stat-card__value { margin: 0.25rem 0 0; font-size: 1.5rem; font-weight: 700; overflow-wrap: anywhere; }
+/* Admin overview: always 2x2 on narrow screens, one row of 4 when there is room (9 Dec). */
+.stats--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 48rem) { .stats--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* ---------- Admin toolbar and learner table (9 Dec) ---------- */
+.admin-toolbar { margin: 0.25rem 0 0; }
+.admin-toolbar .code-box { margin: 0; }
+.admin-toolbar__spacer { flex: 1 1 auto; }
+.learner-search { display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: center; }
+.learner-search input { flex: 1 1 16rem; max-width: 28rem; }
+.sort-button {
+  all: unset;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+}
+.sort-button:focus-visible { outline: 3px solid var(--focus, currentColor); outline-offset: 2px; }
+.sort-button::after { content: " \2195"; color: var(--muted); font-weight: 400; }
+th[aria-sort="ascending"] .sort-button::after { content: " \2191"; color: inherit; }
+th[aria-sort="descending"] .sort-button::after { content: " \2193"; color: inherit; }
 
 /* ---------- Generate live panels ---------- */
 .panels {

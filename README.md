@@ -46,6 +46,15 @@ python -m scripts.generate_pool --category sms --target 20 --workers 5 --dry-run
 ```
 The same `LLM_*` values, including all keys in `LLM_API_KEYS`, must also be set in Render: learner tests and the admin "Generate live" page both call the AI live.
 
+### Demo data for the admin dashboard
+Fills a "Demo School" organisation (`DEMO-2026`) with 20 sample learners: 12 certified, 3 partway, 3 trained only and 2 not started, with activity over the last 14 days. It needs the backup bank loaded first. It writes to whatever `DATABASE_URL` points at, so it prints the target (password hidden) and asks before writing.
+```powershell
+python -m scripts.seed_backup
+python -m scripts.seed_demo_org                    # prints a random password at the end
+python -m scripts.seed_demo_org --password <pick one> --reset   # recreate the demo learners
+```
+Log in as `demo-admin@demo.example` to see the dashboard. Learners are `learner01@demo.example` to `learner20@demo.example` with the same password. Running it again changes nothing; `--reset` only deletes that org's `@demo.example` learners and their data.
+
 ## Run tests
 Needs the local database running (`docker compose up -d`). Tests use a separate database, `scamsense_test`, which they create themselves.
 ```powershell

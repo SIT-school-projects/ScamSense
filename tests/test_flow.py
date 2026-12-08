@@ -390,9 +390,11 @@ def test_org_register_and_admin_scope(client, Session, questions):
     assert summary["learners"] == 1 and summary["org_code"] == code
     sms = next(c for c in summary["categories"] if c["category"] == "sms")
     assert sms["training_completed"] == 1 and sms["attempts"] == 1 and sms["pass_rate"] == 0.0
-    assert summary["weakest_category"] == "sms"
+    # only one category attempted: not enough data to call one "weakest" (9 Dec)
+    assert summary["weakest_category"] is None
     rows = client.get("/api/admin/learners").json()["learners"]
     assert [r["email"] for r in rows] == ["in@example.com"]
+    assert rows[0]["last_active"] is not None
     csv_text = client.get("/api/admin/export.csv")
     assert csv_text.status_code == 200 and "in@example.com" in csv_text.text and "out@example.com" not in csv_text.text
 
