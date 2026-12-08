@@ -14,14 +14,14 @@ import logging
 import random
 import time
 from concurrent.futures import ThreadPoolExecutor
-from datetime import timedelta
+from datetime import date, timedelta
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
 from app import config
-from app.ai import pipeline, validators
-from app.db import Question, TestAttempt, UserQuestionSeen, utcnow
+from app.ai import generator, pipeline, validators
+from app.db import Advisory, Question, TestAttempt, UserQuestionSeen, utcnow
 
 log = logging.getLogger(__name__)
 
@@ -48,10 +48,50 @@ def plan_kinds() -> list[str]:
     return kinds
 
 
+def _advisory_date(row: Advisory) -> date:
+    return row.published_date or row.fetched_at.date()
+
+
+def plan_trending(db: Session, category: str, kinds: list[str]) -> dict[int, int]:
+    """Which slots follow a real advisory: {slot: advisory_id}. Only scam slots (at most
+    TRENDING_SLOTS_PER_TEST), only advisories of this category from the last TRENDING_MAX_AGE_DAYS,
+    newest first, none twice. Empty when nothing fits. No network."""
+    scam_slots = [i for i, k in enumerate(kinds) if k == "scam"]
+    if not scam_slots or config.TRENDING_SLOTS_PER_TEST <= 0:
+        return {}
+    oldest = date.today() - timedelta(days=config.TRENDING_MAX_AGE_DAYS)
+    rows = [r for r in db.scalars(select(Advisory).where(Advisory.category == category))
+            if (r.content or {}).get("en") and _advisory_date(r) >= oldest]
+    rows.sort(key=lambda r: (_advisory_date(r), r.fetched_at), reverse=True)
+    n = min(config.TRENDING_SLOTS_PER_TEST, len(scam_slots), len(rows))
+    return dict(zip(random.sample(scam_slots, n), (r.id for r in rows[:n])))
+
+
+def _hint_for(session_factory: sessionmaker, advisory_id: int | None) -> str | None:
+    if advisory_id is None:
+        return None
+    with session_factory() as db:
+        row = db.get(Advisory, advisory_id)
+        content = (row.content or {}).get("en") if row else None
+    return generator.advisory_hint_text(content) if content else None
+
+
 def start_filling(session_factory: sessionmaker, attempt_id: int, kinds: list[str]) -> None:
-    """Start one background thread per slot. Returns at once."""
+    """Start one background thread per slot. Returns at once. Up to 2 scam slots follow a real
+    advisory (see plan_trending); a failure there just means normal slots."""
+    trending: dict[int, int] = {}
+    try:
+        with session_factory() as db:
+            attempt = db.get(TestAttempt, attempt_id)
+            if attempt is not None:
+                trending = plan_trending(db, attempt.category, kinds)
+    except Exception:
+        log.exception("could not plan trending slots for attempt %s", attempt_id)
     for slot, kind in enumerate(kinds):
-        _spawn(_fill_slot, session_factory, attempt_id, slot, kind)
+        if slot in trending:
+            _spawn(_fill_slot, session_factory, attempt_id, slot, kind, trending[slot])
+        else:
+            _spawn(_fill_slot, session_factory, attempt_id, slot, kind)
 
 
 def _spawn(fn, *args) -> None:
@@ -59,8 +99,13 @@ def _spawn(fn, *args) -> None:
     _executor.submit(fn, *args)
 
 
-def _fill_slot(session_factory: sessionmaker, attempt_id: int, slot: int, kind: str) -> None:
+def _fill_slot(session_factory: sessionmaker, attempt_id: int, slot: int, kind: str,
+               advisory_id: int | None = None) -> None:
     try:
+        hint = _hint_for(session_factory, advisory_id)
+        if hint is None:
+            advisory_id = None
+        extra = {"advisory_id": advisory_id, "advisory_hint": hint} if hint else {}
         deadline = None
         for _ in range(MAX_PASSES):
             if deadline is not None and time.monotonic() >= deadline:
@@ -72,7 +117,7 @@ def _fill_slot(session_factory: sessionmaker, attempt_id: int, slot: int, kind: 
                 category, lang, siblings = attempt.category, attempt.lang or "en", _sibling_texts(db, attempt)
             if deadline is None:
                 deadline = time.monotonic() + slot_timeout(lang)
-            trace = pipeline.run_pipeline(category=category, kind=kind, existing_texts=siblings, lang=lang)
+            trace = pipeline.run_pipeline(category=category, kind=kind, existing_texts=siblings, lang=lang, **extra)
             if trace["approved"] and _save_live(session_factory, attempt_id, slot, trace):
                 return
         with session_factory() as db:
@@ -114,7 +159,7 @@ def _save_live(session_factory: sessionmaker, attempt_id: int, slot: int, trace:
             red_flags=q.get("red_flags", []), explanation=q.get("explanation", ""),
             difficulty=q.get("difficulty", "medium"), generator_model=trace["generator_model"],
             checker_model=c["model"], checker_agrees=c["agrees"], status="live",
-            lang=_lang_of_attempt(attempt),
+            lang=_lang_of_attempt(attempt), advisory_id=recipe.get("advisory_id"),
         )
         db.add(row)
         db.flush()

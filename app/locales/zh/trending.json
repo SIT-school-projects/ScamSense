@@ -1,0 +1,5 @@
+{
+  "trending.note": "这道题根据 {source} 在 {date} 通报的真实骗局编写。",
+  "trending.note_nodate": "这道题根据 {source} 通报的真实骗局编写。",
+  "trending.link": "阅读官方警示"
+}

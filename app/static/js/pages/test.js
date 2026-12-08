@@ -10,7 +10,7 @@
 // arrives as its own conversation. #test-questions holds only the progress line.
 import { api, errorText } from "../lib/api.js";
 import { appKind, optionText } from "../lib/apps.js";
-import { t } from "../lib/i18n.js";
+import { formatDate, t } from "../lib/i18n.js";
 import { subjectOf } from "../lib/message.js";
 import { loginUrl } from "../lib/nav.js";
 import { createShell, replyCards } from "../ui/apps.js";
@@ -37,6 +37,23 @@ let shell = null;
 function guard(event) {
   event.preventDefault();
   event.returnValue = "";
+}
+
+// "Based on a real scam reported by <source> on <date>" with a link to the official advisory.
+// Only shown after the answer, when the question followed a stored advisory.
+function sourceNote(source) {
+  if (!source || typeof source.advisory_url !== "string" || !/^https?:\/\//i.test(source.advisory_url)) return null;
+  const host = String(source.source_host || "");
+  const note = source.published_date
+    ? t("trending.note", { source: host, date: formatDate(source.published_date) })
+    : t("trending.note_nodate", { source: host });
+  return el(
+    "p",
+    { class: "muted trending-note" },
+    note,
+    " ",
+    el("a", { href: source.advisory_url, target: "_blank", rel: "noopener noreferrer" }, t("trending.link")),
+  );
 }
 
 function showStartMessage(...children) {
@@ -331,6 +348,7 @@ function runAttempt(attemptId, total) {
       correctText ? el("p", {}, el("strong", {}, t("testpage.correct_answer")), " ", correctText) : null,
       flags.length > 0 ? [el("h4", {}, t("testpage.red_flags")), el("ul", {}, flags.map((f) => el("li", {}, f)))] : null,
       el("p", {}, el("strong", {}, t("testpage.why")), " ", result.explanation ?? ""),
+      sourceNote(result.source),
       last
         ? el("p", { class: "score" }, el("strong", {}, t("testpage.final_score", { score: result.score, total })), " ",
             el("span", { class: ["status", result.passed ? "status--ok" : "status--bad"] }, result.passed ? t("testpage.passed") : t("testpage.failed")))

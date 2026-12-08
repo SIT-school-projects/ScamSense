@@ -78,6 +78,8 @@ class Question(Base):
     # 'approved' (pool) | 'rejected' | 'flagged' | 'live' (made for one learner's test, never reused)
     status: Mapped[str] = mapped_column(String(10), default="approved", index=True)
     lang: Mapped[str] = mapped_column(String(8), default="en", server_default="en", index=True)  # en|zh|ms|ta
+    # The stored advisory a live question follows (Advisory.id), or None. Plain int, no FK: advisories may be pruned.
+    advisory_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
@@ -180,4 +182,5 @@ def init_db() -> None:
         conn.execute(text("ALTER TABLE test_attempts ADD COLUMN IF NOT EXISTS kinds JSON"))
         conn.execute(text("ALTER TABLE questions ADD COLUMN IF NOT EXISTS lang VARCHAR(8) NOT NULL DEFAULT 'en'"))
         conn.execute(text("ALTER TABLE test_attempts ADD COLUMN IF NOT EXISTS lang VARCHAR(8) NOT NULL DEFAULT 'en'"))
+        conn.execute(text("ALTER TABLE questions ADD COLUMN IF NOT EXISTS advisory_id INTEGER"))
         conn.execute(text("CREATE INDEX IF NOT EXISTS ix_questions_lang ON questions (lang)"))

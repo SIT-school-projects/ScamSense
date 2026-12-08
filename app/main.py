@@ -10,7 +10,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app import auth, config, i18n
 from app.db import init_db
 from app.limiter import limiter
-from app.routes import admin, advisories, calls, certificates, pages, tests, training
+from app.routes import admin, advisories, calls, certificates, check, pages, tests, training
 
 
 @asynccontextmanager
@@ -51,7 +51,7 @@ async def security_headers(request, call_next):
     return response
 
 
-for r in (auth, pages, advisories, training, tests, calls, certificates, admin):
+for r in (auth, pages, advisories, check, training, tests, calls, certificates, admin):
     app.include_router(r.router)
 
 

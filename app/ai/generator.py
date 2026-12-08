@@ -117,12 +117,17 @@ class GenerationError(RuntimeError):
 
 
 def build_recipe(category: str | None = None, difficulty: str | None = None, kind: str | None = None,
-                 lang: str = "en") -> dict:
+                 lang: str = "en", advisory_id: int | None = None, advisory_hint: str | None = None) -> dict:
     category = category or random.choice(config.MCQ_CATEGORIES)
     if category not in SUBTYPES:
         raise ValueError(f"No recipes for category {category!r}")
     kind = kind or random.choice(["scam", "legit"])
     subtype, groups = random.choice(list(SUBTYPES[category][kind].items()))
+    trending = kind == "scam" and bool(advisory_hint)  # only scam questions can follow a real scam
+    if trending:
+        # A real scam needs a stand-in brand of the same kind (a CPF scam needs the government
+        # portal, a bank scam a bank), or the trick doesn't fit and the model drifts.
+        groups = [brand_group_for(advisory_hint)] or groups
     brand_name, official_domain = random.choice(BRANDS[random.choice(groups)])
     traits = RED_FLAGS if kind == "scam" else SAFE_TRAITS
     return {
@@ -132,10 +137,58 @@ def build_recipe(category: str | None = None, difficulty: str | None = None, kin
         "difficulty": difficulty or random.choice(DIFFICULTIES),
         "brand_name": brand_name,
         "official_domain": official_domain,
-        "red_flags": random.sample(traits, random.randint(1, 2)),  # 1-2 per question (8 Dec)
+        # 1-2 per question (8 Dec). A question that follows a real scam uses that scam's own red flags.
+        "red_flags": (advisory_red_flags(advisory_hint) if trending else None)
+                     or random.sample(traits, random.randint(1, 2)),
         "persona": random.choice(PERSONAS),
         "lang": lang,
+        "advisory_id": advisory_id if trending else None,
+        "advisory_hint": advisory_hint if trending else None,
     }
+
+
+# Words in a real advisory -> the fictional brand group that can stand in for the impersonated party.
+_GROUP_WORDS = [
+    ("government", ("cpf", "singpass", "iras", "ica", "moh", "mom", "hdb", "police", "spf", "government",
+                    "ministry", "court", "immigration", "tax", "customs", "official")),
+    ("bank", ("bank", "dbs", "ocbc", "uob", "posb", "card", "account", "paynow", "transfer", "loan")),
+    ("courier", ("parcel", "delivery", "courier", "singpost", "package", "shipment")),
+    ("telco", ("singtel", "starhub", "m1", "telco", "mobile line", "sim card", "phone bill")),
+    ("employer", ("job", "task", "part-time", "work from home", "employ", "salary", "recruit")),
+    ("marketplace", ("carousell", "shopee", "lazada", "marketplace", "seller", "buyer", "e-commerce", "ticket")),
+    ("social", ("whatsapp", "telegram", "facebook", "instagram", "tiktok", "friend", "relative", "hijack")),
+]
+
+
+def brand_group_for(advisory_hint: str) -> str:
+    """The brand group whose words appear most in the advisory (ties: list order). Default: government."""
+    text = (advisory_hint or "").lower()
+    scores = [(sum(text.count(w) for w in words), -i, group) for i, (group, words) in enumerate(_GROUP_WORDS)]
+    best = max(scores)
+    return best[2] if best[0] > 0 else "government"
+
+
+def advisory_red_flags(advisory_hint: str | None) -> list[str]:
+    """Up to 2 red flags from the "Red flags:" line of advisory_hint_text(), or []."""
+    for line in (advisory_hint or "").splitlines():
+        if line.startswith("Red flags:"):
+            flags = [f.strip() for f in line[len("Red flags:"):].split(";") if f.strip()]
+            return flags[:2]
+    return []
+
+
+def advisory_hint_text(content: dict) -> str:
+    """The English title, scam type, summary and red flags of an advisory as one block of plain data."""
+    def clean(value, limit=400):
+        text = " ".join(str(value or "").replace("<<<", " ").replace(">>>", " ").split())
+        return text[:limit]
+
+    flags = content.get("red_flags") if isinstance(content.get("red_flags"), list) else []
+    lines = [f"Title: {clean(content.get('title'), 140)}", f"Scam type: {clean(content.get('scam_type'), 60)}",
+             f"Summary: {clean(content.get('summary'))}"]
+    if flags:
+        lines.append("Red flags: " + "; ".join(clean(f, 160) for f in flags[:4]))
+    return "\n".join(lines)
 
 
 _VERDICT_PREFIX = {"scam": validators.SCAM_PREFIX, "legit": validators.LEGIT_PREFIX,
@@ -162,17 +215,34 @@ def normalize_options(options):
     return out
 
 
+def _subtype_description(recipe: dict) -> str:
+    """With a real advisory, the real scam's trick replaces the subtype's description (otherwise the
+    model follows the subtype, e.g. a phone bill, and ignores the advisory)."""
+    if _advisory_block(recipe):
+        return "the trick of the real reported scam described under 'Real scam to imitate' below"
+    return SUBTYPE_DESCRIPTIONS[recipe["scam_subtype"]]
+
+
+def _advisory_block(recipe: dict) -> str:
+    hint = recipe.get("advisory_hint")
+    if not hint or recipe.get("kind") != "scam":
+        return ""
+    return prompts.ADVISORY_BLOCK.format(advisory_hint=hint, brand_name=recipe["brand_name"])
+
+
 def generate(recipe: dict) -> dict:
     """Call the generator model; return the full Question JSON (section 6). Raises GenerationError."""
     lang = recipe.get("lang") or "en"
     user = prompts.GENERATOR_USER.format(
-        category=recipe["category"], kind=recipe["kind"], subtype=recipe["scam_subtype"],
-        subtype_description=SUBTYPE_DESCRIPTIONS[recipe["scam_subtype"]],
+        category=recipe["category"], kind=recipe["kind"],
+        subtype="real_reported_scam" if _advisory_block(recipe) else recipe["scam_subtype"],
+        subtype_description=_subtype_description(recipe),
         difficulty=recipe["difficulty"], brand_name=recipe["brand_name"],
         official_domain=recipe["official_domain"], flags=", ".join(recipe["red_flags"]),
         persona=recipe["persona"],
         length_hint=prompts.length_hint(recipe["category"], validators.profile(lang)["length_factor"]),
         option_limit=validators.profile(lang)["option_limit"], language_block=prompts.language_block(lang),
+        advisory_block=_advisory_block(recipe),
     )
     with llm.language(lang):  # Chinese/Malay/Tamil go to Adaption's SEA-LION
         raw = complete(prompts.GENERATOR_SYSTEM, user, config.LLM_MODEL_GENERATE)

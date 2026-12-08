@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="/static/css/auth.css">
   <link rel="stylesheet" href="/static/css/dash.css">
   <link rel="stylesheet" href="/static/css/device.css">
-  <link rel="stylesheet" href="/static/css/loading.css">
+  <link rel="stylesheet" href="/static/css/loading.css">{% block head_extra %}{% endblock %}
   {% block head_scripts %}<script src="/static/js/transitions.js"></script>{% endblock %}
 </head>
 <body{% if browser %} class="has-browser"{% elif layout == "auth" %} class="has-auth"{% elif layout == "dash" %} class="has-dash"{% endif %}>
@@ -81,6 +81,7 @@
           <li><a href="/dashboard#testing">{{ t("nav.testing") }}</a></li>
           <li><a href="/certificate"{% if nav_active == "certificate" %} aria-current="page"{% endif %}>{{ t("nav.certificate") }}</a></li>
           <li><a href="/advisories"{% if nav_active == "advisories" %} aria-current="page"{% endif %}>{{ t("nav.advisories") }}</a></li>
+          <li><a href="/check"{% if check_active %} aria-current="page"{% endif %}>{{ t("check.nav") }}</a></li>
           {% endif %}
         </ul>
       </nav>
@@ -102,6 +103,7 @@
             {% block lang_picker %}<li>{{ lang_picker() }}</li>{% endblock %}
             {% if not user %}
             <li><a href="/advisories">{{ t("nav.advisories") }}</a></li>
+            <li><a href="/check"{% if check_active %} aria-current="page"{% endif %}>{{ t("check.nav") }}</a></li>
             <li><a class="button button--secondary" href="/login">{{ t("nav.login") }}</a></li>
             <li><a class="button" href="/register">{{ t("nav.register") }}</a></li>
             {% elif user.role == "admin" %}
@@ -112,6 +114,7 @@
             <li><a href="/dashboard">{{ t("nav.dashboard") }}</a></li>
             <li><a href="/certificate">{{ t("nav.certificate") }}</a></li>
             <li><a href="/advisories">{{ t("nav.advisories") }}</a></li>
+            <li><a href="/check"{% if check_active %} aria-current="page"{% endif %}>{{ t("check.nav") }}</a></li>
             <li><button id="logout" type="button" class="button--link">{{ t("nav.logout") }}</button></li>
             {% endif %}
           </ul>
