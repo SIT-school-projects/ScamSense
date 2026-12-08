@@ -196,7 +196,7 @@ async function load() {
   }
   if (status === 401) return; // redirecting to login
   if (status === 409) {
-    messageWithDashboardLink("This test has not been submitted yet");
+    messageWithDashboardLink("This test is not finished yet");
     return;
   }
   if (status === 403 || status === 404) {

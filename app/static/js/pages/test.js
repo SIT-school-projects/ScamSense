@@ -1,13 +1,18 @@
-// Test_Page: start an attempt, answer 5 questions, submit (Requirements 10.1–10.12).
-// An attempt is only started when the learner presses "Start test", never on load.
+// Test_Page (live tests, spec.md sections 3, 4 and 7, changed 8 Dec).
+// "Start test" creates an attempt; the AI writes the 5 questions in the background.
+// The page fetches one question at a time (polling while it is being written),
+// the learner answers it, sees feedback, then moves to the next. After the 5th
+// answer it links to the result page. An attempt only starts when the learner
+// presses "Start test", never on load.
 import { api, errorText } from "../lib/api.js";
 import { loginUrl } from "../lib/nav.js";
-import { answeredCount, buildAnswers, canSubmit } from "../lib/test_state.js";
 import { announce, clear, el, showError } from "../ui/dom.js";
 import { questionCard } from "../ui/question.js";
 
 const LOCKED_TEXT = "Complete training to unlock this test";
 const UNAVAILABLE_TEXT = "This test is not available right now. Please try again later.";
+const POLL_MS = 1500;
+const GIVE_UP_MS = 150000; // the server falls back to checked pool questions well before this
 
 const main = document.getElementById("main");
 const category = main ? main.dataset.category || "" : "";
@@ -17,6 +22,7 @@ const startMessage = document.getElementById("start-message");
 const questionsSection = document.getElementById("test-questions");
 
 const onUnauthorized = () => location.assign(loginUrl(location.pathname));
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function guard(event) {
   event.preventDefault();
@@ -34,8 +40,8 @@ async function start() {
   const path = `/api/tests/${encodeURIComponent(category)}/start`;
   const { ok, status, data } = await api("POST", path, undefined, { onUnauthorized });
 
-  if (ok && data && Array.isArray(data.questions) && data.questions.length > 0) {
-    renderAttempt(data);
+  if (ok && data && data.attempt_id) {
+    runAttempt(data.attempt_id, data.total || 5);
     return;
   }
   if (status === 401) return; // navigating to login
@@ -46,104 +52,169 @@ async function start() {
       el("p", {}, el("a", { href: `/training/${encodeURIComponent(category)}` }, "Go to training")),
     );
     announce(LOCKED_TEXT);
-    startButton.disabled = false;
-    return;
-  }
-  if (status === 503) {
+  } else if (status === 503) {
     showStartMessage(el("p", {}, UNAVAILABLE_TEXT));
     announce(UNAVAILABLE_TEXT);
-    startButton.disabled = false;
-    return;
+  } else {
+    // Network error, 429, 5xx or other 4xx: show the message; the Start button is the retry.
+    const text = ok ? errorText(500, null) : errorText(status, data);
+    clear(startMessage);
+    startMessage.appendChild(el("div", { class: "error-box", role: "alert" }, el("p", {}, text)));
+    announce(text);
   }
-  // Network error, 5xx or other 4xx: show the message; the Start button is the retry.
-  const text = ok ? errorText(500, null) : errorText(status, data);
-  clear(startMessage);
-  startMessage.appendChild(el("div", { class: "error-box", role: "alert" }, el("p", {}, text)));
-  announce(text);
   startButton.disabled = false;
 }
 
-function renderAttempt({ attempt_id: attemptId, questions }) {
-  const answers = new Map();
-  const total = questions.length;
-  let submitting = false;
+function runAttempt(attemptId, total) {
+  const base = `/api/tests/${encodeURIComponent(attemptId)}`;
+  let score = 0;
 
-  const counter = el("p", { class: "progress", "aria-live": "polite" });
-  const submitButton = el("button", { type: "button", disabled: true }, "Submit answers");
-  const message = el("div", { class: "form-message" });
+  startSection.hidden = true;
+  questionsSection.hidden = false;
+  window.addEventListener("beforeunload", guard);
 
-  function refresh() {
-    counter.textContent = `Answered ${answeredCount(questions, answers)} of ${total}`;
-    submitButton.disabled = submitting || !canSubmit(questions, answers);
+  function progressLine(n) {
+    return el("p", { class: "progress" }, `Question ${n + 1} of ${total}`, n > 0 ? ` · Score so far: ${score} of ${n}` : "");
   }
 
-  function setLocked(locked) {
-    for (const input of questionsSection.querySelectorAll('input[type="radio"]')) {
-      input.disabled = locked;
-    }
-  }
-
-  async function submit() {
-    if (submitting || !canSubmit(questions, answers)) return;
-    submitting = true;
-    setLocked(true);
-    refresh();
-    clear(message);
-
-    const { ok, status, data } = await api(
-      "POST",
-      `/api/tests/${encodeURIComponent(attemptId)}/submit`,
-      { answers: buildAnswers(questions, answers) },
-      { onUnauthorized },
+  // Fetch question n, waiting while the AI writes and checks it.
+  async function load(n) {
+    clear(questionsSection);
+    const waitText = el("p", { "aria-live": "polite" }, "Preparing your question…");
+    questionsSection.appendChild(progressLine(n));
+    questionsSection.appendChild(
+      el(
+        "div",
+        { class: "notice" },
+        waitText,
+        el("p", { class: "muted" }, "The AI is writing a new question just for you, and a second AI is checking the answer. This can take up to a minute."),
+      ),
     );
-    if (ok) {
-      window.removeEventListener("beforeunload", guard);
-      location.assign(`/result/${encodeURIComponent(attemptId)}`);
+    announce(`Preparing question ${n + 1}`);
+
+    const began = Date.now();
+    for (;;) {
+      const { ok, status, data } = await api("GET", `${base}/questions/${n}`, undefined, { onUnauthorized });
+      if (status === 200 && ok && data) {
+        showQuestion(n, data);
+        return;
+      }
+      if (status === 401) return;
+      if (status === 202 || status === 0) {
+        if (Date.now() - began > GIVE_UP_MS) break;
+        const seconds = Math.round((Date.now() - began) / 1000);
+        waitText.textContent = seconds >= 5 ? `Preparing your question… (${seconds} s)` : "Preparing your question…";
+        await sleep(POLL_MS);
+        continue;
+      }
+      // 404 (attempt replaced elsewhere), 409, 503 or 5xx
+      const text = status === 404 ? "This test was replaced by a newer one. Please start again." : errorText(status, data);
+      showError(questionsSection, text, status >= 500 && status !== 503 ? () => load(n) : null);
+      if (status === 404 || status === 503) addRestart();
       return;
     }
-    if (status === 401) return; // navigating to login
-
-    // Keep the answers and the leave-page guard; let the learner try again.
-    submitting = false;
-    setLocked(false);
-    refresh();
-    const text = errorText(status, data);
-    if (status === 0 || status >= 500) {
-      showError(message, text, submit);
-    } else {
-      message.appendChild(el("div", { class: "error-box", role: "alert" }, el("p", {}, text)));
-      announce(text);
-    }
+    showError(questionsSection, "This is taking longer than expected.", () => load(n));
   }
 
-  submitButton.addEventListener("click", submit);
+  function addRestart() {
+    window.removeEventListener("beforeunload", guard);
+    questionsSection.appendChild(
+      el("div", { class: "actions" }, el("a", { class: "button", href: location.pathname }, "Start again")),
+    );
+  }
 
-  clear(questionsSection);
-  questions.forEach((q, i) => {
-    const card = questionCard(q, {
-      name: `q-${q.id}`,
-      selectable: true,
-      legend: `Question ${i + 1} of ${total}`,
-    });
+  function showQuestion(n, q) {
+    let choice = null;
+    let sending = false;
+    const check = el("button", { type: "button", disabled: true }, "Check answer");
+    const message = el("div", { class: "form-message" });
+    const card = questionCard(q, { name: `q-${q.id}`, selectable: true, legend: `Question ${n + 1} of ${total}` });
+
     card.addEventListener("change", (event) => {
       const input = event.target;
       if (!(input instanceof HTMLInputElement) || input.type !== "radio") return;
-      answers.set(q.id, Number(input.value));
-      refresh();
+      choice = Number(input.value);
+      check.disabled = sending;
     });
-    questionsSection.appendChild(card);
-  });
-  questionsSection.appendChild(counter);
-  questionsSection.appendChild(message);
-  questionsSection.appendChild(el("div", { class: "actions" }, submitButton));
 
-  refresh();
-  window.addEventListener("beforeunload", guard);
-  startSection.hidden = true;
-  questionsSection.hidden = false;
-  const firstInput = questionsSection.querySelector('input[type="radio"]');
-  if (firstInput) firstInput.focus();
-  announce(`Test started. ${total} questions.`);
+    async function send() {
+      if (sending || choice === null) return;
+      sending = true;
+      check.disabled = true;
+      for (const input of card.querySelectorAll('input[type="radio"]')) input.disabled = true;
+      clear(message);
+      const { ok, status, data } = await api("POST", `${base}/answer`, { n, choice }, { onUnauthorized });
+      if (ok && data) {
+        showFeedback(n, q, data);
+        return;
+      }
+      if (status === 401) return;
+      sending = false;
+      for (const input of card.querySelectorAll('input[type="radio"]')) input.disabled = false;
+      check.disabled = choice === null;
+      const text = errorText(status, data);
+      if (status === 0 || status >= 500) showError(message, text, send);
+      else {
+        message.appendChild(el("div", { class: "error-box", role: "alert" }, el("p", {}, text)));
+        announce(text);
+      }
+    }
+    check.addEventListener("click", send);
+
+    clear(questionsSection);
+    questionsSection.appendChild(progressLine(n));
+    questionsSection.appendChild(card);
+    questionsSection.appendChild(message);
+    questionsSection.appendChild(el("div", { class: "actions" }, check));
+    const first = card.querySelector('input[type="radio"]');
+    if (first) first.focus();
+    announce(`Question ${n + 1} of ${total}`);
+  }
+
+  function showFeedback(n, q, result) {
+    if (result.correct) score += 1;
+    const flags = Array.isArray(result.red_flags) ? result.red_flags : [];
+    const last = Boolean(result.finished);
+    const next = last
+      ? el("a", { class: "button", href: `/result/${encodeURIComponent(attemptId)}` }, "See your result")
+      : el("button", { type: "button" }, "Next question");
+    if (last) {
+      window.removeEventListener("beforeunload", guard);
+    } else {
+      next.addEventListener("click", () => load(n + 1));
+    }
+    const label = result.correct ? "Correct" : "Incorrect";
+
+    clear(questionsSection);
+    questionsSection.appendChild(progressLine(n));
+    questionsSection.appendChild(
+      el(
+        "section",
+        { class: ["qreview", "stack", result.correct ? "qcard--correct" : "qcard--incorrect"] },
+        el("h2", { tabindex: "-1" }, `Question ${n + 1}: `,
+          el("span", { class: ["status", result.correct ? "status--ok" : "status--bad"] }, label)),
+        questionCard(q, {
+          name: `review-${n}`,
+          selectable: false,
+          highlightIndex: result.correct_index,
+          chosenIndex: result.chosen,
+          legend: `Question ${n + 1}`,
+        }),
+        el("p", {}, el("strong", {}, "Why: "), result.explanation ?? ""),
+        flags.length > 0 ? [el("h3", {}, "Red flags"), el("ul", {}, flags.map((f) => el("li", {}, f)))] : null,
+        last
+          ? el("p", { class: "score" }, el("strong", {}, `Final score: ${result.score} / ${total}`), " ",
+              el("span", { class: ["status", result.passed ? "status--ok" : "status--bad"] }, result.passed ? "PASSED" : "FAILED"))
+          : null,
+        el("div", { class: "actions" }, next),
+      ),
+    );
+    const heading = questionsSection.querySelector("h2");
+    if (heading) heading.focus();
+    announce(last ? `${label}. Final score ${result.score} out of ${total}.` : `${label}.`);
+  }
+
+  load(0);
 }
 
 if (startButton && startMessage && questionsSection && category) {
