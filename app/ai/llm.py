@@ -3,6 +3,7 @@
 Everything else calls only `complete(system, user, model) -> str`.
 """
 import re
+import threading
 import time
 
 import httpx
@@ -14,6 +15,12 @@ TIMEOUT_SECONDS = 60
 MAX_RETRIES = 5
 MAX_WAIT_SECONDS = 30  # cap on how long we wait when Groq asks us to slow down
 RETRY_STATUSES = {429, 500, 502, 503, 504}
+
+# Key rotation (LLM_API_KEYS). Each call takes the next key that Groq isn't rate-limiting;
+# a key that gets a 429 is rested for as long as Groq asks. Thread-safe for --workers.
+_key_lock = threading.Lock()
+_key_turn = 0
+_key_rested_until: dict[str, float] = {}
 
 
 class LLMError(RuntimeError):
@@ -28,7 +35,8 @@ def complete(system: str, user: str, model: str) -> str:
 
 
 def _groq_complete(system: str, user: str, model: str) -> str:
-    if not config.LLM_API_KEY:
+    keys = config.LLM_API_KEYS
+    if not keys:
         raise LLMError("LLM_API_KEY is not set")
     payload = {
         "model": model,
@@ -39,10 +47,13 @@ def _groq_complete(system: str, user: str, model: str) -> str:
         # Both our prompts demand JSON-only output; JSON mode enforces it.
         "response_format": {"type": "json_object"},
     }
-    headers = {"Authorization": f"Bearer {config.LLM_API_KEY}"}
-
     last_error = None
-    for attempt in range(MAX_RETRIES):
+    tries = MAX_RETRIES + len(keys) - 1  # one extra try per extra key
+    for attempt in range(tries):
+        key, wait = _take_key(keys)
+        if wait > 0:
+            time.sleep(min(wait, MAX_WAIT_SECONDS))
+        headers = {"Authorization": f"Bearer {key}"}
         try:
             resp = httpx.post(GROQ_URL, json=payload, headers=headers, timeout=TIMEOUT_SECONDS)
         except httpx.HTTPError as exc:
@@ -53,12 +64,31 @@ def _groq_complete(system: str, user: str, model: str) -> str:
             if resp.status_code not in RETRY_STATUSES:
                 raise LLMError(f"Groq error {resp.status_code}: {resp.text[:300]}")
             last_error = LLMError(f"Groq error {resp.status_code}: {resp.text[:300]}")
-            if resp.status_code == 429 and attempt < MAX_RETRIES - 1:
-                time.sleep(_rate_limit_wait(resp, attempt))
+            if resp.status_code == 429:
+                _rest_key(key, _rate_limit_wait(resp, attempt))  # next try uses another key, or waits
                 continue
-        if attempt < MAX_RETRIES - 1:
-            time.sleep(2 ** attempt)  # 1s, 2s, 4s, 8s backoff
-    raise LLMError(f"Groq request failed after {MAX_RETRIES} attempts: {last_error}")
+        if attempt < tries - 1:
+            time.sleep(2 ** min(attempt, 3))  # 1s, 2s, 4s, 8s backoff
+    raise LLMError(f"Groq request failed after {attempt + 1} attempts: {last_error}")
+
+
+def _take_key(keys: list[str]) -> tuple[str, float]:
+    """Next key in turn that isn't resting, and 0. If all are resting: the one free soonest, and the wait."""
+    global _key_turn
+    with _key_lock:
+        now = time.monotonic()
+        for i in range(len(keys)):
+            key = keys[(_key_turn + i) % len(keys)]
+            if _key_rested_until.get(key, 0) <= now:
+                _key_turn = (_key_turn + i + 1) % len(keys)
+                return key, 0.0
+        key = min(keys, key=lambda k: _key_rested_until.get(k, 0))
+        return key, _key_rested_until[key] - now
+
+
+def _rest_key(key: str, seconds: float) -> None:
+    with _key_lock:
+        _key_rested_until[key] = time.monotonic() + seconds
 
 
 def _rate_limit_wait(resp: httpx.Response, attempt: int) -> float:

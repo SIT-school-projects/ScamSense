@@ -13,6 +13,10 @@ for _prefix in ("postgres://", "postgresql://"):
 SECRET_KEY = os.getenv("SECRET_KEY", "")
 LLM_PROVIDER = os.getenv("LLM_PROVIDER", "")
 LLM_API_KEY = os.getenv("LLM_API_KEY", "")
+# Optional: several keys, comma-separated, for faster offline pool generation (llm.py rotates
+# through them). Falls back to LLM_API_KEY, so a server with only that set works unchanged.
+LLM_API_KEYS = [k.strip() for k in os.getenv("LLM_API_KEYS", "").split(",") if k.strip()] or (
+    [LLM_API_KEY] if LLM_API_KEY else [])
 LLM_MODEL_GENERATE = os.getenv("LLM_MODEL_GENERATE", "")
 LLM_MODEL_CHECK = os.getenv("LLM_MODEL_CHECK", "")
 BASE_URL = os.getenv("BASE_URL", "http://localhost:8000")
