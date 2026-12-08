@@ -114,7 +114,7 @@ def _save_live(session_factory: sessionmaker, attempt_id: int, slot: int, trace:
             red_flags=q.get("red_flags", []), explanation=q.get("explanation", ""),
             difficulty=q.get("difficulty", "medium"), generator_model=trace["generator_model"],
             checker_model=c["model"], checker_agrees=c["agrees"], status="live",
-            lang=_lang_of_attempt(attempt),
+            lang=_lang_of_attempt(attempt), flag_tags=pipeline.flag_tags(trace),
         )
         db.add(row)
         db.flush()

@@ -18,6 +18,10 @@
       "lookalike link",
       "rush to pay"
     ],
+    "flag_tags": [
+      "lookalike domain",
+      "artificial urgency"
+    ],
     "explanation": "The link is not SwiftParcel's real website, and the message rushes you to pay. Check your parcel on the official app or site instead."
   },
   {
@@ -38,6 +42,10 @@
     "red_flags": [
       "lookalike link",
       "threat to lock account"
+    ],
+    "flag_tags": [
+      "lookalike domain",
+      "threat of account closure or penalty"
     ],
     "explanation": "The link is a fake copy of the bank's address, and the threat is there to scare you. Open the bank's app yourself to check."
   },
@@ -60,6 +68,10 @@
       "lookalike link",
       "deadline"
     ],
+    "flag_tags": [
+      "lookalike domain",
+      "artificial urgency"
+    ],
     "explanation": "A refund link that is not the official website is a trick to get your details. Type the official address yourself."
   },
   {
@@ -80,6 +92,9 @@
     "red_flags": [
       "too-good-to-be-true pay",
       "upfront fee"
+    ],
+    "flag_tags": [
+      "too-good-to-be-true reward"
     ],
     "explanation": "Real jobs pay you; they do not ask you to pay first. Easy money for no experience is a warning sign."
   },
@@ -102,6 +117,10 @@
       "lookalike link",
       "threat"
     ],
+    "flag_tags": [
+      "lookalike domain",
+      "threat of account closure or penalty"
+    ],
     "explanation": "The payment link is not NovaTel's real website, and the 1-hour threat is meant to rush you. Check your bill in the official app."
   },
   {
@@ -123,6 +142,10 @@
       "surprise prize",
       "asks for card details"
     ],
+    "flag_tags": [
+      "too-good-to-be-true reward",
+      "payment request by link"
+    ],
     "explanation": "A real prize never needs your card details. The link is also not QuickBox's real website."
   },
   {
@@ -141,6 +164,7 @@
     ],
     "correct_index": 2,
     "red_flags": [],
+    "flag_tags": [],
     "explanation": "It has no link, asks for no money or details, and tells you to use the official app. That is a normal reminder."
   },
   {
@@ -159,6 +183,7 @@
     ],
     "correct_index": 1,
     "red_flags": [],
+    "flag_tags": [],
     "explanation": "This is the code you asked for, and it reminds you never to share it. Keep the code to yourself."
   },
   {
@@ -177,6 +202,7 @@
     ],
     "correct_index": 3,
     "red_flags": [],
+    "flag_tags": [],
     "explanation": "The link matches the official website and nothing is asked of you. It is a normal delivery update."
   },
   {
@@ -195,6 +221,7 @@
     ],
     "correct_index": 0,
     "red_flags": [],
+    "flag_tags": [],
     "explanation": "It just tells you about a delivery and the link matches QuickBox's real website. Nothing is asked of you."
   },
   {
@@ -215,6 +242,10 @@
     "red_flags": [
       "lookalike link",
       "asks you to log in"
+    ],
+    "flag_tags": [
+      "lookalike domain",
+      "request for OTP or password"
     ],
     "explanation": "This fake login page steals your password. Your friend's account may have been hacked. Ask them another way."
   },
@@ -237,6 +268,9 @@
       "asks for gift cards",
       "stops you from checking"
     ],
+    "flag_tags": [
+      "request for gift cards or bank transfer"
+    ],
     "explanation": "Scammers who take over an account ask friends for gift cards. Call Mei on her usual number before doing anything."
   },
   {
@@ -258,6 +292,10 @@
       "pay to get a prize",
       "lookalike link"
     ],
+    "flag_tags": [
+      "too-good-to-be-true reward",
+      "payment request by link"
+    ],
     "explanation": "A real free gift does not ask you to pay. The link is also not BazaarHub's real website."
   },
   {
@@ -277,6 +315,9 @@
     "correct_index": 1,
     "red_flags": [
       "asks for PIN"
+    ],
+    "flag_tags": [
+      "request for OTP or password"
     ],
     "explanation": "No real bank asks for your PIN. Fake support accounts watch for complaints and then message people."
   },
@@ -299,6 +340,10 @@
       "lookalike link",
       "threat"
     ],
+    "flag_tags": [
+      "threat of account closure or penalty",
+      "lookalike domain"
+    ],
     "explanation": "The login link is a fake copy of Chirply's address. Open the Chirply app yourself to check your account."
   },
   {
@@ -320,6 +365,10 @@
       "lookalike link",
       "asks you to log in"
     ],
+    "flag_tags": [
+      "lookalike domain",
+      "request for OTP or password"
+    ],
     "explanation": "Fake 'vote for me' pages steal your login, then message your friends from your account. Check with Ali another way."
   },
   {
@@ -338,6 +387,7 @@
     ],
     "correct_index": 0,
     "red_flags": [],
+    "flag_tags": [],
     "explanation": "It only shares news, the link matches Chirply's real website, and it asks for nothing."
   },
   {
@@ -356,6 +406,7 @@
     ],
     "correct_index": 3,
     "red_flags": [],
+    "flag_tags": [],
     "explanation": "It is a helpful tip with no link and no request for your details."
   },
   {
@@ -374,6 +425,7 @@
     ],
     "correct_index": 1,
     "red_flags": [],
+    "flag_tags": [],
     "explanation": "It points you to the official app or website and asks for nothing. A normal sale post."
   },
   {
@@ -392,6 +444,7 @@
     ],
     "correct_index": 2,
     "red_flags": [],
+    "flag_tags": [],
     "explanation": "It just tells you about an update. There is no link and nothing for you to do."
   },
   {
@@ -412,6 +465,10 @@
     "red_flags": [
       "lookalike sender",
       "rush to pay"
+    ],
+    "flag_tags": [
+      "lookalike domain",
+      "payment request by link"
     ],
     "explanation": "The email and link use a fake copy of the company's address. Check invoices with the company using contact details you already know."
   },
@@ -434,6 +491,10 @@
       "lookalike link",
       "asks for password"
     ],
+    "flag_tags": [
+      "lookalike domain",
+      "request for OTP or password"
+    ],
     "explanation": "Banks never ask for your password by email, and the link is not the bank's real website."
   },
   {
@@ -454,6 +515,9 @@
     "red_flags": [
       "surprise prize",
       "asks for bank details"
+    ],
+    "flag_tags": [
+      "too-good-to-be-true reward"
     ],
     "explanation": "A real prize never needs your bank account number. The sender is also not BazaarHub's real address."
   },
@@ -476,6 +540,10 @@
       "asks for gift cards",
       "lookalike sender"
     ],
+    "flag_tags": [
+      "request for gift cards or bank transfer",
+      "lookalike domain"
+    ],
     "explanation": "Scammers pretend to be the boss and ask for gift cards. Check with your boss in person or by phone first."
   },
   {
@@ -496,6 +564,9 @@
     "red_flags": [
       "unexpected attachment",
       "lookalike sender"
+    ],
+    "flag_tags": [
+      "lookalike domain"
     ],
     "explanation": "Unexpected attachments can hold harmful software. The sender is not SwiftParcel's real address, so don't open it."
   },
@@ -518,6 +589,9 @@
       "lookalike sender",
       "lookalike link"
     ],
+    "flag_tags": [
+      "lookalike domain"
+    ],
     "explanation": "Look closely: 'bnak' is not 'bank'. Open the bank's app yourself instead of using the link."
   },
   {
@@ -536,6 +610,7 @@
     ],
     "correct_index": 0,
     "red_flags": [],
+    "flag_tags": [],
     "explanation": "The sender matches the bank's real website, there is no link, and it asks for nothing."
   },
   {
@@ -554,6 +629,7 @@
     ],
     "correct_index": 2,
     "red_flags": [],
+    "flag_tags": [],
     "explanation": "The sender and link match BazaarHub's real website, and it only confirms an order you made."
   },
   {
@@ -572,6 +648,7 @@
     ],
     "correct_index": 1,
     "red_flags": [],
+    "flag_tags": [],
     "explanation": "You asked for this reset and the link matches Chirply's real website. If you did not ask, just ignore it."
   },
   {
@@ -590,6 +667,7 @@
     ],
     "correct_index": 0,
     "red_flags": [],
+    "flag_tags": [],
     "explanation": "The sender matches the company's real address, and it only shares news. Nothing is asked of you."
   }
 ]

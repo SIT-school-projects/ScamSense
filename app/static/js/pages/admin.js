@@ -4,7 +4,7 @@
 import { api, errorText } from "../lib/api.js";
 import { loginUrl } from "../lib/nav.js";
 import {
-  percent, ratio, attemptsText, weakestText, lastActiveText, filterLearners, sortLearners,
+  percent, ratio, attemptsText, weakestText, lastActiveText, filterLearners, sortLearners, missedText, flagLabel,
 } from "../lib/views.js";
 import { el, clear, announce, showError } from "../ui/dom.js";
 import { displayName } from "../main.js";
@@ -101,6 +101,33 @@ function stats(summary) {
 }
 
 // training_completed and learners_passed are learner counts; pass_rate is per attempt (0–1 or null).
+// Most-missed red flags (9 Dec): which warning signs these learners miss most often in scam questions.
+function redFlagTable(flags) {
+  const rows = Array.isArray(flags) ? flags : [];
+  if (!rows.length) {
+    return el("p", { class: "muted" }, "No red-flag data yet. It appears once learners answer scam questions.");
+  }
+  return el(
+    "div",
+    { class: "table-wrap" },
+    el(
+      "table",
+      {},
+      el("caption", {}, "Most-missed red flags (scam questions, most missed first)"),
+      el(
+        "thead",
+        {},
+        el("tr", {}, el("th", { scope: "col" }, "Red flag"), el("th", { scope: "col" }, "Missed")),
+      ),
+      el(
+        "tbody",
+        {},
+        rows.map((r) => el("tr", {}, el("th", { scope: "row" }, flagLabel(r.flag)), el("td", {}, missedText(r)))),
+      ),
+    ),
+  );
+}
+
 function categoryRates(categories, learnerCount) {
   if (!categories.length) return el("p", { class: "muted" }, "No categories are enabled.");
   return el(
@@ -268,37 +295,76 @@ function learnerTable(learners, categoryKeys, showOrg) {
   );
 }
 
-function render(summary, learnersData) {
-  const categories = Array.isArray(summary.categories) ? summary.categories : [];
+// Allow for a sleeping free-tier host and a remote database (a cold start can take 30 s+).
+const ADMIN_TIMEOUT_MS = 45000;
+
+// The summary and the learner table load, fail and retry separately, so one slow or
+// failed request doesn't blank the whole page.
+function learnersSection(box, learnersData, summary) {
   const learners = learnersData && Array.isArray(learnersData.learners) ? learnersData.learners : [];
-  const showOrg = summary.org === null || summary.org === undefined;
-  clear(container);
-  container.append(
-    toolbar(summary.org, summary.org_code),
-    el("h2", {}, "Overview"),
-    stats(summary),
-    categoryRates(categories, summary.learners ?? 0),
-    el("h2", {}, "Learners"),
-    learnerTable(learners, categories.map((c) => c.category), showOrg),
-  );
+  // Column order comes from the summary; without it, from the learners' own progress rows.
+  const keys = summary && Array.isArray(summary.categories)
+    ? summary.categories.map((c) => c.category)
+    : (learners[0]?.categories || []).map((c) => c.category);
+  const showOrg = summary
+    ? summary.org === null || summary.org === undefined
+    : new Set(learners.map((l) => l.org)).size > 1;
+  clear(box);
+  box.appendChild(learnerTable(learners, keys, showOrg));
+}
+
+function loading(box) {
+  clear(box);
+  box.appendChild(el("p", { class: "muted" }, "Loading organisation progress…"));
 }
 
 async function load() {
+  const opts = { onUnauthorized: toLogin, timeoutMs: ADMIN_TIMEOUT_MS };
+  const summaryBox = el("div", { class: "stack" });
+  const learnersBox = el("div", { class: "stack" });
   clear(container);
-  container.appendChild(el("p", { class: "muted" }, "Loading organisation progress…"));
-  const opts = { onUnauthorized: toLogin };
-  const [summary, learners] = await Promise.all([
-    api("GET", "/api/admin/summary", undefined, opts),
-    api("GET", "/api/admin/learners", undefined, opts),
-  ]);
-  if (summary.status === 401 || learners.status === 401) return;
-  const failed = !summary.ok ? summary : !learners.ok ? learners : null;
-  if (failed) {
-    const retryable = failed.status === 0 || failed.status >= 500;
-    showError(container, errorText(failed.status, failed.data), retryable ? load : undefined);
-    return;
+  container.append(summaryBox, el("h2", {}, "Learners"), learnersBox);
+
+  let summary = null; // set once the summary has loaded
+  let learnersData = null;
+
+  async function loadSummary() {
+    loading(summaryBox);
+    const r = await api("GET", "/api/admin/summary", undefined, opts);
+    if (r.status === 401) return;
+    if (!r.ok) {
+      const retryable = r.status === 0 || r.status >= 500;
+      showError(summaryBox, errorText(r.status, r.data), retryable ? loadSummary : undefined);
+      return;
+    }
+    summary = r.data || {};
+    const categories = Array.isArray(summary.categories) ? summary.categories : [];
+    clear(summaryBox);
+    summaryBox.append(
+      toolbar(summary.org, summary.org_code),
+      el("h2", {}, "Overview"),
+      stats(summary),
+      categoryRates(categories, summary.learners ?? 0),
+      el("h2", {}, "Red flags"),
+      redFlagTable(summary.red_flags),
+    );
+    if (learnersData) learnersSection(learnersBox, learnersData, summary); // redraw with summary's columns
   }
-  render(summary.data || {}, learners.data);
+
+  async function loadLearners() {
+    loading(learnersBox);
+    const r = await api("GET", "/api/admin/learners", undefined, opts);
+    if (r.status === 401) return;
+    if (!r.ok) {
+      const retryable = r.status === 0 || r.status >= 500;
+      showError(learnersBox, errorText(r.status, r.data), retryable ? loadLearners : undefined);
+      return;
+    }
+    learnersData = r.data;
+    learnersSection(learnersBox, learnersData, summary);
+  }
+
+  await Promise.all([loadSummary(), loadLearners()]);
 }
 
 load();

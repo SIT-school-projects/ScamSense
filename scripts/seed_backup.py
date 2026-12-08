@@ -2,7 +2,8 @@
 
 Run:  python -m scripts.seed_backup
 Loads the English file and data/backup_questions.<lang>.json for zh, ms and ta (items get Question.lang).
-Safe to re-run: a question already stored (same lang + category + message_text) is skipped.
+Safe to re-run: a question already stored (same lang + category + message_text) is skipped; if it
+has no flag_tags yet (stored before 9 Dec), its tags are filled in from the file.
 Each item uses the Question JSON shape from SPEC.md section 6.
 """
 import json
@@ -51,13 +52,15 @@ def seed(db, items: list[dict]) -> tuple[int, int]:
             skipped += 1
             continue
         exists = db.scalar(
-            select(Question.id).where(
+            select(Question).where(
                 Question.lang == item["lang"],
                 Question.category == item["category"],
                 Question.message_text == item["message_text"],
             )
         )
         if exists:
+            if exists.flag_tags is None:
+                exists.flag_tags = item.get("flag_tags", [])
             skipped += 1
             continue
         db.add(
@@ -72,6 +75,7 @@ def seed(db, items: list[dict]) -> tuple[int, int]:
                 options=item["options"],
                 correct_index=item["correct_index"],
                 red_flags=item.get("red_flags", []),
+                flag_tags=item.get("flag_tags", []),
                 explanation=item["explanation"],
                 difficulty=item.get("difficulty", "medium"),
                 generator_model="backup",
