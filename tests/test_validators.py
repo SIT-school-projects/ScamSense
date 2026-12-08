@@ -166,3 +166,19 @@ def test_more_than_two_red_flags_rejected():
 def test_near_duplicate_rejected():
     errors = validate(GOOD_SCAM, RECIPE, existing_texts=[GOOD_SCAM["message_text"].replace("12", "24")])
     assert any("near-duplicate" in e for e in errors)
+
+
+def test_shuffle_options_keeps_the_answer():
+    from collections import Counter
+
+    from app.ai.pipeline import shuffle_options
+
+    positions = Counter()
+    for _ in range(200):
+        q = copy.deepcopy(GOOD_SCAM)
+        right = q["options"][q["correct_index"]]
+        shuffle_options(q)
+        assert q["options"][q["correct_index"]] == right
+        assert sorted(q["options"]) == sorted(GOOD_SCAM["options"])
+        positions[q["correct_index"]] += 1
+    assert set(positions) == {0, 1, 2, 3}  # the answer moves around

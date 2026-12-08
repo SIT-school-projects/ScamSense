@@ -1,12 +1,15 @@
 """End-to-end checks of the backend rules: auth, training lock, grading, certificates, expiry, admin scope."""
+import types
+import uuid
 from datetime import timedelta
 
+import pytest
 from sqlalchemy import select, update
 
 from app import config
 from app.limiter import limiter
-from app.db import Certificate, TestAttempt, TrainingProgress, utcnow
-from tests.helpers import do_training, pass_everything, register, take_test
+from app.db import Certificate, Question, TestAttempt, TrainingProgress, utcnow
+from tests.helpers import answer_all, do_training, pass_everything, register, take_test
 
 
 # ---------- auth ----------
@@ -52,15 +55,18 @@ def test_wrong_training_answer_does_not_unlock(client, questions):
     assert client.post("/api/tests/sms/start").status_code == 403
 
 
-def test_served_content_never_leaks_answers(client, questions):
+def test_served_content_never_leaks_answers(client, Session, questions):
     register(client)
     training = client.get("/api/training/sms").json()
     assert "correct_index" not in training["mini_question"] and "explanation" not in training["mini_question"]
     do_training(client, "sms")
-    data = client.post("/api/tests/sms/start").json()
-    assert len(data["questions"]) == config.QUESTIONS_PER_TEST
-    for q in data["questions"]:
-        assert set(q) == {"id", "brand_name", "official_domain", "message_text", "options"}
+    started = client.post("/api/tests/sms/start").json()
+    assert set(started) == {"attempt_id", "category", "total"} and started["total"] == config.QUESTIONS_PER_TEST
+    served, replies = answer_all(client, Session, started["attempt_id"], lambda n, key: key)
+    for n, q in enumerate(served):
+        assert set(q) == {"n", "id", "brand_name", "official_domain", "message_text", "options"} and q["n"] == n
+    # feedback comes only in the answer reply
+    assert {"correct_index", "red_flags", "explanation", "correct"} <= set(replies[0])
 
 
 def test_grading_pass_and_fail(client, Session, questions):
@@ -78,36 +84,37 @@ def test_grading_pass_and_fail(client, Session, questions):
 def test_pass_mark_is_four_of_five(client, Session, questions):
     register(client)
     do_training(client, "sms")
-    data = client.post("/api/tests/sms/start").json()
-    with Session() as db:
-        from app.db import Question
-
-        keys = {q.id: q.correct_index for q in db.scalars(select(Question))}
-    answers = [keys[q["id"]] for q in data["questions"]]
-    answers[0] = (answers[0] + 1) % 4  # one wrong
-    r = client.post(f"/api/tests/{data['attempt_id']}/submit", json={"answers": answers}).json()
-    assert r["score"] == 4 and r["passed"] is True
+    attempt = client.post("/api/tests/sms/start").json()["attempt_id"]
+    _, replies = answer_all(client, Session, attempt, lambda n, key: (key + 1) % 4 if n == 0 else key)
+    assert [r["finished"] for r in replies] == [False] * 4 + [True]
+    assert replies[0]["correct"] is False and replies[-1]["score"] == 4 and replies[-1]["passed"] is True
+    assert replies[0]["score"] is None  # no score until the end
 
 
 def test_mix_is_three_scam_two_legit(client, Session, questions):
     register(client)
     do_training(client, "sms")
-    data = client.post("/api/tests/sms/start").json()
-    from app.db import Question
-
+    attempt = client.post("/api/tests/sms/start").json()["attempt_id"]
+    served, _ = answer_all(client, Session, attempt, lambda n, key: key)
     with Session() as db:
-        kinds = [db.get(Question, q["id"]).kind for q in data["questions"]]
+        kinds = [db.get(Question, q["id"]).kind for q in served]
     assert kinds.count("scam") == 3 and kinds.count("legit") == 2
 
 
-def test_submit_validation(client, questions):
+def test_one_at_a_time_rules(client, Session, questions):
     register(client)
     do_training(client, "sms")
     attempt = client.post("/api/tests/sms/start").json()["attempt_id"]
-    assert client.post(f"/api/tests/{attempt}/submit", json={"answers": [0, 1]}).status_code == 422
-    assert client.post(f"/api/tests/{attempt}/submit", json={"answers": [0, 1, 2, 3, 9]}).status_code == 422
-    assert client.post(f"/api/tests/{attempt}/submit", json={"answers": [0, 0, 0, 0, 0]}).status_code == 200
-    assert client.post(f"/api/tests/{attempt}/submit", json={"answers": [0, 0, 0, 0, 0]}).status_code == 409
+    base = f"/api/tests/{attempt}"
+    assert client.get(f"{base}/questions/1").status_code == 409  # question 0 not answered yet
+    assert client.post(f"{base}/answer", json={"n": 0, "choice": 0}).status_code == 409  # not served yet
+    assert client.get(f"{base}/questions/0").status_code == 200
+    assert client.post(f"{base}/answer", json={"n": 0, "choice": 9}).status_code == 422
+    assert client.post(f"{base}/answer", json={"n": 7, "choice": 0}).status_code == 422
+    assert client.post(f"{base}/answer", json={"n": 0, "choice": 0}).status_code == 200
+    assert client.post(f"{base}/answer", json={"n": 0, "choice": 1}).status_code == 409  # can't change it
+    assert client.get(f"{base}/questions/5").status_code == 404
+    assert client.get(f"{base}/result").status_code == 409  # not finished
 
 
 def test_cannot_touch_someone_elses_attempt(client, questions):
@@ -116,7 +123,8 @@ def test_cannot_touch_someone_elses_attempt(client, questions):
     attempt = client.post("/api/tests/sms/start").json()["attempt_id"]
     client.post("/api/logout")
     register(client, email="b@example.com", name="Bob")
-    assert client.post(f"/api/tests/{attempt}/submit", json={"answers": [0] * 5}).status_code == 404
+    assert client.get(f"/api/tests/{attempt}/questions/0").status_code == 404
+    assert client.post(f"/api/tests/{attempt}/answer", json={"n": 0, "choice": 0}).status_code == 404
     assert client.get(f"/api/tests/{attempt}/result").status_code == 404
 
 
@@ -126,21 +134,117 @@ def test_new_start_abandons_old_attempt(client, Session, questions):
     first = client.post("/api/tests/sms/start").json()["attempt_id"]
     second = client.post("/api/tests/sms/start").json()["attempt_id"]
     assert first != second
-    assert client.post(f"/api/tests/{first}/submit", json={"answers": [0] * 5}).status_code == 404
+    assert client.get(f"/api/tests/{first}/questions/0").status_code == 404
 
 
 def test_retake_prefers_unseen_questions(client, Session, questions):
     register(client)
     do_training(client, "sms")
-    first = {q["id"] for q in client.post("/api/tests/sms/start").json()["questions"]}
-    second = {q["id"] for q in client.post("/api/tests/sms/start").json()["questions"]}
-    assert not first & second  # pool is big enough for two disjoint tests
+    ids = []
+    for _ in range(2):
+        attempt = client.post("/api/tests/sms/start").json()["attempt_id"]
+        served, _ = answer_all(client, Session, attempt, lambda n, key: key)
+        ids.append({q["id"] for q in served})
+    assert not ids[0] & ids[1]  # pool is big enough for two disjoint tests
 
 
 def test_small_pool_returns_503(client):
     register(client)
     do_training(client, "sms")
     assert client.post("/api/tests/sms/start").status_code == 503
+
+
+# ---------- live generation (fake pipeline, no real AI) ----------
+def _fake_trace(category, kind, text, approved=True):
+    q = {
+        "category": category, "kind": kind, "scam_subtype": "parcel_fee", "difficulty": "easy",
+        "brand_name": "SwiftParcel", "official_domain": "swiftparcel.example", "message_text": text,
+        "options": ["Scam: reason number one here", "Scam: reason number two here",
+                    "Legitimate: reason number three", "Legitimate: reason number four"],
+        "correct_index": 0 if kind == "scam" else 2, "red_flags": [], "explanation": "Because.",
+    }
+    recipe = {"category": category, "kind": kind, "brand_name": "SwiftParcel",
+              "official_domain": "swiftparcel.example"}
+    return {"recipe": recipe, "question": q, "generator_model": "fake-gen", "approved": approved,
+            "checker": {"model": "fake-check", "agrees": approved}}
+
+
+@pytest.fixture()
+def live(monkeypatch):
+    """Turn live generation on, run slot threads synchronously, and fake the pipeline.
+    Set `live.fail_first` to make the first N passes fail."""
+    from app.ai import live_test, pipeline
+
+    state = types.SimpleNamespace(calls=0, fail_first=0)
+
+    def fake_run_pipeline(category=None, kind=None, existing_texts=None, **_):
+        state.calls += 1
+        text = uuid.uuid4().hex + " " + uuid.uuid4().hex  # distinct, so the duplicate check passes
+        return _fake_trace(category, kind, text, approved=state.calls > state.fail_first)
+
+    monkeypatch.setattr(config, "LLM_API_KEYS", ["fake-key"])
+    monkeypatch.setattr(live_test, "_spawn", lambda fn, *args: fn(*args))
+    monkeypatch.setattr(pipeline, "run_pipeline", fake_run_pipeline)
+    return state
+
+
+def test_live_questions_are_generated_and_kept_private(client, Session, live):
+    register(client)
+    do_training(client, "sms")
+    attempt = client.post("/api/tests/sms/start").json()["attempt_id"]
+    served, replies = answer_all(client, Session, attempt, lambda n, key: key)
+    assert live.calls == 5 and replies[-1]["score"] == 5
+    with Session() as db:
+        rows = [db.get(Question, q["id"]) for q in served]
+    assert all(r.status == "live" and r.generator_model == "fake-gen" for r in rows)
+    assert sorted(r.kind for r in rows) == ["legit", "legit", "scam", "scam", "scam"]
+
+    # Another learner with live generation off gets 503: live questions are never a fallback.
+    client.post("/api/logout")
+    register(client, email="b@example.com", name="Bob")
+    do_training(client, "sms")
+    config.LLM_API_KEYS = []
+    assert client.post("/api/tests/sms/start").status_code == 503
+
+
+def test_live_failed_pass_is_retried(client, Session, live):
+    live.fail_first = 2
+    register(client)
+    do_training(client, "sms")
+    attempt = client.post("/api/tests/sms/start").json()["attempt_id"]
+    served, _ = answer_all(client, Session, attempt, lambda n, key: key)
+    assert live.calls == 7  # 2 failed passes, then 5 approved
+    with Session() as db:
+        assert all(db.get(Question, q["id"]).status == "live" for q in served)
+
+
+def test_live_falls_back_to_pool_after_failed_passes(client, Session, questions, live):
+    from app.ai import live_test
+
+    live.fail_first = 10_000  # the AI never gets one approved
+    register(client)
+    do_training(client, "sms")
+    attempt = client.post("/api/tests/sms/start").json()["attempt_id"]
+    served, _ = answer_all(client, Session, attempt, lambda n, key: key)
+    assert live.calls == 5 * live_test.MAX_PASSES
+    with Session() as db:
+        assert all(db.get(Question, q["id"]).status == "approved" for q in served)
+
+
+def test_live_slot_waits_then_overdue_fills_from_pool(client, Session, questions, monkeypatch, live):
+    from app.ai import live_test
+
+    monkeypatch.setattr(live_test, "_spawn", lambda fn, *args: None)  # threads never finish
+    register(client)
+    do_training(client, "sms")
+    attempt = client.post("/api/tests/sms/start").json()["attempt_id"]
+    assert client.get(f"/api/tests/{attempt}/questions/0").status_code == 202
+    with Session() as db:  # pretend the test started long ago
+        db.execute(update(TestAttempt).where(TestAttempt.id == attempt)
+                   .values(started_at=utcnow() - timedelta(minutes=5)))
+        db.commit()
+    r = client.get(f"/api/tests/{attempt}/questions/0")
+    assert r.status_code == 200 and r.json()["n"] == 0
 
 
 def test_unknown_category_404(client):

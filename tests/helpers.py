@@ -1,5 +1,3 @@
-from sqlalchemy import select
-
 from app import config
 from app.db import Question
 
@@ -19,18 +17,30 @@ def do_training(client, category):
     assert r.json()["correct"] is True
 
 
+def answer_all(client, Session, attempt_id, choose):
+    """Fetch and answer the questions one by one. `choose(n, correct_index)` returns the choice.
+    Returns (served questions, answer responses)."""
+    served, replies = [], []
+    for n in range(config.QUESTIONS_PER_TEST):
+        r = client.get(f"/api/tests/{attempt_id}/questions/{n}")
+        assert r.status_code == 200, r.text
+        q = r.json()
+        served.append(q)
+        with Session() as db:
+            key = db.get(Question, q["id"]).correct_index
+        r = client.post(f"/api/tests/{attempt_id}/answer", json={"n": n, "choice": choose(n, key)})
+        assert r.status_code == 200, r.text
+        replies.append(r.json())
+    return served, replies
+
+
 def take_test(client, Session, category, right=True):
-    """Start and submit a test, answering every question right (or all wrong). Returns the submit result."""
+    """Start a test and answer every question right (or all wrong). Returns the result payload."""
     started = client.post(f"/api/tests/{category}/start")
     assert started.status_code == 200, started.text
-    data = started.json()
-    with Session() as db:
-        keys = {
-            q.id: q.correct_index
-            for q in db.scalars(select(Question).where(Question.id.in_([x["id"] for x in data["questions"]])))
-        }
-    answers = [keys[q["id"]] if right else (keys[q["id"]] + 1) % 4 for q in data["questions"]]
-    r = client.post(f"/api/tests/{data['attempt_id']}/submit", json={"answers": answers})
+    attempt_id = started.json()["attempt_id"]
+    answer_all(client, Session, attempt_id, lambda n, key: key if right else (key + 1) % 4)
+    r = client.get(f"/api/tests/{attempt_id}/result")
     assert r.status_code == 200, r.text
     return r.json()
 

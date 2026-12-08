@@ -48,7 +48,9 @@ def fake_generator(system, user, model):
 def make_checker(agree=True):
     def fake_checker(system, user, model):
         assert "correct_index" not in user  # the checker must never be shown the answer key
-        best = 0 if "does not match" in user else 2
+        # The pipeline shuffles the options, so find the right one by its text.
+        right = "does not match" if "does not match" in user else "no urgency, no link"
+        best = next(int(m.group(1)) for m in re.finditer(r"^(\d)\) (.*)$", user, re.M) if right in m.group(2))
         return json.dumps(
             {"best_index": best if agree else (best + 1) % 4, "ambiguous": False, "none_correct": False, "reason": "fake"}
         )

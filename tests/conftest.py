@@ -47,7 +47,10 @@ def Session(engine):
 
 
 @pytest.fixture()
-def client(Session):
+def client(Session, monkeypatch):
+    # Never call the real AI from tests (your .env may hold real keys): with no key, tests
+    # fill from the pool. Tests of the live path switch it on with a fake pipeline.
+    monkeypatch.setattr(config, "LLM_API_KEYS", [])
     def _get_db():
         db = Session()
         try:
