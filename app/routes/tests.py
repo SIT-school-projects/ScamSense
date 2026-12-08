@@ -1,13 +1,19 @@
-"""Starting, grading and reporting tests. Owner: B."""
-import random
+"""Starting, serving, grading and reporting tests. Owner: B.
 
-from fastapi import APIRouter, Depends, HTTPException
+Live tests (8 Dec, SPEC.md section 7): start creates the attempt and the AI fills its 5 slots in
+the background (app/ai/live_test.py); the page fetches question n when it is ready and answers
+one question at a time, getting feedback after each.
+"""
+from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import JSONResponse
+from slowapi.util import get_remote_address
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, sessionmaker
 
 from app import config, progress
-from app.auth import current_user
+from app.ai import live_test
+from app.auth import COOKIE_NAME, current_user
 from app.db import (
     Question,
     QuestionReport,
@@ -17,13 +23,14 @@ from app.db import (
     get_db,
     utcnow,
 )
+from app.limiter import limiter
 from app.routes.training import check_category
 
 router = APIRouter()
 
 
 def _public(q: Question) -> dict:
-    """What the browser may see before submission: no answer, no flags, no explanation."""
+    """What the browser may see before the question is answered: no answer, no flags, no explanation."""
     return {
         "id": q.id,
         "brand_name": q.brand_name,
@@ -31,24 +38,6 @@ def _public(q: Question) -> dict:
         "message_text": q.message_text,
         "options": q.options,
     }
-
-
-def _draw(db: Session, user_id: int, category: str, kind: str, n: int) -> list[Question]:
-    """Pick n approved questions of one kind, preferring ones this user has not seen."""
-    pool = db.scalars(
-        select(Question).where(
-            Question.category == category, Question.kind == kind, Question.status == "approved"
-        )
-    ).all()
-    seen = set(db.scalars(select(UserQuestionSeen.question_id).where(UserQuestionSeen.user_id == user_id)))
-    unseen = [q for q in pool if q.id not in seen]
-    seen_qs = [q for q in pool if q.id in seen]
-    random.shuffle(unseen)
-    random.shuffle(seen_qs)
-    picked = (unseen + seen_qs)[:n]
-    if len(picked) < n:
-        raise HTTPException(503, "Not enough questions in the pool for this category yet")
-    return picked
 
 
 def _review(db: Session, attempt: TestAttempt) -> list[dict]:
@@ -88,8 +77,14 @@ def _own_attempt(db: Session, attempt_id: int, user: User) -> TestAttempt:
     return attempt
 
 
-class SubmitIn(BaseModel):
-    answers: list[int]
+class AnswerIn(BaseModel):
+    n: int
+    choice: int
+
+
+def _learner_key(request: Request) -> str:
+    """Rate-limit per learner (session cookie), so a class sharing one school IP isn't blocked."""
+    return request.cookies.get(COOKIE_NAME) or get_remote_address(request)
 
 
 class ReportIn(BaseModel):
@@ -97,18 +92,19 @@ class ReportIn(BaseModel):
 
 
 @router.post("/api/tests/{category}/start")
-def start_test(category: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
+@limiter.limit(config.TEST_START_RATE_LIMIT, key_func=_learner_key)
+def start_test(
+    request: Request, category: str, user: User = Depends(current_user), db: Session = Depends(get_db)
+):
     check_category(category)
     since = progress.cycle_start(db, user.id)
     if not progress.training_done(db, user.id, category, since):
         raise HTTPException(403, "Complete the training for this category first")
+    live = live_test.live_enabled()
+    if not live and not live_test.pool_has_enough(db, category):
+        raise HTTPException(503, "Not enough questions for this category yet")
 
-    questions = _draw(db, user.id, category, "scam", config.SCAM_PER_TEST) + _draw(
-        db, user.id, category, "legit", config.LEGIT_PER_TEST
-    )
-    random.shuffle(questions)
-
-    # One active attempt per user per category: starting a new one abandons (deletes) the old unsubmitted one.
+    # One active attempt per user per category: starting a new one abandons (deletes) the old unfinished one.
     db.execute(
         delete(TestAttempt).where(
             TestAttempt.user_id == user.id,
@@ -116,46 +112,86 @@ def start_test(category: str, user: User = Depends(current_user), db: Session = 
             TestAttempt.submitted_at.is_(None),
         )
     )
+    kinds = live_test.plan_kinds()
     attempt = TestAttempt(
-        user_id=user.id,
-        category=category,
-        question_ids=[q.id for q in questions],
-        total=len(questions),
+        user_id=user.id, category=category, kinds=kinds,
+        question_ids=[None] * len(kinds), answers=[None] * len(kinds), total=len(kinds),
     )
     db.add(attempt)
-    already_seen = set(db.scalars(select(UserQuestionSeen.question_id).where(UserQuestionSeen.user_id == user.id)))
-    for q in questions:
-        if q.id not in already_seen:
-            db.add(UserQuestionSeen(user_id=user.id, question_id=q.id))
     db.commit()
-    return {"attempt_id": attempt.id, "category": category, "questions": [_public(q) for q in questions]}
+
+    if live:
+        live_test.start_filling(sessionmaker(bind=db.get_bind(), expire_on_commit=False), attempt.id, kinds)
+    else:
+        live_test.fill_from_pool(db, attempt.id, list(range(len(kinds))))
+    return {"attempt_id": attempt.id, "category": category, "total": attempt.total}
 
 
-@router.post("/api/tests/{attempt_id}/submit")
-def submit_test(
-    attempt_id: int, body: SubmitIn, user: User = Depends(current_user), db: Session = Depends(get_db)
-):
+@router.get("/api/tests/{attempt_id}/questions/{n}")
+def get_question(attempt_id: int, n: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
     attempt = _own_attempt(db, attempt_id, user)
-    if attempt.submitted_at is not None:
-        raise HTTPException(409, "This attempt was already submitted")
-    if len(body.answers) != attempt.total or any(a not in (0, 1, 2, 3) for a in body.answers):
-        raise HTTPException(422, f"Send exactly {attempt.total} answers, each 0-3")
+    if not 0 <= n < attempt.total:
+        raise HTTPException(404, "Question not found")
+    if n > 0 and attempt.answers[n - 1] is None:
+        raise HTTPException(409, "Answer the previous question first")
+    live_test.fill_overdue(db, attempt)
+    qid = attempt.question_ids[n]
+    if qid is None:
+        if live_test.live_enabled() and not live_test.is_overdue(attempt):
+            return JSONResponse({"status": "generating"}, status_code=202)
+        raise HTTPException(503, "Could not prepare this question. Please start the test again.")
+    q = db.get(Question, qid)
+    seen = db.scalar(select(UserQuestionSeen).where(
+        UserQuestionSeen.user_id == user.id, UserQuestionSeen.question_id == qid))
+    if seen is None:
+        db.add(UserQuestionSeen(user_id=user.id, question_id=qid))
+        db.commit()
+    return {"n": n, **_public(q)}
 
-    qs = {q.id: q for q in db.scalars(select(Question).where(Question.id.in_(attempt.question_ids)))}
-    score = sum(1 for qid, a in zip(attempt.question_ids, body.answers) if qs[qid].correct_index == a)
-    attempt.answers = body.answers
-    attempt.score = score
-    attempt.passed = score >= config.PASS_MARK
-    attempt.submitted_at = utcnow()
+
+@router.post("/api/tests/{attempt_id}/answer")
+def answer_question(
+    attempt_id: int, body: AnswerIn, user: User = Depends(current_user), db: Session = Depends(get_db)
+):
+    attempt = db.scalar(select(TestAttempt).where(TestAttempt.id == attempt_id).with_for_update())
+    if attempt is None or attempt.user_id != user.id:
+        raise HTTPException(404, "Attempt not found")
+    n = body.n
+    if not 0 <= n < attempt.total or body.choice not in (0, 1, 2, 3):
+        raise HTTPException(422, f"n must be 0-{attempt.total - 1} and choice 0-3")
+    if attempt.answers[n] is not None:
+        raise HTTPException(409, "This question was already answered")
+    if attempt.question_ids[n] is None or (n > 0 and attempt.answers[n - 1] is None):
+        raise HTTPException(409, "This question is not ready yet")
+    seen = db.scalar(select(UserQuestionSeen).where(
+        UserQuestionSeen.user_id == user.id, UserQuestionSeen.question_id == attempt.question_ids[n]))
+    if seen is None:  # answer only what was served
+        raise HTTPException(409, "This question is not ready yet")
+
+    q = db.get(Question, attempt.question_ids[n])
+    answers = list(attempt.answers)
+    answers[n] = body.choice
+    attempt.answers = answers  # reassign so SQLAlchemy sees the JSON change
+    finished = all(a is not None for a in answers)
+    if finished:
+        qs = {x.id: x for x in db.scalars(select(Question).where(Question.id.in_(attempt.question_ids)))}
+        attempt.score = sum(1 for qid, a in zip(attempt.question_ids, answers) if qs[qid].correct_index == a)
+        attempt.passed = attempt.score >= config.PASS_MARK
+        attempt.submitted_at = utcnow()
     db.commit()
-    return _result(db, attempt)
+    return {
+        "n": n, "id": q.id, "chosen": body.choice, "correct_index": q.correct_index,
+        "correct": body.choice == q.correct_index, "red_flags": q.red_flags, "explanation": q.explanation,
+        "finished": finished, "score": attempt.score if finished else None,
+        "passed": attempt.passed if finished else None,
+    }
 
 
 @router.get("/api/tests/{attempt_id}/result")
 def get_result(attempt_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
     attempt = _own_attempt(db, attempt_id, user)
     if attempt.submitted_at is None:
-        raise HTTPException(409, "Submit the test to see the result")
+        raise HTTPException(409, "Finish the test to see the result")
     return _result(db, attempt)
 
 

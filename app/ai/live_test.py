@@ -1,0 +1,167 @@
+"""Live test generation (SPEC.md sections 4 and 8, step 7; decided 8 Dec). Owner: A.
+
+When a learner starts a test, `plan_kinds()` picks 3 scam + 2 legit slots and `start_filling()`
+runs one background thread per slot. Each thread runs the pipeline (recipe -> generator ->
+validators -> checker) until its slot has an approved question, which is saved with
+status 'live' (never shown to anyone else). A slot with no approved question after
+SLOT_TIMEOUT_SECONDS or MAX_PASSES failed passes takes an approved pool question instead
+(`fill_from_pool`). Without any LLM key the routes fill every slot from the pool at once.
+
+Slots are written under a row lock on the attempt, because 5 threads update the same row.
+"""
+import logging
+import random
+import time
+from concurrent.futures import ThreadPoolExecutor
+from datetime import timedelta
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session, sessionmaker
+
+from app import config
+from app.ai import pipeline, validators
+from app.db import Question, TestAttempt, UserQuestionSeen, utcnow
+
+log = logging.getLogger(__name__)
+
+SLOT_TIMEOUT_SECONDS = 60   # then the slot is filled from the pool
+MAX_PASSES = 4              # failed pipeline passes per slot before falling back
+GRACE_SECONDS = 15          # extra time before a page request fills a still-empty slot itself
+BACKUP_MODELS = ("backup",)
+
+_executor = ThreadPoolExecutor(max_workers=25, thread_name_prefix="live-test")
+
+
+def live_enabled() -> bool:
+    return bool(config.LLM_API_KEYS)
+
+
+def plan_kinds() -> list[str]:
+    kinds = ["scam"] * config.SCAM_PER_TEST + ["legit"] * config.LEGIT_PER_TEST
+    random.shuffle(kinds)
+    return kinds
+
+
+def start_filling(session_factory: sessionmaker, attempt_id: int, kinds: list[str]) -> None:
+    """Start one background thread per slot. Returns at once."""
+    for slot, kind in enumerate(kinds):
+        _spawn(_fill_slot, session_factory, attempt_id, slot, kind)
+
+
+def _spawn(fn, *args) -> None:
+    """Separate so tests can run slots synchronously."""
+    _executor.submit(fn, *args)
+
+
+def _fill_slot(session_factory: sessionmaker, attempt_id: int, slot: int, kind: str) -> None:
+    try:
+        deadline = time.monotonic() + SLOT_TIMEOUT_SECONDS
+        for _ in range(MAX_PASSES):
+            if time.monotonic() >= deadline:
+                break
+            with session_factory() as db:
+                attempt = db.get(TestAttempt, attempt_id)
+                if attempt is None or attempt.question_ids[slot] is not None:
+                    return  # abandoned, or already filled
+                category, siblings = attempt.category, _sibling_texts(db, attempt)
+            trace = pipeline.run_pipeline(category=category, kind=kind, existing_texts=siblings)
+            if trace["approved"] and _save_live(session_factory, attempt_id, slot, trace):
+                return
+        with session_factory() as db:
+            fill_from_pool(db, attempt_id, [slot])
+    except Exception:  # a background thread must never die silently
+        log.exception("live test slot %s of attempt %s failed", slot, attempt_id)
+
+
+def _sibling_texts(db: Session, attempt: TestAttempt) -> list[str]:
+    ids = [i for i in attempt.question_ids if i is not None]
+    return list(db.scalars(select(Question.message_text).where(Question.id.in_(ids)))) if ids else []
+
+
+def _locked_attempt(db: Session, attempt_id: int) -> TestAttempt | None:
+    return db.scalar(select(TestAttempt).where(TestAttempt.id == attempt_id).with_for_update())
+
+
+def _save_live(session_factory: sessionmaker, attempt_id: int, slot: int, trace: dict) -> bool:
+    """Store an approved question as 'live' and put it in the slot. False if a sibling is a near-copy."""
+    q, c = trace["question"], trace["checker"]
+    with session_factory() as db:
+        attempt = _locked_attempt(db, attempt_id)
+        if attempt is None or attempt.question_ids[slot] is not None:
+            db.rollback()
+            return True  # nothing left to do for this slot
+        # Siblings generated at the same time can't see each other during generation.
+        if validators.validate(q, trace["recipe"], _sibling_texts(db, attempt)):
+            db.rollback()
+            return False
+        row = Question(
+            category=q["category"], kind=q["kind"], scam_subtype=q.get("scam_subtype"),
+            brand_name=q["brand_name"], official_domain=q["official_domain"],
+            message_text=q["message_text"], options=q["options"], correct_index=q["correct_index"],
+            red_flags=q.get("red_flags", []), explanation=q.get("explanation", ""),
+            difficulty=q.get("difficulty", "medium"), generator_model=trace["generator_model"],
+            checker_model=c["model"], checker_agrees=c["agrees"], status="live",
+        )
+        db.add(row)
+        db.flush()
+        _set_slot(attempt, slot, row.id)
+        db.commit()
+        return True
+
+
+def _set_slot(attempt: TestAttempt, slot: int, question_id: int) -> None:
+    ids = list(attempt.question_ids)
+    ids[slot] = question_id
+    attempt.question_ids = ids  # reassign so SQLAlchemy sees the JSON change
+
+
+def pool_has_enough(db: Session, category: str) -> bool:
+    """True if the approved pool alone can fill a test (3 scam + 2 legit)."""
+    need = {"scam": config.SCAM_PER_TEST, "legit": config.LEGIT_PER_TEST}
+    for kind, n in need.items():
+        found = db.scalars(select(Question.id).where(
+            Question.category == category, Question.kind == kind, Question.status == "approved").limit(n))
+        if len(list(found)) < n:
+            return False
+    return True
+
+
+def fill_from_pool(db: Session, attempt_id: int, slots: list[int]) -> None:
+    """Fill the given empty slots with approved pool questions of the planned kind.
+
+    Order: unseen AI questions, unseen backup questions, then seen ones. A slot stays
+    empty only if the pool has nothing of that kind left.
+    """
+    attempt = _locked_attempt(db, attempt_id)
+    if attempt is None:
+        db.rollback()
+        return
+    seen = set(db.scalars(select(UserQuestionSeen.question_id).where(UserQuestionSeen.user_id == attempt.user_id)))
+    for slot in slots:
+        if attempt.question_ids[slot] is not None:
+            continue
+        kind = attempt.kinds[slot]
+        taken = {i for i in attempt.question_ids if i is not None}
+        pool = [q for q in db.scalars(select(Question).where(
+            Question.category == attempt.category, Question.kind == kind, Question.status == "approved"))
+            if q.id not in taken]
+        random.shuffle(pool)
+        pool.sort(key=lambda q: (q.id in seen, q.generator_model in BACKUP_MODELS))
+        if pool:
+            _set_slot(attempt, slot, pool[0].id)
+    db.commit()
+
+
+def is_overdue(attempt: TestAttempt) -> bool:
+    limit = timedelta(seconds=SLOT_TIMEOUT_SECONDS + GRACE_SECONDS)
+    return utcnow() - attempt.started_at > limit
+
+
+def fill_overdue(db: Session, attempt: TestAttempt) -> None:
+    """Called on page requests: if a slot is still empty long after the deadline (e.g. its
+    thread died or the server restarted), fill it from the pool now."""
+    empty = [i for i, qid in enumerate(attempt.question_ids) if qid is None]
+    if empty and is_overdue(attempt):
+        fill_from_pool(db, attempt.id, empty)
+        db.refresh(attempt)
+

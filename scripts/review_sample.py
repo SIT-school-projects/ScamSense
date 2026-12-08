@@ -43,7 +43,7 @@ def show(q: Question, number: int, total: int) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--category", choices=config.ENABLED_CATEGORIES, help="default: every category")
-    parser.add_argument("--status", choices=["approved", "rejected", "flagged"], default="approved")
+    parser.add_argument("--status", choices=["approved", "rejected", "flagged", "live"], default="approved")
     parser.add_argument("--n", type=int, default=10, help="how many to show (default 10)")
     parser.add_argument("--seed", type=int, help="fix the random sample so it can be repeated")
     parser.add_argument("--all", action="store_true", help="show every matching question, in id order")

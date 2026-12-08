@@ -11,6 +11,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     create_engine,
+    text,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, sessionmaker
 
@@ -73,6 +74,7 @@ class Question(Base):
     generator_model: Mapped[str | None] = mapped_column(String(100), nullable=True)
     checker_model: Mapped[str | None] = mapped_column(String(100), nullable=True)
     checker_agrees: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    # 'approved' (pool) | 'rejected' | 'flagged' | 'live' (made for one learner's test, never reused)
     status: Mapped[str] = mapped_column(String(10), default="approved", index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
@@ -92,6 +94,9 @@ class TestAttempt(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     category: Mapped[str] = mapped_column(String(30))
+    # Live tests (8 Dec): one entry per slot. kinds = planned 'scam'/'legit'; question_ids[i] is
+    # None until slot i is filled; answers[i] is None until answered.
+    kinds: Mapped[list | None] = mapped_column(JSON, nullable=True)
     question_ids: Mapped[list] = mapped_column(JSON)
     answers: Mapped[list | None] = mapped_column(JSON, nullable=True)
     score: Mapped[int | None] = mapped_column(Integer, nullable=True)
@@ -152,5 +157,8 @@ def get_db():
 
 
 def init_db() -> None:
-    """Create any missing tables. Run on app startup."""
-    Base.metadata.create_all(get_engine())
+    """Create any missing tables, and add columns that came later. Run on app startup."""
+    engine = get_engine()
+    Base.metadata.create_all(engine)
+    with engine.begin() as conn:  # create_all never alters an existing table
+        conn.execute(text("ALTER TABLE test_attempts ADD COLUMN IF NOT EXISTS kinds JSON"))

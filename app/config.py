@@ -37,4 +37,5 @@ SESSION_DAYS = 7
 REPORT_FLAG_THRESHOLD = 3  # distinct reporters before a question is hidden (status=flagged)
 AUTH_RATE_LIMIT = "10/minute"
 GENERATE_RATE_LIMIT = "5/minute"
+TEST_START_RATE_LIMIT = "3/minute"  # per learner; each live test costs about 11 AI calls
 VERIFY_RATE_LIMIT = "60/minute"  # makes guessing certificate codes impractical
