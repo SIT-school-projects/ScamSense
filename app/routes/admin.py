@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 from app import config, progress
 from app.ai import pipeline
 from app.auth import admin_user
-from app.db import Certificate, Question, TestAttempt, User, get_db
+from app.db import Certificate, Question, TestAttempt, TrainingProgress, User, get_db
 from app.limiter import limiter
 
 router = APIRouter()
@@ -28,6 +28,18 @@ def _learners(db: Session, admin: User) -> list[User]:
     return list(db.scalars(q).all())
 
 
+def _last_active(db: Session, user_id: int):
+    """Latest training completion or test start/submit (logins are not recorded). Ignores the
+    certificate-expiry cycle on purpose: this is activity, not progress."""
+    times = [
+        db.scalar(select(func.max(TrainingProgress.completed_at)).where(TrainingProgress.user_id == user_id)),
+        db.scalar(select(func.max(TestAttempt.started_at)).where(TestAttempt.user_id == user_id)),
+        db.scalar(select(func.max(TestAttempt.submitted_at)).where(TestAttempt.user_id == user_id)),
+    ]
+    times = [t for t in times if t is not None]
+    return max(times) if times else None
+
+
 def _learner_row(db: Session, u: User) -> dict:
     prog = progress.user_progress(db, u.id)
     all_attempts = db.scalar(
@@ -36,6 +48,7 @@ def _learner_row(db: Session, u: User) -> dict:
         .where(TestAttempt.user_id == u.id, TestAttempt.submitted_at.is_not(None))
     )
     earned = db.scalar(select(func.count()).select_from(Certificate).where(Certificate.user_id == u.id))
+    last = _last_active(db, u.id)
     return {
         "id": u.id,
         "name": u.name,
@@ -46,12 +59,25 @@ def _learner_row(db: Session, u: User) -> dict:
         "attempts": all_attempts,
         "has_certificate": progress.valid_certificate(db, u.id) is not None,
         "certificates_earned": earned,
+        "last_active": last.isoformat() if last else None,
     }
 
 
 @router.get("/api/admin/learners")
 def admin_learners(admin: User = Depends(admin_user), db: Session = Depends(get_db)):
     return {"learners": [_learner_row(db, u) for u in _learners(db, admin)]}
+
+
+def _weakest(per_category: list[dict]) -> str | None:
+    """Lowest pass rate, but only when 2+ categories have attempts and their rates differ.
+    One attempted category, or all tied, is not a 'weakest' (9 Dec)."""
+    rated = [c for c in per_category if c["pass_rate"] is not None]
+    if len(rated) < 2:
+        return None
+    rates = [c["pass_rate"] for c in rated]
+    if min(rates) == max(rates):
+        return None
+    return min(rated, key=lambda c: c["pass_rate"])["category"]
 
 
 @router.get("/api/admin/summary")
@@ -84,8 +110,7 @@ def admin_summary(admin: User = Depends(admin_user), db: Session = Depends(get_d
             }
         )
 
-    rated = [c for c in per_category if c["pass_rate"] is not None]
-    weakest = min(rated, key=lambda c: c["pass_rate"])["category"] if rated else None
+    weakest = _weakest(per_category)
     scored = [a for a in attempts if a.total]
     avg = round(sum(a.score / a.total for a in scored) / len(scored), 3) if scored else None
     return {

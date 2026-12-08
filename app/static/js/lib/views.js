@@ -79,6 +79,87 @@ export function ratio(count, total) {
   return percent(count / total);
 }
 
+// ---------- Admin dashboard (9 Dec) ----------
+
+// "1 attempt" / "3 attempts"
+export function attemptsText(n) {
+  const count = Number(n ?? 0);
+  return `${count} ${count === 1 ? "attempt" : "attempts"}`;
+}
+
+// "Email (60%)", or "Not enough data yet" when the API gives no weakest category.
+export function weakestText(summary, nameOf = (k) => k) {
+  const key = summary ? summary.weakest_category : null;
+  if (key === null || key === undefined) return "Not enough data yet";
+  const cats = summary && Array.isArray(summary.categories) ? summary.categories : [];
+  const entry = cats.find((c) => c.category === key);
+  const rate = entry ? entry.pass_rate : null;
+  return rate === null || rate === undefined ? nameOf(key) : `${nameOf(key)} (${percent(rate)})`;
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const DAY_MS = 24 * 3600 * 1000;
+
+function startOfDay(d) {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+}
+
+// "Never", "Today", "Yesterday", "3 days ago", or "7 Dec 2026" after 30 days. Local calendar days.
+export function lastActiveText(iso, now = new Date()) {
+  if (!iso) return "Never";
+  const then = new Date(iso);
+  if (Number.isNaN(then.getTime())) return "Never";
+  const days = Math.round((startOfDay(now) - startOfDay(then)) / DAY_MS);
+  if (days <= 0) return "Today";
+  if (days === 1) return "Yesterday";
+  if (days <= 30) return `${days} days ago`;
+  return `${then.getDate()} ${MONTHS[then.getMonth()]} ${then.getFullYear()}`;
+}
+
+// Case-insensitive match on name or email. Empty query = everyone.
+export function filterLearners(learners, query) {
+  const list = Array.isArray(learners) ? learners : [];
+  const q = String(query ?? "").trim().toLowerCase();
+  if (!q) return list.slice();
+  return list.filter((l) =>
+    String(l.name ?? "").toLowerCase().includes(q) || String(l.email ?? "").toLowerCase().includes(q));
+}
+
+// "email_address", not "email": page scripts must not hardcode category keys (static test).
+export const SORT_KEYS = ["name", "email_address", "org", "attempts", "last_active", "certificate"];
+
+function sortValue(l, key) {
+  switch (key) {
+    case "email_address": return String(l.email ?? "").toLowerCase();
+    case "attempts": return Number(l.attempts ?? 0);
+    case "certificate": return l.has_certificate ? 1 : 0;
+    case "last_active": {
+      const t = l.last_active ? new Date(l.last_active).getTime() : NaN;
+      return Number.isNaN(t) ? null : t;
+    }
+    default: return String(l[key] ?? "").toLowerCase();
+  }
+}
+
+// Returns a new, stably sorted array. dir: "asc" | "desc". Missing last_active ("Never")
+// always goes last, in both directions.
+export function sortLearners(learners, key = "name", dir = "asc") {
+  const list = Array.isArray(learners) ? learners : [];
+  const sign = dir === "desc" ? -1 : 1;
+  return list
+    .map((l, i) => ({ l, i, v: sortValue(l, key) }))
+    .sort((a, b) => {
+      if (a.v === null || b.v === null) {
+        if (a.v === b.v) return a.i - b.i;
+        return a.v === null ? 1 : -1;
+      }
+      if (a.v < b.v) return -sign;
+      if (a.v > b.v) return sign;
+      return a.i - b.i;
+    })
+    .map((x) => x.l);
+}
+
 // Requirement 14.5
 export function orBlank(value, text = t("common.no_attempts")) {
   return value === null || value === undefined ? text : value;

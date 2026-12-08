@@ -54,6 +54,15 @@ How it works: `app/ai/advisories.py` calls Adaption's Responses API (`POST /api/
 Refresh: `python -m scripts.refresh_advisories` (manual or cron). Opening the page also starts one background refresh when the newest item is over 12 hours old. With no API key nothing is fetched and the page shows an empty state.
 
 Env vars: `LLM_API_KEY` / `LLM_API_KEYS` (Adaption key) and `ADVISORY_MODEL` (default `qwen-SEA-LION-v5-397b-a17b-plus`).
+
+### Demo data for the admin dashboard
+Fills a "Demo School" organisation (`DEMO-2026`) with 20 sample learners: 12 certified, 3 partway, 3 trained only and 2 not started, with activity over the last 14 days. It needs the backup bank loaded first. It writes to whatever `DATABASE_URL` points at, so it prints the target (password hidden) and asks before writing.
+```powershell
+python -m scripts.seed_backup
+python -m scripts.seed_demo_org                    # prints a random password at the end
+python -m scripts.seed_demo_org --password <pick one> --reset   # recreate the demo learners
+```
+Log in as `demo-admin@demo.example` to see the dashboard. Learners are `learner01@demo.example` to `learner20@demo.example` with the same password. Running it again changes nothing; `--reset` only deletes that org's `@demo.example` learners and their data.
 ## Run tests
 Needs the local database running (`docker compose up -d`). Tests use a separate database, `scamsense_test`, which they create themselves.
 ```powershell

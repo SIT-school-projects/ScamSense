@@ -3,7 +3,9 @@
 
 import { api, errorText } from "../lib/api.js";
 import { loginUrl } from "../lib/nav.js";
-import { percent, orBlank, ratio } from "../lib/views.js";
+import {
+  percent, ratio, attemptsText, weakestText, lastActiveText, filterLearners, sortLearners,
+} from "../lib/views.js";
 import { el, clear, announce, showError } from "../ui/dom.js";
 import { displayName } from "../main.js";
 
@@ -40,25 +42,37 @@ async function copyCode(code, codeNode, statusNode) {
   announce(text);
 }
 
+// One toolbar row: org code + Copy (org admins only), Export CSV, Generate live.
 // summary.org is the org name (null for the seeded admin); summary.org_code is its code.
-function orgHeader(orgName, orgCode) {
+function toolbar(orgName, orgCode) {
+  const links = [
+    el("a", { class: "button", href: "/api/admin/export.csv", download: "" }, "Export CSV"),
+    el("a", { class: "button button--secondary", href: "/admin/generate" }, "Generate live"),
+  ];
   if (orgName === null || orgName === undefined) {
     heading.textContent = "All organisations";
-    return el("p", { class: "muted" }, "You are seeing data for every organisation.");
+    return el(
+      "section",
+      { class: "stack" },
+      el("p", { class: "muted" }, "You are seeing data for every organisation."),
+      el("div", { class: "actions admin-toolbar" }, links),
+    );
   }
   heading.textContent = orgName || "Your organisation";
   const code = String(orgCode ?? "");
-  const codeNode = el("p", { class: "code-box", id: "org-code" }, code);
+  const codeNode = el("span", { class: "code-box", id: "org-code", "aria-labelledby": "org-code-label" }, code);
   const copyStatus = el("p", { class: "muted", role: "status" });
   return el(
     "section",
     { class: "stack", "aria-labelledby": "org-code-label" },
     el("p", { id: "org-code-label" }, "Organisation code (share it with your learners):"),
-    codeNode,
     el(
       "div",
-      { class: "actions" },
+      { class: "actions admin-toolbar" },
+      codeNode,
       el("button", { type: "button", on: { click: () => copyCode(code, codeNode, copyStatus) } }, "Copy code"),
+      el("span", { class: "admin-toolbar__spacer", "aria-hidden": "true" }),
+      links,
     ),
     copyStatus,
   );
@@ -74,15 +88,15 @@ function statCard(label, value) {
 }
 
 function stats(summary) {
-  const weakest = summary.weakest_category;
   return el(
     "div",
-    { class: "stats" },
+    { class: "stats stats--4" },
     statCard("Learners", summary.learners ?? 0),
     statCard("Certified", summary.certified ?? 0),
     // average_score is a 0–1 fraction across all submitted attempts.
     statCard("Average score", percent(summary.average_score)),
-    statCard("Weakest category", weakest === null || weakest === undefined ? orBlank(weakest) : displayName(weakest)),
+    // null unless 2+ categories have attempts with different pass rates (spec section 7, 9 Dec).
+    statCard("Weakest category", weakestText(summary, displayName)),
   );
 }
 
@@ -118,7 +132,7 @@ function categoryRates(categories, learnerCount) {
             el("th", { scope: "row" }, displayName(c.category)),
             el("td", {}, countText(c.training_completed, learnerCount)),
             el("td", {}, countText(c.learners_passed, learnerCount)),
-            el("td", {}, `${percent(c.pass_rate)}${c.attempts ? ` (${c.attempts} attempts)` : ""}`),
+            el("td", {}, `${percent(c.pass_rate)}${c.attempts ? ` (${attemptsText(c.attempts)})` : ""}`),
           ),
         ),
       ),
@@ -141,40 +155,115 @@ function progressText(entry) {
   return "Not started";
 }
 
+// Learner table state: search text and sort column (keys match views.js SORT_KEYS).
+const tableState = { query: "", sortKey: "name", sortDir: "asc" };
+
+function learnerRow(l, categoryKeys, showOrg, now) {
+  const byCategory = new Map((Array.isArray(l.categories) ? l.categories : []).map((p) => [p.category, p]));
+  return el(
+    "tr",
+    {},
+    el("th", { scope: "row" }, l.name ?? ""),
+    el("td", {}, l.email ?? ""),
+    showOrg ? el("td", {}, l.org ?? "Individual learner") : null,
+    el("td", {}, String(l.attempts ?? 0)),
+    el("td", {}, lastActiveText(l.last_active, now)),
+    categoryKeys.map((k) => el("td", {}, progressText(byCategory.get(k)))),
+    el("td", {}, l.has_certificate ? "Yes" : "No"),
+  );
+}
+
 function learnerTable(learners, categoryKeys, showOrg) {
   if (!learners.length) {
     return el("p", { class: "muted" }, "No learners yet. Share your organisation code to get started.");
   }
-  const headers = [
-    "Name",
-    "Email",
-    ...(showOrg ? ["Organisation"] : []),
-    "Attempts",
-    ...categoryKeys.map((k) => displayName(k)),
-    "Certificate",
+  // [label, sort key or null]
+  const columns = [
+    ["Name", "name"],
+    ["Email", "email_address"],
+    ...(showOrg ? [["Organisation", "org"]] : []),
+    ["Attempts", "attempts"],
+    ["Last active", "last_active"],
+    ...categoryKeys.map((k) => [displayName(k), null]),
+    ["Certificate", "certificate"],
   ];
-  const rows = learners.map((l) => {
-    const byCategory = new Map((Array.isArray(l.categories) ? l.categories : []).map((p) => [p.category, p]));
-    return el(
-      "tr",
-      {},
-      el("th", { scope: "row" }, l.name ?? ""),
-      el("td", {}, l.email ?? ""),
-      showOrg ? el("td", {}, l.org ?? "Individual learner") : null,
-      el("td", {}, String(l.attempts ?? 0)),
-      categoryKeys.map((k) => el("td", {}, progressText(byCategory.get(k)))),
-      el("td", {}, l.has_certificate ? "Yes" : "No"),
-    );
+  const tbody = el("tbody", {});
+  const headerCells = [];
+
+  function fill(announceCount) {
+    const now = new Date();
+    const shown = sortLearners(filterLearners(learners, tableState.query), tableState.sortKey, tableState.sortDir);
+    clear(tbody);
+    if (!shown.length) {
+      tbody.appendChild(el("tr", {}, el("td", { colspan: String(columns.length) }, "No learners match your search.")));
+    } else {
+      for (const l of shown) tbody.appendChild(learnerRow(l, categoryKeys, showOrg, now));
+    }
+    for (const { th, key } of headerCells) {
+      if (key === tableState.sortKey) th.setAttribute("aria-sort", tableState.sortDir === "asc" ? "ascending" : "descending");
+      else th.removeAttribute("aria-sort");
+    }
+    if (announceCount) announce(`${shown.length} ${shown.length === 1 ? "learner" : "learners"} shown`);
+  }
+
+  function sortBy(key) {
+    if (tableState.sortKey === key) tableState.sortDir = tableState.sortDir === "asc" ? "desc" : "asc";
+    else {
+      tableState.sortKey = key;
+      // newest activity and most attempts first feel more natural
+      tableState.sortDir = key === "last_active" || key === "attempts" || key === "certificate" ? "desc" : "asc";
+    }
+    fill(true);
+  }
+
+  const headRow = el(
+    "tr",
+    {},
+    columns.map(([label, key]) => {
+      if (!key) return el("th", { scope: "col" }, label);
+      const th = el(
+        "th",
+        { scope: "col" },
+        el("button", { type: "button", class: "sort-button", on: { click: () => sortBy(key) } }, label),
+      );
+      headerCells.push({ th, key });
+      return th;
+    }),
+  );
+
+  const search = el("input", {
+    type: "search",
+    id: "learner-search",
+    value: tableState.query,
+    autocomplete: "off",
+    on: {
+      input: (e) => {
+        tableState.query = e.target.value;
+        fill(true);
+      },
+    },
   });
+
+  fill(false);
   return el(
     "div",
-    { class: "table-wrap" },
+    { class: "stack" },
     el(
-      "table",
-      {},
-      el("caption", {}, "Learners"),
-      el("thead", {}, el("tr", {}, headers.map((h) => el("th", { scope: "col" }, h)))),
-      el("tbody", {}, rows),
+      "div",
+      { class: "learner-search" },
+      el("label", { for: "learner-search" }, "Search learners by name or email"),
+      search,
+    ),
+    el(
+      "div",
+      { class: "table-wrap" },
+      el(
+        "table",
+        {},
+        el("caption", {}, "Learners (select a column heading to sort)"),
+        el("thead", {}, headRow),
+        tbody,
+      ),
     ),
   );
 }
@@ -185,13 +274,7 @@ function render(summary, learnersData) {
   const showOrg = summary.org === null || summary.org === undefined;
   clear(container);
   container.append(
-    orgHeader(summary.org, summary.org_code),
-    el(
-      "div",
-      { class: "actions" },
-      el("a", { class: "button", href: "/api/admin/export.csv", download: "" }, "Export CSV"),
-      el("a", { class: "button button--secondary", href: "/admin/generate" }, "Generate live"),
-    ),
+    toolbar(summary.org, summary.org_code),
     el("h2", {}, "Overview"),
     stats(summary),
     categoryRates(categories, summary.learners ?? 0),
