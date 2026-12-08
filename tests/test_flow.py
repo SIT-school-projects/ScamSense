@@ -154,6 +154,20 @@ def test_small_pool_returns_503(client):
     assert client.post("/api/tests/sms/start").status_code == 503
 
 
+def test_ai_pool_questions_are_not_a_fallback(client, Session):
+    """Since 8 Dec the fallback is the hand-written backup bank only."""
+    from scripts.seed_dev_questions import build
+
+    with Session() as db:
+        for kind, n in (("scam", 3), ("legit", 2)):
+            for i in range(n):
+                db.add(Question(**build("sms", kind, i), generator_model="openai/gpt-oss-120b", status="approved"))
+        db.commit()
+    register(client)
+    do_training(client, "sms")
+    assert client.post("/api/tests/sms/start").status_code == 503
+
+
 # ---------- live generation (fake pipeline, no real AI) ----------
 def _fake_trace(category, kind, text, approved=True):
     q = {
@@ -228,7 +242,7 @@ def test_live_falls_back_to_pool_after_failed_passes(client, Session, questions,
     served, _ = answer_all(client, Session, attempt, lambda n, key: key)
     assert live.calls == 5 * live_test.MAX_PASSES
     with Session() as db:
-        assert all(db.get(Question, q["id"]).status == "approved" for q in served)
+        assert all(db.get(Question, q["id"]).generator_model == "backup" for q in served)
 
 
 def test_live_slot_waits_then_overdue_fills_from_pool(client, Session, questions, monkeypatch, live):

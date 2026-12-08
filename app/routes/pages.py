@@ -11,7 +11,7 @@ from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 
 from app.auth import optional_user as current_user_optional
-from app.config import ENABLED_CATEGORIES, VERIFY_RATE_LIMIT
+from app.config import CALL_CATEGORY, ENABLED_CATEGORIES, VERIFY_RATE_LIMIT
 from app.db import get_db
 from app.limiter import limiter
 from app.routes.certificates import verify_data
@@ -106,6 +106,7 @@ def render(request: Request, template: str, user, status_code: int = 200, **ctx)
         "user": user,
         "category_names": CATEGORY_NAMES,
         "enabled_categories": list(ENABLED_CATEGORIES),
+        "call_category": CALL_CATEGORY,  # the phone call simulator; not a question category
         **ctx,
     }
     return templates.TemplateResponse(request, template, context, status_code=status_code)

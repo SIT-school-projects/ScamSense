@@ -12,8 +12,10 @@ def register(client, email="a@example.com", name="Ann", org_code=None, password=
 
 
 def do_training(client, category):
-    # the placeholder training content has correct_index 0
-    r = client.post(f"/api/training/{category}/answer", json={"choice": 0})
+    from app.routes.training import load_training
+
+    key = load_training(category)["mini_question"]["correct_index"]
+    r = client.post(f"/api/training/{category}/answer", json={"choice": key})
     assert r.json()["correct"] is True
 
 
@@ -34,8 +36,26 @@ def answer_all(client, Session, attempt_id, choose):
     return served, replies
 
 
+def take_call(client, right=True, say=None):
+    """Phone test: start a call, optionally say something, then give the right (or wrong) verdict."""
+    from app.ai import call_sim
+
+    started = client.post("/api/calls/start")
+    assert started.status_code == 200, started.text
+    attempt_id = started.json()["attempt_id"]
+    if say:
+        assert client.post(f"/api/calls/{attempt_id}/say", json={"text": say}).status_code == 200
+    was_scam = call_sim.get_call(attempt_id)["kind"] == "scam"
+    verdict = "scam" if was_scam == right else "real"
+    r = client.post(f"/api/calls/{attempt_id}/verdict", json={"verdict": verdict})
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
 def take_test(client, Session, category, right=True):
     """Start a test and answer every question right (or all wrong). Returns the result payload."""
+    if category == config.CALL_CATEGORY:
+        return take_call(client, right)
     started = client.post(f"/api/tests/{category}/start")
     assert started.status_code == 200, started.text
     attempt_id = started.json()["attempt_id"]

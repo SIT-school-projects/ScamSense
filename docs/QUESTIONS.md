@@ -38,17 +38,38 @@ Tests no longer draw 5 questions from a pre-generated pool. When a learner start
 | Mix | 3 scam + 2 legit slots, shuffled, planned when the test starts |
 | Parallel | All 5 slots generate at once in background threads; AI calls are spread across `LLM_API_KEYS` (5 keys) by `llm.py` |
 | Retry | A slot whose question fails the code rules or the checker runs the pipeline again |
-| Fallback | A slot with no approved question after **60 s** or **4 failed passes** takes an approved pool question of the same kind the learner hasn't seen, then a backup-bank question |
+| Fallback | A slot with no approved question after **20 s** or **4 failed passes** takes a **backup-bank** question of the same kind, preferring ones the learner hasn't seen. AI pool questions are not a fallback (8 Dec; was 60 s, pool first) |
 | Stored as | `status='live'`: kept for that attempt (grading, review, reports) but never shown to another learner or used as a fallback (decided 8 Dec) |
 | Feedback | After each answer: right or wrong, the correct answer, red flags, explanation |
 | Rate limit | Test start 3/min per user |
-| Fallback pool target | 20+ approved per category, at least 3 scam + 2 legit (was 40–100+) |
+| Backup bank | `data/backup_questions.json`: 10 per category (6 scam, 4 legit), hand-written 8 Dec, all pass the validators, answers spread over A–D. Load with `python -m scripts.seed_backup` |
+| AI pool | `generate_pool.py` is now only for spot-checks, evidence and the pre-test form; tests don't use it |
 
 **Answer positions (fixed 8 Dec):** the generator put the correct answer first in every question so far (69 of 69), so a learner could pass by always picking A. `pipeline.shuffle_options()` now shuffles the 4 options in code after generation and moves `correct_index` with them; the checker sees the shuffled order. The 32 approved pool questions in the local database were shuffled the same way.
 
 **Measured 8 Dec (local server, 5 keys, 3 SMS tests):** question 1 ready in 5–6 s, all 5 in 6–10 s.
 
 **Cost and speed (estimate from the 8 Dec dry run):** about 93% of passes are approved, so a test needs about 5.4 passes, about 11 AI calls. Each Groq free-tier account allows 1,000 requests a day per model, so 5 keys allow roughly 450 tests a day. With 5 keys one pass takes about 6–15 s, so question 1 should appear in about 10–20 s. Measure this once it is built.
+
+## Phone call simulator (decided 8 Dec)
+
+The Phone category's test is one live AI phone call (`app/ai/call_sim.py`, routes in `app/routes/calls.py`, page `app/static/js/pages/call.js`). Decisions: browser voice (speech synthesis for the caller; speech recognition in Chrome/Edge, typing everywhere), the AI calls and the learner decides, required for the certificate, 1 call per test (retake until passed), passed = right verdict and no details given.
+
+| Setting | Value |
+|---|---|
+| Scam share | 60% of calls are scams |
+| Scam scenarios | `fake_bank_officer` (asks OTP), `safe_account`, `fake_police` (threatens arrest), `fine_gift_cards`, `remote_access` (install an app), `parcel_customs` (card details). 2 tricks each, from spec section 9 |
+| Real scenarios | `card_check` (yes/no about a $25 purchase, "call the number on your card"), `delivery_time`, `plan_renewal`, `appointment` |
+| Caller ID | The scenario's fictional brand, for scams too (teaches that caller ID can be faked) |
+| Caller model | `LLM_MODEL_GENERATE`; 1–3 short sentences, under 45 words; JSON `{line, hang_up}` |
+| Judge model | `LLM_MODEL_CHECK`; reads the masked transcript; returns gave_details, what_they_gave, red_flags, good_moves, tip (each under 8 words). If it fails: details given = a hidden number appears in the learner's lines |
+| Turns | At most 8 learner replies, then the caller ends the call and the learner must decide |
+| Masking | Learner text: runs of 4+ digits (spaces/dashes allowed) and 4+ spoken digits ("four eight two nine") become `[number hidden]` |
+| Cleaning | Caller lines: non-`.example` links become `[link removed]`; real-looking phone numbers become `+65 0000 0000` |
+| Storage | Scenario and transcript only in server memory, dropped at the verdict or after 1 hour; the attempt row keeps only kind, verdict and score |
+| Rate limits | Start 3/min, replies 30/min, per learner |
+
+**Measured 8 Dec (local, 5 keys):** call start about 1.2 s, each caller reply about 1.3–1.4 s, verdict and judge about 0.7 s. Sample calls: a `safe_account` scam pushed the safe account and asked for the account number, then let the learner go when they said they'd call the official number; a `card_check` real call asked one yes/no question and suggested calling the number on the card. The judge caught an OTP given as `[number hidden]`.
 
 ## Validator thresholds (agreed 7 Dec)
 
@@ -98,6 +119,9 @@ Changes made on top of the spec section 8 starting prompt:
 | 8 Dec | 30 (dry run, 10 per category, 3 workers, 5 keys) | 28 | After change 7. Social Media 10/10, SMS 9/10 (1 generator error), Email 9/10 (1 checker rejection: it called a legit HR email's "Dear Employee" greeting a phishing sign). About 93% approved overall, was about 70%; checker agreed 29/30. No code-rule failures. Small sample, so recheck on the next real run |
 
 ## Open issues
+- [ ] Phone lesson (`app/content/training/phone.json`) written by A from spec section 9; C to review and check against official guidance.
+- [ ] Try the call page by voice in Chrome and Edge on a laptop and a phone, and by typing in Firefox/Safari. The automated tests cover the API only.
+- [ ] With 1 call per test and retakes until passed, a guess passes about half the time. Accepted for now (decided 8 Dec).
 - [x] Live test generation built 8 Dec (by A, with B's endpoints and C's test page changed to match spec section 7; B and C to review): `app/ai/live_test.py`, `app/routes/tests.py`, `test_attempts.kinds` column (added on startup by `init_db`), `app/static/js/pages/test.js`. Tests use a fake pipeline, never the real AI.
 - [ ] Render: set all 5 keys as `LLM_API_KEYS`. Check that the free web service allows background threads during a request (it should, as one process) and that a sleeping service doesn't drop a test mid-generation.
 - [x] Measure time to question 1 and to all 5 (see "Measured 8 Dec" above). Re-measure on Render.

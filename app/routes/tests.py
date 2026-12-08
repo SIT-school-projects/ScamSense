@@ -6,14 +6,13 @@ one question at a time, getting feedback after each.
 """
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
-from slowapi.util import get_remote_address
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from app import config, progress
 from app.ai import live_test
-from app.auth import COOKIE_NAME, current_user
+from app.auth import current_user
 from app.db import (
     Question,
     QuestionReport,
@@ -23,7 +22,7 @@ from app.db import (
     get_db,
     utcnow,
 )
-from app.limiter import limiter
+from app.limiter import learner_key, limiter
 from app.routes.training import check_category
 
 router = APIRouter()
@@ -82,21 +81,18 @@ class AnswerIn(BaseModel):
     choice: int
 
 
-def _learner_key(request: Request) -> str:
-    """Rate-limit per learner (session cookie), so a class sharing one school IP isn't blocked."""
-    return request.cookies.get(COOKIE_NAME) or get_remote_address(request)
-
-
 class ReportIn(BaseModel):
     reason: str = Field(default="", max_length=500)
 
 
 @router.post("/api/tests/{category}/start")
-@limiter.limit(config.TEST_START_RATE_LIMIT, key_func=_learner_key)
+@limiter.limit(config.TEST_START_RATE_LIMIT, key_func=learner_key)
 def start_test(
     request: Request, category: str, user: User = Depends(current_user), db: Session = Depends(get_db)
 ):
     check_category(category)
+    if category == config.CALL_CATEGORY:
+        raise HTTPException(409, "The phone test is a call: use POST /api/calls/start")
     since = progress.cycle_start(db, user.id)
     if not progress.training_done(db, user.id, category, since):
         raise HTTPException(403, "Complete the training for this category first")

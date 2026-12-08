@@ -1,0 +1,70 @@
+{
+  "category": "phone",
+  "title": "Phone call scams",
+  "author_note": "Written by A on 8 Dec from spec section 9 (Phone). C: please review and check against official guidance (SPF / ScamShield) before the demo.",
+  "lesson": [
+    {
+      "heading": "What it is",
+      "body": "A scam call is when someone phones you and pretends to be from a bank, the police, a government office, a phone company or a delivery company. They want your money, your passwords or codes, or control of your phone.\n\nThe name or number on your screen can be faked. A call that shows \"Harbor Bank\" may not be Harbor Bank at all."
+    },
+    {
+      "heading": "How it works",
+      "body": "The caller tells you there is a problem: your account is being hacked, you are linked to a crime, you have an unpaid fine, or your parcel was stopped.\n\nThen they make you feel scared or rushed, so you act before you think. Finally they ask you to do something: read out a code, move your money to a \"safe account\", pay with gift cards, or install an app so they can \"help\"."
+    },
+    {
+      "heading": "Red flags",
+      "body": "They ask for a one-time password (OTP), PIN, password or card number.\n\nThey ask you to move money to a \"safe account\", or to pay with gift cards.\n\nThey ask you to install an app or let them control your phone or computer.\n\nThey threaten you (arrest, a closed account, a cut line) or say you must act right now.\n\nThey tell you not to hang up, or not to tell your family."
+    },
+    {
+      "heading": "What to do",
+      "body": "Do not give any codes, numbers or passwords. A real bank, the police or a government office will never ask for your OTP or ask you to move money to a safe account.\n\nHang up. Then call the organisation yourself, using the number on the back of your card, on their official website, or in their official app. Do not use a number the caller gives you.\n\nIf you are unsure, talk to someone you trust before doing anything."
+    },
+    {
+      "heading": "What a real call sounds like",
+      "body": "Real callers may ask a simple yes or no question, such as \"Did you make this purchase?\" They do not ask for secret codes or money, they do not rush or threaten you, and they are happy for you to hang up and call back on the official number."
+    }
+  ],
+  "examples": [
+    {
+      "verdict": "scam",
+      "brand_name": "Lion Trust Bank",
+      "official_domain": "liontrustbank.example",
+      "message_text": "Caller: Hello, this is Lion Trust Bank. Someone is trying to take money from your account right now! I've sent a code to your phone. Read it to me quickly so I can stop them.",
+      "why": "A real bank never asks for your one-time code. The rush is there to stop you thinking. Hang up and call the number on your card."
+    },
+    {
+      "verdict": "scam",
+      "brand_name": "National e-Services Portal",
+      "official_domain": "eservices-portal.example",
+      "message_text": "Caller: This is the police. Your bank account was used in a crime. To avoid arrest, move all your savings to this safe account today. Don't tell anyone.",
+      "why": "The police never ask you to move money to a \"safe account\" and never tell you to keep it secret. It's a scare trick."
+    },
+    {
+      "verdict": "scam",
+      "brand_name": "Horizon Mobile",
+      "official_domain": "horizonmobile.example",
+      "message_text": "Caller: Hi, Horizon Mobile here. Your phone has a virus. Please install the HelpDesk app so I can fix it for you.",
+      "why": "An app that lets a stranger control your phone gives them access to your bank apps and messages. Hang up."
+    },
+    {
+      "verdict": "legit",
+      "brand_name": "Maple Savings",
+      "official_domain": "maplesavings.example",
+      "message_text": "Caller: Hello, this is Maple Savings. We saw a $25 online purchase today. Was that you? If you're not sure, you can hang up and call the number on the back of your card.",
+      "why": "It only asks a yes or no question, asks for no codes or money, and invites you to call back on the official number."
+    }
+  ],
+  "mini_question": {
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "Phone call from \"Harbor Bank\": \"Your account is in danger. To protect your money, transfer it to this safe account now. Stay on the line and don't call anyone else.\"",
+    "options": [
+      "Legitimate: banks call customers when an account is in danger, so you should act quickly.",
+      "Scam: it asks you to move money to a \"safe account\" and stops you from checking with anyone.",
+      "Legitimate: the caller ID shows Harbor Bank, so it must really be the bank.",
+      "Scam: banks never phone their customers for any reason."
+    ],
+    "correct_index": 1,
+    "explanation": "Real banks never ask you to move money to a \"safe account\". Hang up and call the number on the back of your card. Caller IDs can be faked."
+  }
+}

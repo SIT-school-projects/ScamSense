@@ -126,7 +126,7 @@ def fill(db, category: str, target: int, max_runs: int, dry_run: bool, workers: 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--category", choices=config.ENABLED_CATEGORIES, help="default: every enabled category")
+    parser.add_argument("--category", choices=config.MCQ_CATEGORIES, help="default: every enabled category")
     parser.add_argument("--target", type=int, default=40, help="approved AI questions wanted per category")
     parser.add_argument("--max-runs", type=int, help="pipeline passes per category (default: 3 x target)")
     parser.add_argument("--dry-run", action="store_true", help="run the pipeline but save nothing")
@@ -137,7 +137,7 @@ def main() -> None:
     max_runs = args.max_runs or 3 * args.target
     init_db()
     with get_session_factory()() as db:
-        for category in [args.category] if args.category else config.ENABLED_CATEGORIES:
+        for category in [args.category] if args.category else config.MCQ_CATEGORIES:
             fill(db, category, args.target, max_runs, args.dry_run, max(1, args.workers))
 
 

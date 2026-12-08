@@ -42,6 +42,8 @@ async function loadCategories() {
   }
   for (const entry of categories) {
     if (!entry || typeof entry.category !== "string") continue;
+    // The call simulator category has no generated questions (set by the server on <main>).
+    if (entry.category === document.getElementById("main")?.dataset.callCategory) continue;
     categorySelect.appendChild(el("option", { value: entry.category }, displayName(entry.category)));
   }
 }

@@ -139,7 +139,7 @@ class GenerateIn(BaseModel):
 def admin_generate(
     request: Request, body: GenerateIn, admin: User = Depends(admin_user), db: Session = Depends(get_db)
 ):
-    if body.category is not None and body.category not in config.ENABLED_CATEGORIES:
+    if body.category is not None and body.category not in config.MCQ_CATEGORIES:
         raise HTTPException(422, "Unknown category")
     if body.difficulty is not None and body.difficulty not in ("easy", "medium", "hard"):
         raise HTTPException(422, "difficulty must be easy, medium or hard")

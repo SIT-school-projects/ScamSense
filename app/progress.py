@@ -54,7 +54,7 @@ def category_progress(db: Session, user_id: int, category: str, since: datetime 
         "training_done": done,
         "unlocked": done,
         "best_score": best.score if best else None,
-        "total": best.total if best else config.QUESTIONS_PER_TEST,
+        "total": best.total if best else config.test_total(category),
         "passed": any(a.passed for a in attempts),
         "attempts": len(attempts),
     }

@@ -111,9 +111,9 @@ def render_pdf(cert: Certificate) -> bytes:
         c.drawCentredString(width / 2, height - 258, f"of {cert.user.org.name}")
     c.drawCentredString(width / 2, height - 288, "has completed the training and passed the test in every category:")
 
-    labels = {"sms": "SMS", "social_media": "Social Media", "email": "Email"}
+    labels = {"sms": "SMS", "social_media": "Social Media", "email": "Email", "phone": "Phone Call"}
     line = "   |   ".join(
-        f"{labels.get(cat, cat)}: {cert.scores.get(cat, '?')}/{config.QUESTIONS_PER_TEST}" for cat in cert.categories
+        f"{labels.get(cat, cat)}: {cert.scores.get(cat, '?')}/{config.test_total(cat)}" for cat in cert.categories
     )
     c.setFont("Helvetica-Bold", 14)
     c.drawCentredString(width / 2, height - 316, line)

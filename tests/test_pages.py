@@ -76,7 +76,7 @@ def test_page_served_with_disclaimer(client, path, user):
 
 def test_404_page_has_disclaimer(client):
     login_as(LEARNER)
-    r = client.get("/training/phone")
+    r = client.get("/training/links")
     assert r.status_code == 404
     assert DISCLAIMER in r.text
 
@@ -145,7 +145,7 @@ def test_learner_on_admin_page_goes_to_dashboard(client, path):
 # --- Req 3.5: disabled categories return the 404 page ------------------------
 
 
-@pytest.mark.parametrize("path", ["/training/phone", "/test/unknown", "/test/links"])
+@pytest.mark.parametrize("path", ["/training/links", "/test/unknown", "/test/links"])
 def test_disabled_category_is_404(client, path):
     assert "links" not in ENABLED_CATEGORIES
     login_as(LEARNER)

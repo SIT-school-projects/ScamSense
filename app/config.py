@@ -26,11 +26,22 @@ ADMIN_SEED_PASSWORD = os.getenv("ADMIN_SEED_PASSWORD", "")
 # "production" turns on the Secure flag for the session cookie.
 ENVIRONMENT = os.getenv("ENVIRONMENT", "development")
 
-ENABLED_CATEGORIES = ["sms", "social_media", "email"]
+ENABLED_CATEGORIES = ["sms", "social_media", "email", "phone"]
+# "phone" (8 Dec) is the call simulator: one AI phone call per test, not multiple-choice questions.
+CALL_CATEGORY = "phone"
+MCQ_CATEGORIES = [c for c in ENABLED_CATEGORIES if c != CALL_CATEGORY]
+CALLS_PER_TEST = 1
 QUESTIONS_PER_TEST = 5
 SCAM_PER_TEST = 3
 LEGIT_PER_TEST = 2
 PASS_MARK = 4
+
+
+def test_total(category: str) -> int:
+    """Questions (or calls) in one test of this category."""
+    return CALLS_PER_TEST if category == CALL_CATEGORY else QUESTIONS_PER_TEST
+
+
 CERT_VALIDITY_DAYS = 365
 
 SESSION_DAYS = 7
@@ -38,4 +49,5 @@ REPORT_FLAG_THRESHOLD = 3  # distinct reporters before a question is hidden (sta
 AUTH_RATE_LIMIT = "10/minute"
 GENERATE_RATE_LIMIT = "5/minute"
 TEST_START_RATE_LIMIT = "3/minute"  # per learner; each live test costs about 11 AI calls
+CALL_TURN_RATE_LIMIT = "30/minute"  # per learner, for call simulator replies
 VERIFY_RATE_LIMIT = "60/minute"  # makes guessing certificate codes impractical

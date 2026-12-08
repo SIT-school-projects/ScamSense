@@ -7,6 +7,26 @@
 {% block content %}
 <h1>{{ category_names.get(category, category) }} test</h1>
 
+{% if category == "phone" %}
+<section id="call-start" class="stack" aria-labelledby="call-start-heading">
+  <h2 id="call-start-heading" class="visually-hidden">Before you start</h2>
+  <ul>
+    <li>You will get one phone call. It may be a scammer, or it may be a real call.</li>
+    <li>Talk to the caller, then hang up and choose: <strong>scam</strong> or <strong>real</strong>.</li>
+    <li>To pass, choose right and don't give away any details during the call.</li>
+  </ul>
+  <div class="notice" role="note">
+    <p><strong>Never give your real details, even here.</strong> This caller is an AI. Make up an answer or refuse. Any numbers you type or say are hidden before they are sent, and the call is not saved.</p>
+  </div>
+  <p class="muted">Turn your sound on. You can talk with your microphone (Chrome or Edge) or type your replies.</p>
+  <div id="start-message"></div>
+  <div class="actions">
+    <button id="start-call" type="button">Start call</button>
+  </div>
+</section>
+
+<section id="call-root" class="stack" aria-label="Phone call" hidden></section>
+{% else %}
 <section id="test-start" class="stack" aria-labelledby="test-start-heading">
   <h2 id="test-start-heading" class="visually-hidden">Before you start</h2>
   <ul>
@@ -26,5 +46,9 @@
 <div id="test-app"></div>
 
 <section id="test-questions" class="stack test-stage" aria-label="Test progress" hidden></section>
+{% endif %}
 {% endblock %}
-{% block scripts %}{{ super() }}<script type="module" src="/static/js/pages/test.js"></script>{% endblock %}
+{% block scripts %}{{ super() }}
+{% if category == "phone" %}<script type="module" src="/static/js/pages/call.js"></script>
+{% else %}<script type="module" src="/static/js/pages/test.js"></script>{% endif %}
+{% endblock %}
