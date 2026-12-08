@@ -127,6 +127,18 @@ def start_test(
     return {"attempt_id": attempt.id, "category": category, "total": attempt.total}
 
 
+@router.get("/api/tests/{attempt_id}/status")
+def attempt_status(attempt_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """How many question slots are filled. No question or answer data."""
+    attempt = _own_attempt(db, attempt_id, user)
+    live_test.fill_overdue(db, attempt)
+    ready = sum(1 for q in attempt.question_ids if q is not None)
+    all_ready = ready == attempt.total
+    if not all_ready and (not live_test.live_enabled() or live_test.is_overdue(attempt)):
+        raise HTTPException(503, "Could not prepare this test. Please start the test again.")
+    return {"total": attempt.total, "ready": ready, "all_ready": all_ready}
+
+
 @router.get("/api/tests/{attempt_id}/questions/{n}")
 def get_question(attempt_id: int, n: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
     attempt = _own_attempt(db, attempt_id, user)

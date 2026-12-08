@@ -101,8 +101,19 @@ def home_for(user) -> str:
     return "/admin" if role_of(user) == "admin" else "/dashboard"
 
 
+DEVICE_BY_CATEGORY = {"sms": "tablet", "social_media": "tablet"}
+
+
+def device_for(category: str | None) -> str:
+    return DEVICE_BY_CATEGORY.get(category or "", "browser")
+
+
 def render(request: Request, template: str, user, status_code: int = 200, **ctx) -> HTMLResponse:
     context = {
+        "layout": "plain",
+        "device": "browser",
+        "page_title": "",
+        "nav_active": "",
         "user": user,
         "category_names": CATEGORY_NAMES,
         "enabled_categories": list(ENABLED_CATEGORIES),
@@ -139,13 +150,15 @@ def require_admin(request: Request, user) -> RedirectResponse | None:
 
 @router.get("/", response_class=HTMLResponse)
 def index(request: Request, user=CurrentUser):
-    return render(request, "index.html", user)
+    if user is None:
+        return redirect("/login")
+    return redirect(home_for(user))
 
 
 def _guest_page(request: Request, user, template: str):
     if user is not None:
         return redirect(home_for(user))
-    return render(request, template, user)
+    return render(request, template, user, layout="auth")
 
 
 @router.get("/register", response_class=HTMLResponse)
@@ -178,12 +191,16 @@ def verify_page(request: Request, code: str, user=CurrentUser, db: Session = Dep
 
 @router.get("/dashboard", response_class=HTMLResponse)
 def dashboard_page(request: Request, user=CurrentUser):
-    return require_user(request, user) or render(request, "dashboard.html", user)
+    return require_user(request, user) or render(
+        request, "dashboard.html", user, layout="dash", page_title="Dashboard", nav_active="dashboard"
+    )
 
 
 @router.get("/certificate", response_class=HTMLResponse)
 def certificate_page(request: Request, user=CurrentUser):
-    return require_user(request, user) or render(request, "certificate.html", user)
+    return require_user(request, user) or render(
+        request, "certificate.html", user, layout="dash", page_title="Certificate", nav_active="certificate"
+    )
 
 
 def _category_page(request: Request, user, category: str, template: str):
@@ -194,7 +211,9 @@ def _category_page(request: Request, user, category: str, template: str):
     if category not in ENABLED_CATEGORIES:
         return render(request, "404.html", user, status_code=404)
     # Training and test pages are drawn inside the browser frame.
-    return render(request, template, user, category=category, browser=True)
+    return render(
+        request, template, user, category=category, browser=True, device=device_for(category)
+    )
 
 
 @router.get("/training/{category}", response_class=HTMLResponse)
@@ -219,9 +238,18 @@ def result_page(request: Request, attempt_id: int, user=CurrentUser):
 
 @router.get("/admin", response_class=HTMLResponse)
 def admin_page(request: Request, user=CurrentUser):
-    return require_admin(request, user) or render(request, "admin.html", user)
+    return require_admin(request, user) or render(
+        request, "admin.html", user, layout="dash", page_title="Admin", nav_active="admin"
+    )
 
 
 @router.get("/admin/generate", response_class=HTMLResponse)
 def admin_generate_page(request: Request, user=CurrentUser):
-    return require_admin(request, user) or render(request, "admin_generate.html", user)
+    return require_admin(request, user) or render(
+        request,
+        "admin_generate.html",
+        user,
+        layout="dash",
+        page_title="Generate live",
+        nav_active="generate",
+    )

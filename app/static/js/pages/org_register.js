@@ -3,6 +3,9 @@ import { api, errorText, WAIT_TEXT } from "../lib/api.js";
 import { RULES } from "../lib/validate.js";
 import { el, clear, announce } from "../ui/dom.js";
 import { bindForm, setFormMessage } from "../ui/forms.js";
+import { bindPasswordToggles } from "../ui/password.js";
+
+bindPasswordToggles();
 
 const form = document.getElementById("org-register-form");
 const section = document.getElementById("org-register");

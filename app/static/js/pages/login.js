@@ -2,6 +2,9 @@
 import { api, errorText, WAIT_TEXT } from "../lib/api.js";
 import { loginDestination } from "../lib/nav.js";
 import { bindForm, setFormMessage } from "../ui/forms.js";
+import { bindPasswordToggles } from "../ui/password.js";
+
+bindPasswordToggles();
 
 const BAD_CREDENTIALS_TEXT = "Email or password is incorrect";
 const RULES = { email: ["required", "email"], password: ["required"] };

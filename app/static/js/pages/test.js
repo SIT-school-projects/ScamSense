@@ -14,12 +14,12 @@ import { subjectOf } from "../lib/message.js";
 import { loginUrl } from "../lib/nav.js";
 import { createShell, replyCards } from "../ui/apps.js";
 import { announce, clear, el, showError } from "../ui/dom.js";
-import { messageSkeleton } from "../ui/message.js";
 
 const LOCKED_TEXT = "Complete training to unlock this test";
 const UNAVAILABLE_TEXT = "This test is not available right now. Please try again later.";
 const POLL_MS = 1500;
 const GIVE_UP_MS = 150000; // the server falls back to checked pool questions well before this
+const RETRY_MS = 1000;
 const START_ID = "start";
 
 const main = document.getElementById("main");
@@ -141,22 +141,59 @@ function runAttempt(attemptId, total) {
     return thread;
   }
 
+  // One loading state for the whole quiz: poll the status route until all 5
+  // questions are ready, then continue with question 0.
+  async function waitUntilReady() {
+    showProgress(0);
+    const thread = questionThread(0);
+    shell.open(convId(0), { focus: true });
+    clear(thread.status);
+    thread.status.appendChild(
+      el(
+        "div",
+        { class: "quiz-loader", role: "status" },
+        el("div", { class: "quiz-loader__ring", "aria-hidden": "true" }),
+        el("div", { class: "quiz-loader__icon", "aria-hidden": "true" }),
+        el("p", { class: "quiz-loader__title" }, "Your quiz is loading..."),
+        el("p", { class: "quiz-loader__hint" }, "The AI is writing 5 new questions and checking each one. This can take up to a minute."),
+      ),
+    );
+    announce("Your quiz is loading");
+
+    const began = Date.now();
+    for (;;) {
+      const { ok, status, data } = await api("GET", `${base}/status`, undefined, { onUnauthorized });
+      if (status === 401) return;
+      if (ok && data && data.all_ready) {
+        clear(thread.status);
+        load(0);
+        return;
+      }
+      if (status === 404 || status === 503) {
+        clear(thread.status);
+        const text = status === 404 ? "This test was replaced by a newer one. Please start again." : errorText(status, data);
+        showError(thread.status, text, null);
+        addRestart(thread);
+        return;
+      }
+      if (!ok && status !== 0) {
+        clear(thread.status);
+        showError(thread.status, errorText(status, data), waitUntilReady);
+        return;
+      }
+      if (Date.now() - began > GIVE_UP_MS) break;
+      await sleep(POLL_MS);
+    }
+    clear(thread.status);
+    showError(thread.status, "This is taking longer than expected.", waitUntilReady);
+  }
+
   // Fetch question n, waiting while the AI writes and checks it.
   async function load(n) {
     showProgress(n);
     const thread = questionThread(n);
     shell.open(convId(n), { focus: true });
-    const waitText = el("p", { "aria-live": "polite" }, "Preparing your question…");
-    thread.status.appendChild(messageSkeleton(category));
-    thread.status.appendChild(
-      el(
-        "div",
-        { class: "notice" },
-        waitText,
-        el("p", { class: "muted" }, "The AI is writing a new question just for you, and a second AI is checking the answer. This can take up to a minute."),
-      ),
-    );
-    announce(`Preparing question ${n + 1}`);
+    clear(thread.status);
 
     const began = Date.now();
     for (;;) {
@@ -167,12 +204,12 @@ function runAttempt(attemptId, total) {
       }
       if (status === 401) return;
       if (status === 202 || status === 0) {
+        // Normally every question is ready already; quietly try again.
         if (Date.now() - began > GIVE_UP_MS) break;
-        const seconds = Math.round((Date.now() - began) / 1000);
-        waitText.textContent = seconds >= 5 ? `Preparing your question… (${seconds} s)` : "Preparing your question…";
-        await sleep(POLL_MS);
+        await sleep(RETRY_MS);
         continue;
       }
+
       // 404 (attempt replaced elsewhere), 409, 503 or 5xx
       const text = status === 404 ? "This test was replaced by a newer one. Please start again." : errorText(status, data);
       showError(thread.status, text, status >= 500 && status !== 503 ? () => load(n) : null);
@@ -318,7 +355,7 @@ function runAttempt(attemptId, total) {
     announce(last ? `${label}. Final score ${result.score} out of ${total}.` : `${label}.`);
   }
 
-  load(0);
+  waitUntilReady();
 }
 
 if (startSection && startButton && startMessage && questionsSection && appMount && category) {

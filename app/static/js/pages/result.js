@@ -7,6 +7,7 @@ import { loginUrl } from "../lib/nav.js";
 import { allPassed, resultView } from "../lib/views.js";
 import { el, clear, announce, showError } from "../ui/dom.js";
 import { createShell } from "../ui/apps.js";
+import { applyDevice } from "../ui/device.js";
 import { displayName } from "../main.js";
 
 const REPORT_SENT_TEXT = "Thanks, your report was sent.";
@@ -216,6 +217,7 @@ async function load() {
       const progress = await api("GET", "/api/progress", undefined, { onUnauthorized });
       everyPassed = progress.ok && allPassed(progress.data);
     }
+    applyDevice(data.category);
     render(data, everyPassed);
     return;
   }

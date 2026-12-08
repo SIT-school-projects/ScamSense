@@ -37,7 +37,6 @@ def login_as(user):
 
 # Every route from Req 3.1 with a role allowed to see it.
 ALLOWED = [
-    ("/", None),
     ("/register", None),
     ("/org/register", None),
     ("/login", None),
@@ -84,8 +83,8 @@ def test_404_page_has_disclaimer(client):
 # --- Req 1.2-1.4: navigation matches the role --------------------------------
 
 
-def test_nav_anonymous(client):
-    html = client.get("/").text
+def test_nav_anonymous(client, monkeypatch):
+    html = get_verify(client, monkeypatch, cert_stub("VALID"))
     for href in ('href="/"', 'href="/login"', 'href="/register"'):
         assert href in html
     for absent in ('href="/dashboard"', 'href="/admin"', 'id="logout"'):
@@ -199,7 +198,8 @@ PAGE_TEMPLATES = sorted(
 
 
 def test_page_templates_found():
-    assert len(PAGE_TEMPLATES) >= 13
+    assert len(PAGE_TEMPLATES) >= 12
+    assert not (TEMPLATES / "index.html").exists()  # ui-refresh Req 1.4
 
 
 @pytest.mark.parametrize("template", PAGE_TEMPLATES, ids=lambda p: p.name)
@@ -306,7 +306,7 @@ def test_verify_escapes_learner_name(client, monkeypatch):
 def test_theme_cookie_sets_data_theme(client, cookie, expected):
     if cookie is not None:
         client.cookies.set("theme", cookie)
-    html = client.get("/").text
+    html = client.get("/login").text
     assert f'<html lang="en" data-theme="{expected}">' in html
     assert f'<option value="{expected}" selected>' in html
     assert "<script>" not in html.split("</head>")[0].replace('<script src="/static/js/transitions.js"></script>', "")
@@ -327,16 +327,16 @@ FRAME_MARKERS = ('class="browser"', 'class="has-browser"')
 
 FRAMED = [("/training/sms", LEARNER), ("/test/sms", LEARNER), ("/result/1", LEARNER)]
 
-PLAIN = [
-    ("/", None),
-    ("/login", None),
-    ("/register", None),
-    ("/org/register", None),
+AUTH = [("/login", None), ("/register", None), ("/org/register", None)]
+
+DASH = [
     ("/dashboard", LEARNER),
     ("/certificate", LEARNER),
     ("/admin", ADMIN),
     ("/admin/generate", ADMIN),
 ]
+
+PLAIN = AUTH + DASH
 
 
 @pytest.mark.parametrize("path,user", FRAMED)
@@ -378,7 +378,7 @@ def test_plain_pages_have_no_browser_frame(client, path, user):
     assert r.status_code == 200
     for marker in FRAME_MARKERS:
         assert marker not in r.text
-    for present in ('id="main"', 'href="#main"', 'class="site-header"', 'class="site-footer"'):
+    for present in ('id="main"', 'href="#main"', 'class="site-footer'):
         assert present in r.text
     for absent in ('class="browser__status"', 'id="browser-exit"', 'id="theme-cycle"'):
         assert absent not in r.text
@@ -420,3 +420,130 @@ def test_app_design_page_hooks(client):
     for present in ('id="test-app"', 'id="test-start"', 'id="start-test"', 'id="test-questions"'):
         assert present in test_html
     assert 'id="training-root"' in client.get("/training/sms").text
+
+
+# --- ui-refresh Req 1.1-1.3, 1.5: root redirect ------------------------------
+
+
+@pytest.mark.parametrize("user,target", [(None, "/login"), (LEARNER, "/dashboard"), (ADMIN, "/admin")])
+def test_root_redirects_by_role(client, user, target):
+    login_as(user)
+    r = client.get("/")
+    assert r.status_code == 303
+    assert r.headers["location"] == target
+
+
+def test_404_page_link_text(client):
+    login_as(LEARNER)
+    assert "Go back to ScamSense" in client.get("/training/phone").text
+
+
+# --- ui-refresh Req 2.3, 2.4: auth and dash layouts --------------------------
+
+
+@pytest.mark.parametrize("path,user", AUTH)
+def test_auth_layout(client, path, user):
+    html = client.get(path).text
+    assert 'class="has-auth"' in html
+    assert 'class="auth-page"' in html
+    assert 'class="auth-brand"' in html
+    assert 'class="site-footer auth-footer"' in html
+    for absent in ('class="site-header"', 'class="dash-sidebar"', 'class="browser"'):
+        assert absent not in html
+
+
+@pytest.mark.parametrize("path,user", DASH)
+def test_dash_layout(client, path, user):
+    login_as(user)
+    html = client.get(path).text
+    assert 'class="has-dash"' in html
+    for present in ('class="dash-panel"', 'class="dash-sidebar"', 'class="dash-top"',
+                    'class="dash-title"', 'id="logout"'):
+        assert present in html
+    for absent in ('class="site-header"', 'class="auth-page"', 'class="browser"'):
+        assert absent not in html
+    # The footer with the Disclaimer sits inside the content area.
+    assert html.index('class="dash-main"') < html.index('class="site-footer"')
+
+
+def test_dash_sidebar_per_role(client):
+    login_as(LEARNER)
+    html = client.get("/dashboard").text
+    for href in ('href="/dashboard#training"', 'href="/dashboard#testing"', 'href="/certificate"'):
+        assert href in html
+    assert 'href="/admin' not in html
+    assert 'aria-current="page"' in html
+    login_as(ADMIN)
+    html = client.get("/admin").text
+    assert 'href="/admin/generate"' in html
+    assert 'href="/dashboard' not in html
+
+
+def test_plain_layout_on_404_and_verify(client, monkeypatch):
+    login_as(LEARNER)
+    html = client.get("/training/phone").text
+    for present in ('class="site-header"', 'class="site-footer'):
+        assert present in html
+    html = get_verify(client, monkeypatch, cert_stub("VALID"))
+    assert 'class="site-header"' in html
+
+
+# --- ui-refresh Req 7.1, 7.2: device per category ----------------------------
+
+
+@pytest.mark.parametrize("category,device", [
+    ("sms", "tablet"), ("social_media", "tablet"), ("email", "browser"),
+    ("links", "browser"), ("phone", "browser"), ("", "browser"), (None, "browser"),
+])
+def test_device_for(category, device):
+    assert pages.device_for(category) == device
+
+
+@pytest.mark.parametrize("category,device", [("sms", "tablet"), ("social_media", "tablet"), ("email", "browser")])
+@pytest.mark.parametrize("kind", ["training", "test"])
+def test_framed_category_pages_set_device(client, kind, category, device):
+    login_as(LEARNER)
+    assert f'<div class="browser" data-device="{device}">' in client.get(f"/{kind}/{category}").text
+
+
+def test_result_page_defaults_to_browser_device(client):
+    login_as(LEARNER)
+    assert 'data-device="browser"' in client.get("/result/1").text
+
+
+# --- ui-refresh Req 2.6, 2.9 / Property 10: page chrome invariants -----------
+
+
+EVERY_PAGE = [(p, u) for p, u in ALLOWED if not p.startswith("/verify/")] + [
+    ("/training/email", LEARNER),
+    ("/test/social_media", LEARNER),
+]
+
+
+@pytest.mark.parametrize("path,user", EVERY_PAGE)
+def test_disclaimer_exactly_once(client, path, user):
+    login_as(user)
+    assert client.get(path).text.count(DISCLAIMER) == 1
+
+
+@pytest.mark.parametrize("path,user", EVERY_PAGE)
+def test_theme_select_once_except_framed(client, path, user):
+    login_as(user)
+    html = client.get(path).text
+    framed = 'class="browser"' in html
+    assert html.count('id="theme-select"') == (0 if framed else 1)
+
+
+@pytest.mark.parametrize("result", [cert_stub("VALID"), cert_stub("EXPIRED"), {"status": "NOT FOUND"}])
+def test_verify_disclaimer_once_and_plain(client, monkeypatch, result):
+    html = get_verify(client, monkeypatch, result)
+    assert html.count(DISCLAIMER) == 1
+    assert 'id="theme-select"' not in html
+    assert 'class="site-header"' in html
+
+
+def test_404_disclaimer_once_and_theme_picker_once(client):
+    login_as(LEARNER)
+    html = client.get("/training/phone").text
+    assert html.count(DISCLAIMER) == 1
+    assert html.count('id="theme-select"') == 1
