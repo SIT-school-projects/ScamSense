@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% block title %}Dashboard · ScamSense{% endblock %}
+{% block title %}{{ t("nav.dashboard") }} · ScamSense{% endblock %}
 {% block page_id %}dashboard{% endblock %}
 {% block content %}
-<h1 id="dashboard-heading">Dashboard</h1>
+<h1 id="dashboard-heading">{{ t("nav.dashboard") }}</h1>
 <div id="dashboard" class="stack">
-  <p class="muted">Loading your progress…</p>
+  <p class="muted">{{ t("dashboard.loading") }}</p>
 </div>
 {% endblock %}
 {% block scripts %}{{ super() }}

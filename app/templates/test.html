@@ -1,51 +1,52 @@
 {% extends "base.html" %}
 {% from "_macros.html" import category_icon %}
-{% block title %}{{ category_names.get(category, category) }} test · ScamSense{% endblock %}
+{% block title %}{{ t("test.page_title", name=category_names.get(category, category)) }} · ScamSense{% endblock %}
 {% block tab_icon %}{{ category_icon(category) }}{% endblock %}
 {% block page_id %}test{% endblock %}
 {% block main_attrs %}data-category="{{ category }}"{% endblock %}
 {% block content %}
-<h1>{{ category_names.get(category, category) }} test</h1>
+<h1>{{ t("test.page_title", name=category_names.get(category, category)) }}</h1>
 
 {% if category == "phone" %}
 <section id="call-start" class="stack" aria-labelledby="call-start-heading">
-  <h2 id="call-start-heading" class="visually-hidden">Before you start</h2>
+  <h2 id="call-start-heading" class="visually-hidden">{{ t("test.before_start") }}</h2>
   <ul>
-    <li>You will get one phone call. It may be a scammer, or it may be a real call.</li>
-    <li>Talk to the caller, then hang up and choose: <strong>scam</strong> or <strong>real</strong>.</li>
-    <li>To pass, choose right and don't give away any details during the call.</li>
+    <li>{{ t("test.call_1") }}</li>
+    {% set scam_word %}<strong>{{ t("test.word_scam") }}</strong>{% endset %}{% set real_word %}<strong>{{ t("test.word_real") }}</strong>{% endset %}
+    <li>{{ t("test.call_2", scam=scam_word, real=real_word) }}</li>
+    <li>{{ t("test.call_3") }}</li>
   </ul>
   <div class="notice" role="note">
-    <p><strong>Never give your real details, even here.</strong> This caller is an AI. Make up an answer or refuse. Any numbers you type or say are hidden before they are sent, and the call is not saved.</p>
+    <p><strong>{{ t("test.call_warning_title") }}</strong> {{ t("test.call_warning") }}</p>
   </div>
-  <p class="muted">Turn your sound on. You can talk with your microphone (Chrome or Edge) or type your replies.</p>
+  <p class="muted">{{ t("test.call_sound") }}</p>
   <div id="start-message"></div>
   <div class="actions">
-    <button id="start-call" type="button">Start call</button>
+    <button id="start-call" type="button">{{ t("test.start_call") }}</button>
   </div>
 </section>
 
-<section id="call-root" class="stack" aria-label="Phone call" hidden></section>
+<section id="call-root" class="stack" aria-label="{{ t('test.call_region') }}" hidden></section>
 {% else %}
 <section id="test-start" class="stack" aria-labelledby="test-start-heading">
-  <h2 id="test-start-heading" class="visually-hidden">Before you start</h2>
+  <h2 id="test-start-heading" class="visually-hidden">{{ t("test.before_start") }}</h2>
   <ul>
-    <li>5 questions, one at a time</li>
-    <li>Pass mark: 4 out of 5</li>
-    <li>After each answer you'll see if you were right and why</li>
+    <li>{{ t("test.rule_1") }}</li>
+    <li>{{ t("test.rule_2") }}</li>
+    <li>{{ t("test.rule_3") }}</li>
   </ul>
-  <p class="muted">The AI writes new questions for every test, so each question may take a few seconds to appear.</p>
-  <p class="muted">No time limit. Take as long as you need to read each message.</p>
-  <p class="muted">Starting a new test replaces any test you started earlier and did not finish.</p>
+  <p class="muted">{{ t("test.ai_note") }}</p>
+  <p class="muted">{{ t("test.no_limit") }}</p>
+  <p class="muted">{{ t("test.replaces") }}</p>
   <div id="start-message"></div>
   <div class="actions">
-    <button id="start-test" type="button">Start test</button>
+    <button id="start-test" type="button">{{ t("test.start") }}</button>
   </div>
 </section>
 
 <div id="test-app"></div>
 
-<section id="test-questions" class="stack test-stage" aria-label="Test progress" hidden></section>
+<section id="test-questions" class="stack test-stage" aria-label="{{ t('test.progress_region') }}" hidden></section>
 {% endif %}
 {% endblock %}
 {% block scripts %}{{ super() }}

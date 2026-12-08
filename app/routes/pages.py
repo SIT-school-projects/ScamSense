@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from app.auth import optional_user as current_user_optional
 from app.config import CALL_CATEGORY, ENABLED_CATEGORIES, VERIFY_RATE_LIMIT
 from app.db import get_db
-from app.i18n import LANGS, lang_of
+from app.i18n import LANGS, jinja_t, lang_of, page_lang, translate
 from app.limiter import limiter
 from app.routes.certificates import verify_data
 
@@ -85,6 +85,8 @@ templates.env.globals["theme_of"] = theme_of
 templates.env.globals["THEMES"] = THEMES
 templates.env.globals["lang_of"] = lang_of
 templates.env.globals["LANGS"] = LANGS
+templates.env.globals["t"] = jinja_t
+templates.env.globals["page_lang"] = page_lang
 
 router = APIRouter()
 
@@ -105,9 +107,11 @@ def home_for(user) -> str:
 
 
 def render(request: Request, template: str, user, status_code: int = 200, **ctx) -> HTMLResponse:
+    lang = ctx.get("force_lang") or lang_of(request)
     context = {
         "user": user,
-        "category_names": CATEGORY_NAMES,
+        # Translated for the page language; page scripts also read these (base.html #category-names).
+        "category_names": {k: translate(lang, f"category.{k}") or v for k, v in CATEGORY_NAMES.items()},
         "enabled_categories": list(ENABLED_CATEGORIES),
         "call_category": CALL_CATEGORY,  # the phone call simulator; not a question category
         **ctx,
@@ -174,7 +178,9 @@ def verify_page(request: Request, code: str, user=CurrentUser, db: Session = Dep
     if result.get("status") not in ("VALID", "EXPIRED"):
         result = {"status": "NOT FOUND"}
     status_code = 404 if result.get("status") == "NOT FOUND" else 200
-    return render(request, "verify.html", user, status_code=status_code, code=code, result=result)
+    # Always English, to match the English-only certificate PDF (team decision).
+    return render(request, "verify.html", user, status_code=status_code, code=code, result=result,
+                  force_lang="en")
 
 
 # --- Learner pages ---------------------------------------------------------

@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% block title %}Admin · ScamSense{% endblock %}
+{% block title %}{{ t("nav.admin") }} · ScamSense{% endblock %}
 {% block page_id %}admin{% endblock %}
 {% block content %}
-<h1 id="admin-heading">Admin dashboard</h1>
+<h1 id="admin-heading">{{ t("admin.h1") }}</h1>
 <div id="admin" class="stack">
-  <p class="muted">Loading organisation progress…</p>
+  <p class="muted">{{ t("admin.loading") }}</p>
 </div>
 {% endblock %}
 {% block scripts %}{{ super() }}

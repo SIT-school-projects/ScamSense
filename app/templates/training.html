@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% block title %}Training — ScamSense{% endblock %}
+{% block title %}{{ t("training.title") }} — ScamSense{% endblock %}
 {% block page_id %}training{% endblock %}
 {% block main_attrs %}data-category="{{ category }}"{% endblock %}
 {% block content %}
 <div id="training-root" class="stack">
-  <p class="muted">Loading lesson…</p>
+  <p class="muted">{{ t("training.loading") }}</p>
 </div>
 {% endblock %}
 {% block scripts %}{{ super() }}<script type="module" src="/static/js/pages/training.js"></script>{% endblock %}
