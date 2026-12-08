@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 from app.auth import optional_user as current_user_optional
 from app.config import CALL_CATEGORY, ENABLED_CATEGORIES, VERIFY_RATE_LIMIT
 from app.db import get_db
+from app.i18n import LANGS, lang_of
 from app.limiter import limiter
 from app.routes.certificates import verify_data
 
@@ -82,6 +83,8 @@ def theme_of(request: Request | None) -> str:
 
 templates.env.globals["theme_of"] = theme_of
 templates.env.globals["THEMES"] = THEMES
+templates.env.globals["lang_of"] = lang_of
+templates.env.globals["LANGS"] = LANGS
 
 router = APIRouter()
 

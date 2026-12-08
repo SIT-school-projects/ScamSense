@@ -46,5 +46,8 @@
 {% block head_scripts %}{% endblock %}
 {# The verify page still uses the saved theme, but has no script to change it. #}
 {% block theme_picker %}{% endblock %}
+{# Verify stays English (it matches the English-only certificate) and has no script, so no language selector. #}
+{% block html_lang %}en{% endblock %}
+{% block lang_picker %}{% endblock %}
 {% block category_names_json %}{% endblock %}
 {% block scripts %}{% endblock %}

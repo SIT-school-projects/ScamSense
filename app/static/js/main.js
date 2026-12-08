@@ -146,7 +146,19 @@ function bindThemeCycle() {
   });
 }
 
+// ---------- Language selector ----------
+// Saves the choice in the "lang" cookie and reloads, because the server draws the page text.
+function bindLangPicker() {
+  const select = document.getElementById("lang-select");
+  if (!select) return;
+  select.addEventListener("change", () => {
+    document.cookie = `lang=${encodeURIComponent(select.value)}; path=/; max-age=31536000; samesite=lax`;
+    location.reload();
+  });
+}
+
 bindLogout();
+bindLangPicker();
 bindBrowserControls();
 bindThemePicker();
 bindThemeCycle();

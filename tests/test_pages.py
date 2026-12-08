@@ -320,6 +320,33 @@ def test_verify_page_uses_theme_without_picker_or_scripts(client, monkeypatch):
     assert "<script" not in html.lower()
 
 
+# --- Language selector: the "lang" cookie is rendered on <html lang> -----------
+
+
+@pytest.mark.parametrize("cookie,expected", [
+    (None, "en"), ("zh", "zh"), ("ms", "ms"), ("ta", "ta"), ("fr", "en"), ('"><script>', "en"),
+])
+def test_lang_cookie_sets_html_lang(client, cookie, expected):
+    if cookie is not None:
+        client.cookies.set("lang", cookie)
+    html = client.get("/").text
+    assert f'<html lang="{expected}" data-theme=' in html
+    assert f'<option value="{expected}" lang="{expected}" selected>' in html
+    assert html.count('id="lang-select"') == 1
+
+
+def test_lang_selector_on_framed_pages(client):
+    login_as(LEARNER)
+    assert client.get("/training/sms").text.count('id="lang-select"') == 1
+
+
+def test_verify_page_stays_english_without_selector(client, monkeypatch):
+    client.cookies.set("lang", "ta")
+    html = get_verify(client, monkeypatch, cert_stub("VALID"))
+    assert '<html lang="en"' in html
+    assert 'id="lang-select"' not in html
+
+
 # --- browser-frame-scope Req 1.1-1.3, 2.1-2.3 and immersive-browser Req 1-2 ----
 
 
