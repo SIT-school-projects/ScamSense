@@ -14,6 +14,7 @@ Owner: Person A (AI & Content).
 | `app/ai/validators.py` | Code rules. `run_rules()` gives one `{rule, passed, detail}` per rule; `validate()` gives the failures only |
 | `app/ai/checker.py` | `check()`: the second model picks an answer without seeing the key |
 | `app/ai/pipeline.py` | `run_pipeline()`: recipe → generate → validate → check. Returns the Generate-live trace (spec section 7). Used by `scripts/generate_pool.py` and `POST /api/admin/generate` |
+| `scripts/generate_pool.py` | Runs the pipeline until a category has `--target` approved AI questions (3 scam : 2 legit). `--dry-run` saves nothing |
 | `tests/test_validators.py` | Tests for every validator rule |
 
 ## Models (confirmed 7 Dec)
@@ -64,4 +65,4 @@ Changes made on top of the spec section 8 starting prompt:
 - [x] The message sometimes doesn't match the subtype (e.g. `requested_otp` came out as a transaction notice). Fixed by change 3.
 - [x] The AI writes past dates ("15 Sep 2024"). Fixed by change 3.
 - [ ] The phone check rejects long tracking or reference numbers such as `SP123456789`, because it treats any 8+ digit run as a phone number. Wasteful (a good question is thrown away), not unsafe.
-- [ ] Where `generate_pool.py` saves until Person B's `questions` table exists in `db.py`.
+- [x] Where `generate_pool.py` saves. It now writes to Person B's `questions` table in `db.py`.
