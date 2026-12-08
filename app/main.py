@@ -1,11 +1,13 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exception_handlers import http_exception_handler
 from fastapi.staticfiles import StaticFiles
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app import auth, config
+from app import auth, config, i18n
 from app.db import init_db
 from app.limiter import limiter
 from app.routes import admin, calls, certificates, pages, tests, training
@@ -29,6 +31,15 @@ app = FastAPI(
 )
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+
+@app.exception_handler(StarletteHTTPException)
+async def translated_http_error(request: Request, exc: StarletteHTTPException):
+    """Error messages in the learner's language (texts listed under error.* in app/locales)."""
+    if isinstance(exc.detail, str):
+        exc.detail = i18n.translate_error(i18n.lang_of(request), exc.detail)
+    return await http_exception_handler(request, exc)
+
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 
 @app.middleware("http")

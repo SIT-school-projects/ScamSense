@@ -17,7 +17,7 @@ from app.limiter import limiter
 from app.main import app
 from scripts.seed_dev_questions import build
 
-TEST_DB_NAME = "scamsense_test"
+TEST_DB_NAME = os.getenv("TEST_DB_NAME", "scamsense_test")  # set per worker to run test runs in parallel
 LOCAL_URL = "postgresql+psycopg2://scamsense:scamsense@localhost:5433/scamsense"
 
 

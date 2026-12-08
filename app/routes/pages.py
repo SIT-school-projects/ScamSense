@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from app.auth import optional_user as current_user_optional
 from app.config import CALL_CATEGORY, ENABLED_CATEGORIES, VERIFY_RATE_LIMIT
 from app.db import get_db
-from app.i18n import LANGS, jinja_t, lang_of, page_lang, translate
+from app.i18n import LANGS, jinja_client_catalog, jinja_t, lang_of, page_lang, translate
 from app.limiter import limiter
 from app.routes.certificates import verify_data
 
@@ -87,6 +87,7 @@ templates.env.globals["lang_of"] = lang_of
 templates.env.globals["LANGS"] = LANGS
 templates.env.globals["t"] = jinja_t
 templates.env.globals["page_lang"] = page_lang
+templates.env.globals["client_catalog"] = jinja_client_catalog
 
 router = APIRouter()
 

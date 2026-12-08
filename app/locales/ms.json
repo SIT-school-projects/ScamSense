@@ -1,4 +1,6 @@
 {
+  "brand.name": "Celik Penipuan",
+  "base.nav_label": "Menu utama",
   "base.skip": "Langkau ke kandungan utama",
   "base.exit": "Keluar ke papan pemuka",
   "base.back": "Kembali",
@@ -6,12 +8,10 @@
   "base.site_theme": "Tema laman",
   "base.language": "Bahasa",
   "base.disclaimer": "Alat bantu latihan — sijil menunjukkan anda telah menamatkan kursus. Jika ragu-ragu, hubungi bank anda atau sumber rasmi secara terus.",
-
   "theme.system": "Ikut sistem",
   "theme.light": "Cerah",
   "theme.dark": "Gelap",
   "theme.contrast": "Kontras tinggi",
-
   "nav.login": "Log masuk",
   "nav.register": "Daftar",
   "nav.admin": "Pentadbir",
@@ -19,22 +19,18 @@
   "nav.logout": "Log keluar",
   "nav.dashboard": "Papan pemuka",
   "nav.certificate": "Sijil",
-
   "category.sms": "SMS",
   "category.social_media": "Media sosial",
   "category.email": "E-mel",
   "category.links": "Pautan",
   "category.phone": "Panggilan telefon",
-
   "question.official_domain": "Domain rasmi: {domain}",
-
   "form.name": "Nama",
   "form.email": "E-mel",
   "form.password": "Kata laluan",
-
   "index.title": "Belajar mengenal pasti mesej penipuan",
   "index.h1": "Belajar mengenal pasti mesej penipuan sebelum anda rugi",
-  "index.intro": "ScamSense ialah kursus ringkas yang membantu anda membezakan mesej penipuan daripada mesej sebenar. Kursus ini meliputi penipuan yang datang melalui SMS, media sosial dan e-mel.",
+  "index.intro": "Celik Penipuan ialah kursus ringkas yang membantu anda membezakan mesej penipuan daripada mesej sebenar. Kursus ini meliputi penipuan yang datang melalui SMS, media sosial dan e-mel.",
   "index.how": "Cara ia berfungsi",
   "index.step1_title": "Latihan.",
   "index.step1_body": "Baca pelajaran ringkas bagi setiap kategori, lihat contoh dan jawab satu soalan latihan.",
@@ -48,13 +44,11 @@
   "index.example_note": "Contoh rekaan bagi jenis mesej yang akan anda latih.",
   "index.example_message": "SwiftParcel: Bungkusan anda SP-48213 ditahan. Bayar yuran penghantaran semula $1.80 dalam masa 12 jam: swiftparcel-redeliver.example/pay",
   "index.example_tip": "Lihat pautan itu dengan teliti. Adakah ia sepadan dengan domain rasmi? Daftar untuk mempelajari tanda-tanda bahaya.",
-
   "login.title": "Log masuk",
   "login.new_here": "Baru di sini?",
   "login.create": "Buat akaun",
   "login.org_question": "Mendaftarkan organisasi?",
   "login.org_link": "Sediakan organisasi anda",
-
   "register.title": "Daftar",
   "register.h1": "Buat akaun anda",
   "register.have_account": "Sudah mempunyai akaun?",
@@ -62,7 +56,6 @@
   "register.org_code": "Kod organisasi (pilihan)",
   "register.org_code_hint": "Masukkan kod daripada organisasi anda, jika ada.",
   "register.submit": "Buat akaun",
-
   "org.title": "Daftarkan organisasi anda",
   "org.intro": "Buat organisasi anda dan akaun pentadbirnya. Anda akan mendapat kod organisasi untuk dikongsi dengan pelajar anda.",
   "org.name": "Nama organisasi",
@@ -70,16 +63,12 @@
   "org.submit": "Daftar organisasi",
   "org.individual": "Mendaftar sebagai pelajar individu?",
   "org.register_here": "Daftar di sini",
-
   "notfound.title": "Halaman tidak ditemui",
   "notfound.body": "Halaman yang anda minta tidak wujud atau tidak tersedia.",
   "notfound.home": "Pergi ke halaman utama",
-
   "dashboard.loading": "Memuatkan kemajuan anda…",
-
   "training.title": "Latihan",
   "training.loading": "Memuatkan pelajaran…",
-
   "test.page_title": "Ujian {name}",
   "test.before_start": "Sebelum anda bermula",
   "test.call_1": "Anda akan menerima satu panggilan telefon. Pemanggil mungkin penipu, atau mungkin panggilan sebenar.",
@@ -100,15 +89,12 @@
   "test.replaces": "Memulakan ujian baharu akan menggantikan ujian yang anda mulakan sebelum ini tetapi belum selesai.",
   "test.start": "Mulakan ujian",
   "test.progress_region": "Kemajuan ujian",
-
   "result.title": "Keputusan ujian",
   "result.loading": "Memuatkan keputusan anda…",
   "result.noscript": "Halaman ini memerlukan JavaScript untuk menunjukkan keputusan anda.",
-
   "cert.h1": "Sijil anda",
   "cert.intro": "Sijil ini ialah bukti anda telah menamatkan latihan. Ia menunjukkan anda telah menamatkan setiap modul latihan dan lulus ujian setiap kategori.",
   "cert.loading": "Memuatkan sijil anda…",
-
   "admin.h1": "Papan pemuka pentadbir",
   "admin.loading": "Memuatkan kemajuan organisasi…"
 }

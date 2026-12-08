@@ -13,7 +13,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}ScamSense{% endblock %}</title>
+  <title>{% block title %}{{ t("brand.name") }}{% endblock %}</title>
   <link rel="stylesheet" href="/static/css/style.css">
   {% block head_scripts %}<script src="/static/js/transitions.js"></script>{% endblock %}
 </head>
@@ -58,8 +58,8 @@
     <div class="browser__viewport">
   {% else %}
       <header class="site-header">
-        <nav class="site-nav container" aria-label="Main">
-          <a class="brand" href="/">ScamSense</a>
+        <nav class="site-nav container" aria-label="{{ t('base.nav_label') }}">
+          <a class="brand" href="/">{{ t("brand.name") }}</a>
           <ul class="nav-links">
             {% block lang_picker %}<li>{{ lang_picker() }}</li>{% endblock %}
             {% if not user %}
@@ -103,7 +103,8 @@
 
   <div id="live" aria-live="polite" class="visually-hidden"></div>
 
-  {% block category_names_json %}<script type="application/json" id="category-names">{{ category_names | default({}) | tojson }}</script>{% endblock %}
+  {% block category_names_json %}<script type="application/json" id="category-names">{{ category_names | default({}) | tojson }}</script>
+  <script type="application/json" id="i18n">{{ client_catalog() | tojson }}</script>{% endblock %}
   {% block scripts %}<script type="module" src="/static/js/main.js"></script>{% endblock %}
 </body>
 </html>

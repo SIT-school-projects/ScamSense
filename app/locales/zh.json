@@ -1,4 +1,6 @@
 {
+  "brand.name": "识骗通",
+  "base.nav_label": "主菜单",
   "base.skip": "跳到主要内容",
   "base.exit": "退出，回到我的主页",
   "base.back": "返回",
@@ -6,12 +8,10 @@
   "base.site_theme": "网站主题",
   "base.language": "语言",
   "base.disclaimer": "学习辅助工具——证书仅代表您完成了课程。如有疑问，请直接联系您的银行或官方机构。",
-
   "theme.system": "跟随系统",
   "theme.light": "浅色",
   "theme.dark": "深色",
   "theme.contrast": "高对比度",
-
   "nav.login": "登录",
   "nav.register": "注册",
   "nav.admin": "管理",
@@ -19,22 +19,18 @@
   "nav.logout": "退出登录",
   "nav.dashboard": "我的主页",
   "nav.certificate": "证书",
-
   "category.sms": "短信",
   "category.social_media": "社交媒体",
   "category.email": "电子邮件",
   "category.links": "链接",
   "category.phone": "电话",
-
   "question.official_domain": "官方网址：{domain}",
-
   "form.name": "姓名",
   "form.email": "电子邮件",
   "form.password": "密码",
-
   "index.title": "学会识别诈骗信息",
   "index.h1": "在受骗之前，学会识别诈骗信息",
-  "index.intro": "ScamSense 是一门简短的课程，帮助您分辨诈骗信息和真实信息。课程涵盖通过短信、社交媒体和电子邮件传来的诈骗。",
+  "index.intro": "识骗通 是一门简短的课程，帮助您分辨诈骗信息和真实信息。课程涵盖通过短信、社交媒体和电子邮件传来的诈骗。",
   "index.how": "怎么进行",
   "index.step1_title": "培训。",
   "index.step1_body": "阅读每个类别的简短课程，查看示例，并回答一道练习题。",
@@ -48,13 +44,11 @@
   "index.example_note": "这是一个虚构的示例，展示您将练习的信息类型。",
   "index.example_message": "SwiftParcel：您的包裹 SP-48213 已被暂扣。请在12小时内支付 $1.80 重新派送费：swiftparcel-redeliver.example/pay",
   "index.example_tip": "仔细看看链接。它和官方网址一样吗？注册账户，学习识别危险信号。",
-
   "login.title": "登录",
   "login.new_here": "第一次来？",
   "login.create": "创建账户",
   "login.org_question": "要注册机构？",
   "login.org_link": "设置您的机构",
-
   "register.title": "注册",
   "register.h1": "创建您的账户",
   "register.have_account": "已经有账户了？",
@@ -62,7 +56,6 @@
   "register.org_code": "机构代码（可选）",
   "register.org_code_hint": "如果您的机构给了您代码，请在这里输入。",
   "register.submit": "创建账户",
-
   "org.title": "注册您的机构",
   "org.intro": "创建您的机构和管理员账户。您会获得一个机构代码，可以分享给您的学员。",
   "org.name": "机构名称",
@@ -70,16 +63,12 @@
   "org.submit": "注册机构",
   "org.individual": "以个人学员身份注册？",
   "org.register_here": "在这里注册",
-
   "notfound.title": "找不到页面",
   "notfound.body": "您要找的页面不存在或无法使用。",
   "notfound.home": "返回首页",
-
   "dashboard.loading": "正在加载您的进度…",
-
   "training.title": "培训",
   "training.loading": "正在加载课程…",
-
   "test.page_title": "{name}测试",
   "test.before_start": "开始之前",
   "test.call_1": "您会接到一通电话。来电者可能是骗子，也可能是真实来电。",
@@ -100,15 +89,12 @@
   "test.replaces": "开始新测试会取代您之前开始但未完成的测试。",
   "test.start": "开始测试",
   "test.progress_region": "测试进度",
-
   "result.title": "测试结果",
   "result.loading": "正在加载您的结果…",
   "result.noscript": "此页面需要启用 JavaScript 才能显示您的结果。",
-
   "cert.h1": "您的证书",
   "cert.intro": "这张证书证明您已完成培训。它表示您完成了所有培训单元，并通过了每个类别的测试。",
   "cert.loading": "正在加载您的证书…",
-
   "admin.h1": "管理面板",
   "admin.loading": "正在加载机构进度…"
 }

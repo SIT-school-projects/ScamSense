@@ -1,4 +1,6 @@
 {
+  "brand.name": "ScamSense",
+  "base.nav_label": "Main",
   "base.skip": "Skip to main content",
   "base.exit": "Exit to dashboard",
   "base.back": "Back",
@@ -6,12 +8,10 @@
   "base.site_theme": "Site Theme",
   "base.language": "Language",
   "base.disclaimer": "Training aid — certificate reflects course completion. When unsure, contact your bank or the official source directly.",
-
   "theme.system": "System",
   "theme.light": "Light",
   "theme.dark": "Dark",
   "theme.contrast": "High contrast",
-
   "nav.login": "Log in",
   "nav.register": "Register",
   "nav.admin": "Admin",
@@ -19,19 +19,15 @@
   "nav.logout": "Log out",
   "nav.dashboard": "Dashboard",
   "nav.certificate": "Certificate",
-
   "category.sms": "SMS",
   "category.social_media": "Social Media",
   "category.email": "Email",
   "category.links": "Links",
   "category.phone": "Phone Call",
-
   "question.official_domain": "Official domain: {domain}",
-
   "form.name": "Name",
   "form.email": "Email",
   "form.password": "Password",
-
   "index.title": "Learn to spot scam messages",
   "index.h1": "Learn to spot scam messages before they cost you",
   "index.intro": "ScamSense is a short course that helps you tell scam messages apart from real ones. It covers scams that arrive by SMS, social media and email.",
@@ -48,13 +44,11 @@
   "index.example_note": "A fictional example of the kind of message you will practise on.",
   "index.example_message": "SwiftParcel: Your parcel SP-48213 is on hold. Pay the $1.80 redelivery fee within 12 hours: swiftparcel-redeliver.example/pay",
   "index.example_tip": "Look closely at the link. Does it match the official domain? Sign up to learn the red flags.",
-
   "login.title": "Log in",
   "login.new_here": "New here?",
   "login.create": "Create an account",
   "login.org_question": "Registering an organisation?",
   "login.org_link": "Set up your organisation",
-
   "register.title": "Register",
   "register.h1": "Create your account",
   "register.have_account": "Already have an account?",
@@ -62,7 +56,6 @@
   "register.org_code": "Organisation code (optional)",
   "register.org_code_hint": "Enter the code from your organisation, if you have one.",
   "register.submit": "Create account",
-
   "org.title": "Register your organisation",
   "org.intro": "Create your organisation and its admin account. You will get an organisation code to share with your learners.",
   "org.name": "Organisation name",
@@ -70,16 +63,12 @@
   "org.submit": "Register organisation",
   "org.individual": "Registering as an individual learner?",
   "org.register_here": "Register here",
-
   "notfound.title": "Page not found",
   "notfound.body": "The page you asked for does not exist or is not available.",
   "notfound.home": "Go to the home page",
-
   "dashboard.loading": "Loading your progress…",
-
   "training.title": "Training",
   "training.loading": "Loading lesson…",
-
   "test.page_title": "{name} test",
   "test.before_start": "Before you start",
   "test.call_1": "You will get one phone call. It may be a scammer, or it may be a real call.",
@@ -100,15 +89,12 @@
   "test.replaces": "Starting a new test replaces any test you started earlier and did not finish.",
   "test.start": "Start test",
   "test.progress_region": "Test progress",
-
   "result.title": "Test result",
   "result.loading": "Loading your result…",
   "result.noscript": "This page needs JavaScript to show your result.",
-
   "cert.h1": "Your certificate",
   "cert.intro": "This certificate is proof of training completion. It shows that you finished every training module and passed each category's test.",
   "cert.loading": "Loading your certificate…",
-
   "admin.h1": "Admin dashboard",
   "admin.loading": "Loading organisation progress…"
 }

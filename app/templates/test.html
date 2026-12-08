@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_macros.html" import category_icon %}
-{% block title %}{{ t("test.page_title", name=category_names.get(category, category)) }} · ScamSense{% endblock %}
+{% block title %}{{ t("test.page_title", name=category_names.get(category, category)) }} · {{ t("brand.name") }}{% endblock %}
 {% block tab_icon %}{{ category_icon(category) }}{% endblock %}
 {% block page_id %}test{% endblock %}
 {% block main_attrs %}data-category="{{ category }}"{% endblock %}
