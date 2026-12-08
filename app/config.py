@@ -19,6 +19,9 @@ LLM_API_KEYS = [k.strip() for k in os.getenv("LLM_API_KEYS", "").split(",") if k
     [LLM_API_KEY] if LLM_API_KEY else [])
 LLM_MODEL_GENERATE = os.getenv("LLM_MODEL_GENERATE", "")
 LLM_MODEL_CHECK = os.getenv("LLM_MODEL_CHECK", "")
+# Scam Advisory Board (app/ai/advisories.py): the Adaption model that searches official sources.
+ADVISORY_MODEL = os.getenv("ADVISORY_MODEL", "qwen-SEA-LION-v5-397b-a17b-plus")
+ADVISORY_RATE_LIMIT = "30/minute"
 BASE_URL = os.getenv("BASE_URL", "http://localhost:8000")
 ADMIN_SEED_EMAIL = os.getenv("ADMIN_SEED_EMAIL", "")
 ADMIN_SEED_PASSWORD = os.getenv("ADMIN_SEED_PASSWORD", "")

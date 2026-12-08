@@ -46,6 +46,15 @@ python -m scripts.generate_pool --category sms --target 20 --workers 5 --dry-run
 ```
 The same `LLM_*` values, including all keys in `LLM_API_KEYS`, must also be set in Render: learner tests and the admin "Generate live" page both call the AI live.
 
+## Scam advisory board (Adaption)
+`/advisories` (public, no login) lists the latest scam advisories from official Singapore sources (police.gov.sg, scamshield.gov.sg, scamalert.sg, gov.sg, mas.gov.sg, csa.gov.sg), explained simply in the learner's language, each linking to the original. `GET /api/advisories` returns the same as JSON.
+
+How it works: `app/ai/advisories.py` calls Adaption's Responses API (`POST /api/v1/responses`) with the `web_search` tool limited to those domains and `user_location` SG. An advisory is kept only if its link is on the allowlist and was really returned by the search; stray links and phone numbers are stripped from the text. The text is then translated to zh/ms/ta and stored in the `advisories` table (newest 12 shown).
+
+Refresh: `python -m scripts.refresh_advisories` (manual or cron). Opening the page also starts one background refresh when the newest item is over 12 hours old. With no API key nothing is fetched and the page shows an empty state.
+
+Env vars: `LLM_API_KEY` / `LLM_API_KEYS` (Adaption key) and `ADVISORY_MODEL` (default `qwen-SEA-LION-v5-397b-a17b-plus`).
+
 ### Demo data for the admin dashboard
 Fills a "Demo School" organisation (`DEMO-2026`) with 20 sample learners: 12 certified, 3 partway, 3 trained only and 2 not started, with activity over the last 14 days. It needs the backup bank loaded first. It writes to whatever `DATABASE_URL` points at, so it prints the target (password hidden) and asks before writing.
 ```powershell
@@ -54,7 +63,6 @@ python -m scripts.seed_demo_org                    # prints a random password at
 python -m scripts.seed_demo_org --password <pick one> --reset   # recreate the demo learners
 ```
 Log in as `demo-admin@demo.example` to see the dashboard. Learners are `learner01@demo.example` to `learner20@demo.example` with the same password. Running it again changes nothing; `--reset` only deletes that org's `@demo.example` learners and their data.
-
 ## Run tests
 Needs the local database running (`docker compose up -d`). Tests use a separate database, `scamsense_test`, which they create themselves.
 ```powershell

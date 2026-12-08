@@ -1,6 +1,8 @@
 """Thin LLM provider wrapper so the provider can be swapped (SPEC.md section 5). Owner: A.
 
 Everything else calls only `complete(system, user, model) -> str`.
+Providers (LLM_PROVIDER): "adaption" (Adaption hosted models, e.g. SEA-LION) or "groq".
+Both speak the OpenAI chat-completions format, so they share one code path.
 """
 import re
 import threading
@@ -11,9 +13,11 @@ import httpx
 from app import config
 
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+ADAPTION_URL = "https://api.prod.adaptionlabs.ai/api/v1/chat/completions"
+PROVIDERS = {"groq": ("Groq", GROQ_URL), "adaption": ("Adaption", ADAPTION_URL)}
 TIMEOUT_SECONDS = 60
 MAX_RETRIES = 5
-MAX_WAIT_SECONDS = 30  # cap on how long we wait when Groq asks us to slow down
+MAX_WAIT_SECONDS = 30  # cap on how long we wait when the provider asks us to slow down
 RETRY_STATUSES = {429, 500, 502, 503, 504}
 
 # Key rotation (LLM_API_KEYS). Each call takes the next key that Groq isn't rate-limiting;
@@ -29,12 +33,13 @@ class LLMError(RuntimeError):
 
 def complete(system: str, user: str, model: str) -> str:
     provider = config.LLM_PROVIDER.lower()
-    if provider == "groq":
-        return _groq_complete(system, user, model)
+    if provider in PROVIDERS:
+        name, url = PROVIDERS[provider]
+        return _chat_complete(name, url, system, user, model)
     raise LLMError(f"Unsupported LLM_PROVIDER: {config.LLM_PROVIDER!r}")
 
 
-def _groq_complete(system: str, user: str, model: str) -> str:
+def _chat_complete(name: str, url: str, system: str, user: str, model: str) -> str:
     keys = config.LLM_API_KEYS
     if not keys:
         raise LLMError("LLM_API_KEY is not set")
@@ -55,21 +60,24 @@ def _groq_complete(system: str, user: str, model: str) -> str:
             time.sleep(min(wait, MAX_WAIT_SECONDS))
         headers = {"Authorization": f"Bearer {key}"}
         try:
-            resp = httpx.post(GROQ_URL, json=payload, headers=headers, timeout=TIMEOUT_SECONDS)
+            resp = httpx.post(url, json=payload, headers=headers, timeout=TIMEOUT_SECONDS)
         except httpx.HTTPError as exc:
             last_error = exc
         else:
             if resp.status_code == 200:
-                return resp.json()["choices"][0]["message"]["content"]
+                content = resp.json()["choices"][0]["message"].get("content")
+                if not content:
+                    raise LLMError(f"{name} returned an empty reply")
+                return content
             if resp.status_code not in RETRY_STATUSES:
-                raise LLMError(f"Groq error {resp.status_code}: {resp.text[:300]}")
-            last_error = LLMError(f"Groq error {resp.status_code}: {resp.text[:300]}")
+                raise LLMError(f"{name} error {resp.status_code}: {resp.text[:300]}")
+            last_error = LLMError(f"{name} error {resp.status_code}: {resp.text[:300]}")
             if resp.status_code == 429:
                 _rest_key(key, _rate_limit_wait(resp, attempt))  # next try uses another key, or waits
                 continue
         if attempt < tries - 1:
             time.sleep(2 ** min(attempt, 3))  # 1s, 2s, 4s, 8s backoff
-    raise LLMError(f"Groq request failed after {attempt + 1} attempts: {last_error}")
+    raise LLMError(f"{name} request failed after {attempt + 1} attempts: {last_error}")
 
 
 def _take_key(keys: list[str]) -> tuple[str, float]:
