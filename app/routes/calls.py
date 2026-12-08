@@ -14,6 +14,7 @@ from app.ai import call_sim
 from app.ai.llm import LLMError
 from app.auth import current_user
 from app.db import TestAttempt, User, get_db, utcnow
+from app.i18n import lang_of, translate
 from app.limiter import learner_key, limiter
 
 router = APIRouter()
@@ -60,11 +61,12 @@ def start_call(request: Request, user: User = Depends(current_user), db: Session
     db.execute(delete(TestAttempt).where(TestAttempt.id.in_(old)))
 
     kind = call_sim.pick_kind()
+    lang = lang_of(request)
     attempt = TestAttempt(user_id=user.id, category=CATEGORY, kinds=[kind], question_ids=[],
-                          answers=[None], total=config.CALLS_PER_TEST)
+                          answers=[None], total=config.CALLS_PER_TEST, lang=lang)
     db.add(attempt)
     db.commit()
-    call = call_sim.new_call(attempt.id, kind)
+    call = call_sim.new_call(attempt.id, kind, lang)
     try:
         line = call_sim.caller_line(call)
     except LLMError:
@@ -90,6 +92,7 @@ def say(request: Request, attempt_id: int, body: SayIn, user: User = Depends(cur
         call["turns"].pop()  # let the learner try the same reply again
         call["learner_turns"] -= 1
         raise HTTPException(503, "The line is bad. Please say that again.")
+    heard = heard.replace(call_sim.HIDDEN, translate(call["lang"], "callapi.hidden"))
     return {"heard": heard, "numbers_hidden": hidden, "line": line, "ended": call["ended"],
             "turns_left": max(0, call_sim.MAX_LEARNER_TURNS - call["learner_turns"])}
 
@@ -111,13 +114,13 @@ def verdict(attempt_id: int, body: VerdictIn, user: User = Depends(current_user)
     db.commit()
     call_sim.end_call(attempt_id)  # the transcript is never stored
 
+    lang = call["lang"]
     if not right:
-        summary = ("This was a scam call. " if was_scam else "This was a real call. ") + "Your answer was not right."
+        summary = translate(lang, "callapi.wrong_scam" if was_scam else "callapi.wrong_real")
     elif review["gave_details"]:
-        summary = "You spotted the scam, but you gave away details during the call, so this counts as not passed."
+        summary = translate(lang, "callapi.gave_details")
     else:
-        summary = "Well done: you spotted the scam and kept your details safe." if was_scam else \
-            "Well done: this was a real call, and you handled it safely."
+        summary = translate(lang, "callapi.well_done_scam" if was_scam else "callapi.well_done_real")
     return {"attempt_id": attempt.id, "passed": passed, "your_verdict": body.verdict,
             "caller_was": "scam" if was_scam else "real", "caller_id": call["brand"], "summary": summary,
             "gave_details": review["gave_details"], "what_they_gave": review["what_they_gave"],

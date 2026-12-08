@@ -2,14 +2,15 @@
 // Requirements 2.2, 2.4, 2.7, 2.8, 8.1–8.11.
 
 import { api, errorText } from "../lib/api.js";
+import { t, formatDate } from "../lib/i18n.js";
 import { loginUrl } from "../lib/nav.js";
 import { dashboardRows, certificateState } from "../lib/views.js";
 import { el, clear, showError } from "../ui/dom.js";
 import { displayName } from "../main.js";
 
 const TABS = [
-  { id: "training", label: "Training" },
-  { id: "testing", label: "Testing" },
+  { id: "training", label: () => t("dash.tab_training") },
+  { id: "testing", label: () => t("dash.tab_testing") },
 ];
 
 const container = document.getElementById("dashboard");
@@ -19,12 +20,8 @@ function toLogin() {
   location.assign(loginUrl(location.pathname + location.hash));
 }
 
-function formatDate(value) {
-  const date = new Date(value);
-  if (value === null || value === undefined || Number.isNaN(date.getTime())) {
-    return value === null || value === undefined ? "" : String(value);
-  }
-  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+function dateText(value) {
+  return value === null || value === undefined ? "" : formatDate(value);
 }
 
 function badge(text, kind) {
@@ -37,12 +34,12 @@ function trainingRow(row) {
     "li",
     { class: "cat-row" },
     el("span", { class: "cat-row__name" }, name),
-    row.trainingDone ? badge("Completed", "ok") : badge("Not started", "warn"),
+    row.trainingDone ? badge(t("dash.completed"), "ok") : badge(t("dash.not_started"), "warn"),
     el(
       "a",
       { class: "button", href: `/training/${encodeURIComponent(row.category)}` },
-      row.trainingDone ? "Review training" : "Start training",
-      el("span", { class: "visually-hidden" }, `: ${name}`),
+      row.trainingDone ? t("dash.review_training") : t("dash.start_training"),
+      el("span", { class: "visually-hidden" }, t("common.for_name", { name })),
     ),
   );
 }
@@ -54,28 +51,28 @@ function testingRow(row) {
       "li",
       { class: "cat-row" },
       el("span", { class: "cat-row__name" }, name),
-      badge("Locked", "warn"),
-      el("span", { class: "muted" }, "Complete training to unlock"),
+      badge(t("dash.locked"), "warn"),
+      el("span", { class: "muted" }, t("dash.unlock_hint")),
       el(
         "a",
         { class: "button button--secondary", href: `/training/${encodeURIComponent(row.category)}` },
-        "Go to training",
-        el("span", { class: "visually-hidden" }, `: ${name}`),
+        t("dash.go_training"),
+        el("span", { class: "visually-hidden" }, t("common.for_name", { name })),
       ),
     );
   }
-  const attempted = row.bestScoreText !== "Not attempted";
+  const attempted = row.attempted;
   return el(
     "li",
     { class: "cat-row" },
     el("span", { class: "cat-row__name" }, name),
-    el("span", {}, `Best score: ${row.bestScoreText}`),
-    row.passed ? badge("Passed", "ok") : badge("Not passed", "bad"),
+    el("span", {}, t("dash.best_score", { score: row.bestScoreText })),
+    row.passed ? badge(t("dash.passed"), "ok") : badge(t("dash.not_passed"), "bad"),
     el(
       "a",
       { class: "button", href: `/test/${encodeURIComponent(row.category)}` },
-      attempted ? "Retake test" : "Take test",
-      el("span", { class: "visually-hidden" }, `: ${name}`),
+      attempted ? t("dash.retake") : t("dash.take_test"),
+      el("span", { class: "visually-hidden" }, t("common.for_name", { name })),
     ),
   );
 }
@@ -86,19 +83,19 @@ function certificateBanner(me) {
     return el(
       "div",
       { class: "success-box" },
-      el("p", {}, `Your certificate is valid until ${formatDate(me.certificate.expires_at)}.`),
-      el("a", { href: "/certificate" }, "View your certificate"),
+      el("p", {}, t("dash.cert_valid", { date: dateText(me.certificate.expires_at) })),
+      el("a", { href: "/certificate" }, t("dash.view_cert")),
     );
   }
   if (state === "eligible") {
     return el(
       "div",
       { class: "success-box" },
-      el("p", {}, "You have passed every category."),
-      el("a", { class: "button", href: "/certificate" }, "Get your certificate"),
+      el("p", {}, t("dash.all_passed")),
+      el("a", { class: "button", href: "/certificate" }, t("dash.get_cert")),
     );
   }
-  return el("p", { class: "muted" }, "Pass every test to get your certificate of training completion.");
+  return el("p", { class: "muted" }, t("dash.pass_all"));
 }
 
 function buildTabs(rows) {
@@ -142,12 +139,12 @@ function buildTabs(rows) {
         tabindex: "-1",
         on: { click: () => select(tab.id), keydown: onKeydown },
       },
-      tab.label,
+      tab.label(),
     );
     tabButtons.push(button);
   });
 
-  const empty = el("p", { class: "muted" }, "No categories are available yet.");
+  const empty = el("p", { class: "muted" }, t("dash.no_categories"));
   panels.push(
     el(
       "div",
@@ -166,7 +163,7 @@ function buildTabs(rows) {
   window.addEventListener("hashchange", () => select(fromHash(), { updateHash: false }));
 
   return [
-    el("div", { role: "tablist", "aria-label": "Dashboard sections" }, tabButtons),
+    el("div", { role: "tablist", "aria-label": t("dash.tabs_label") }, tabButtons),
     panels,
   ];
 }
@@ -174,7 +171,7 @@ function buildTabs(rows) {
 function render(me) {
   const user = (me && me.user) || {};
   const rows = dashboardRows(me && me.progress);
-  if (user.name) heading.textContent = `Welcome, ${user.name}`;
+  if (user.name) heading.textContent = t("dash.welcome", { name: user.name });
   clear(container);
   container.appendChild(certificateBanner(me || {}));
   for (const node of buildTabs(rows).flat()) container.appendChild(node);
@@ -182,7 +179,7 @@ function render(me) {
 
 async function load() {
   clear(container);
-  container.appendChild(el("p", { class: "muted" }, "Loading your progress…"));
+  container.appendChild(el("p", { class: "muted" }, t("dashboard.loading")));
   const res = await api("GET", "/api/me", undefined, { onUnauthorized: toLogin });
   if (res.status === 401) return;
   if (!res.ok) {

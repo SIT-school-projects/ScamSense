@@ -11,6 +11,49 @@ LENGTH_HINTS = {
     "phone": "a short call transcript",
 }
 
+
+def length_hint(category: str, factor: float = 1.0) -> str:
+    """LENGTH_HINTS with its character counts scaled for the language (Chinese 0.5, Tamil 1.6...)."""
+    import re
+
+    hint = LENGTH_HINTS[category]
+    if factor == 1.0:
+        return hint
+    return re.sub(r"\d+", lambda m: str(round(int(m.group()) * factor)), hint)
+
+PRODUCT_NAMES = {"en": "ScamSense", "zh": "识骗通", "ms": "Celik Penipuan", "ta": "மோசடி விழிப்பு"}
+
+# Currency and date hints per language (money stays Singapore dollars in every language).
+LOCAL_HINTS = {
+    "en": 'Money amounts: "$5" or "SGD 5". Dates: day and month only, e.g. "15 Mar".',
+    "zh": 'Money amounts: "$5" or "5新元". Dates: day and month only, written like "3月15日".',
+    "ms": 'Money amounts: "$5" or "SGD 5" (never "RM"). Dates: day and month only, e.g. "15 Mac".',
+    "ta": 'Money amounts: "$5" or "SGD 5" (never rupees). Dates: day and month only, e.g. "15 மார்ச்".',
+}
+
+
+def language_block(lang: str) -> str:
+    """Extra generator rules for a non-English test. Empty for English, so English prompts are unchanged."""
+    if lang == "en":
+        return ""
+    from app.i18n import PROMPT_NAMES
+
+    return f"""
+Language (very important):
+- Write ALL learner-facing text in {PROMPT_NAMES[lang]}: message_text, every option reason,
+  red_flags and explanation. Use simple, everyday words for children and elderly people.
+- Keep exactly as given, in Latin letters: the brand name, official_domain, every .example
+  domain or URL, and the phone number +65 0000 0000. Do not translate or transliterate them.
+- The JSON keys and the "verdict" values ("scam" or "legit") stay in English.
+- Do NOT write the words for "scam" or "legitimate" as a label at the start of a reason
+  (the app adds the label itself); the reason is just the explanation.
+- For an email, message_text still starts with a first line "Subject: ..." (keep the English
+  word "Subject:", then write the subject in the learner's language).
+- {LOCAL_HINTS[lang]}
+- If you mention the course or app by name, use "{PRODUCT_NAMES[lang]}".
+"""
+
+
 GENERATOR_SYSTEM = """You write training questions for a scam-awareness course in Singapore for children under 14 and elderly people.
 All content is FICTIONAL. Never use real company names, real people, real phone
 numbers or real working URLs. Use only the brand and official domain provided.
@@ -43,42 +86,46 @@ Rules:
 - Any phone number must be written exactly as +65 0000 0000 (see above).
 - If kind=legit, the message must be genuinely normal: no urgency, no payment
   link, no request for passwords/OTP. Any link MUST belong to {official_domain}.
-  Its correct option starts with "Legitimate: " and gives a real reason.
-- If kind=scam, the correct option starts with "Scam: " and names the actual red flag(s),
+  Its correct option has verdict "legit" and gives a real reason.
+- If kind=scam, the correct option has verdict "scam" and names the actual red flag(s),
   no more than 2.
 - If kind=scam and the message has a link, the link must NOT be on {official_domain} or
   any subdomain of it. Use a lookalike instead (e.g. extra words or a changed spelling,
   still ending in .example), so the learner can spot it by checking the domain.
-- The other "Scam: " option (the wrong one) must give a reason that is false or a
+- The other "scam" option (the wrong one) must give a reason that is false or a
   myth. It must never name a real warning sign that is in the message (for example,
   if the message is urgent, the wrong option must not say "the urgent tone shows it
   is a scam"), because then two answers would be right.
-- Every option is one short, simple sentence (under 20 words).
+- Every option reason is one short, simple sentence ({option_limit}).
 - red_flags: list only the 1-2 red flags the message shows (empty list for legit).
 - Provide exactly 4 options:
-  - Exactly 2 options MUST start with "Scam: "
-  - Exactly 2 options MUST start with "Legitimate: "
-  - Every option must give a believable, concrete reason after the colon.
+  - Exactly 2 options MUST have verdict "scam"
+  - Exactly 2 options MUST have verdict "legit"
+  - Every option must give a believable, concrete reason.
   - Exactly ONE option is factually and logically correct. The 3 distractors must
     be plausible misconceptions or false rules, not silly/obvious throwaways.
   - Each distractor should be a belief real people actually hold (e.g. "the padlock
     means it's safe", "it has my reference number so it's real"). Its reason must
     sound sensible on its own and must not praise a scam sign as a safety sign
-    (e.g. never "Legitimate: because it includes a payment link").
+    (e.g. never a "legit" option saying "because it includes a payment link").
   - Keep all 4 options similar in length and detail, so the correct one does not
     stand out.
   - Wrong answers must only refer to things actually in the message.
 - Difficulty hard = subtle (good grammar, plausible context, small tells).
-- explanation: 1-2 plain-English sentences, readable by a child or grandparent.
-
-JSON schema:
+- explanation: 1-2 plain sentences, readable by a child or grandparent.
+{language_block}
+JSON schema ("verdict" is "scam" or "legit"; "reason" has no label in front of it):
 {{ "brand_name": str, "official_domain": str, "message_text": str,
-  "options": [str,str,str,str], "correct_index": int,
+  "options": [{{"verdict": str, "reason": str}}, x4], "correct_index": int,
   "red_flags": [str], "explanation": str }}"""
 
 CHECKER_SYSTEM = "You are a careful scam-analysis expert. Answer only with JSON."
 
-CHECKER_USER = '''Brand: {brand_name}
+CHECKER_LANGUAGE = """The message and options are written in {language}. Judge them just as strictly as
+you would in English. Write your "reason" in English.
+"""
+
+CHECKER_USER = '''{language_note}Brand: {brand_name}
 Official domain: {official_domain}
 Message:
 """{message_text}"""

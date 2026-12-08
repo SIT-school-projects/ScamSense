@@ -1,6 +1,6 @@
 # Multi-language plan (en, zh, ms, ta)
 
-Status: PLAN ONLY. Nothing implemented. Update `spec.md` section 2 ("Multiple languages" is currently out of scope) when work starts.
+Status: IMPLEMENTED (draft translations). Learner-facing text, training lessons, AI test questions, the phone-call simulator, the backup bank and server errors follow the "lang" cookie. English only by decision: certificate PDF, verify page, admin pages. All zh/ms/ta text is AI-written and still needs native-speaker review before launch (the agents' term lists to check are in the commit history). Still to do: update `spec.md` section 2, run `python -m scripts.seed_backup` on each database to load the translated backup bank, and measure per-language AI approval rates with `generate_pool --lang <x> --dry-run`.
 
 ## Decisions (from the team)
 | # | Decision |

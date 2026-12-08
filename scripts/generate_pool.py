@@ -3,6 +3,7 @@
 Run:  python -m scripts.generate_pool --category sms --target 40
       python -m scripts.generate_pool --target 40            (every enabled category)
       python -m scripts.generate_pool --category sms --max-runs 3 --dry-run   (try it, save nothing)
+      python -m scripts.generate_pool --category sms --target 20 --lang zh   (zh, ms or ta; default en)
       python -m scripts.generate_pool --target 40 --workers 5   (5 at once; use with several LLM_API_KEYS)
 
 Keeps calling the pipeline until the category holds `--target` approved AI questions,
@@ -27,15 +28,16 @@ from sqlalchemy import func, select
 from app import config
 from app.ai import pipeline, validators
 from app.db import Question, get_session_factory, init_db
+from app.i18n import LANGS
 
 SCAM_SHARE = 3 / 5
 NOT_AI = ("backup", "dev-placeholder", "test")  # generator_model values not made by the pipeline
 
 
-def approved_counts(db, category: str) -> Counter:
+def approved_counts(db, category: str, lang: str = "en") -> Counter:
     rows = db.execute(
         select(Question.kind, func.count())
-        .where(Question.category == category, Question.status == "approved",
+        .where(Question.category == category, Question.lang == lang, Question.status == "approved",
                Question.generator_model.not_in(NOT_AI))
         .group_by(Question.kind)
     )
@@ -47,7 +49,7 @@ def next_kind(counts: Counter) -> str:
     return "scam" if counts["scam"] < SCAM_SHARE * (total + 1) else "legit"
 
 
-def to_row(trace: dict, status: str) -> Question:
+def to_row(trace: dict, status: str, lang: str = "en") -> Question:
     q, c = trace["question"], trace["checker"]
     return Question(
         category=q["category"], kind=q["kind"], scam_subtype=q.get("scam_subtype"),
@@ -55,7 +57,7 @@ def to_row(trace: dict, status: str) -> Question:
         message_text=q["message_text"], options=q["options"], correct_index=q["correct_index"],
         red_flags=q.get("red_flags", []), explanation=q.get("explanation", ""),
         difficulty=q.get("difficulty", "medium"), generator_model=trace["generator_model"],
-        checker_model=c["model"], checker_agrees=c["agrees"], status=status,
+        checker_model=c["model"], checker_agrees=c["agrees"], status=status, lang=lang,
     )
 
 
@@ -69,11 +71,14 @@ def outcome(trace: dict) -> str:
     return "approved" if trace["approved"] else "checker rejected"
 
 
-def fill(db, category: str, target: int, max_runs: int, dry_run: bool, workers: int = 1) -> Counter:
-    counts = approved_counts(db, category)
-    texts = list(db.scalars(select(Question.message_text).where(Question.category == category)))
+def fill(db, category: str, target: int, max_runs: int, dry_run: bool, workers: int = 1,
+         lang: str = "en") -> Counter:
+    counts = approved_counts(db, category, lang)
+    # Near-duplicates are only checked against the same language.
+    texts = list(db.scalars(select(Question.message_text).where(Question.category == category,
+                                                                Question.lang == lang)))
     tally = Counter()
-    print(f"\n[{category}] approved AI questions now: {counts['scam']} scam, {counts['legit']} legit; target {target}")
+    print(f"\n[{category}/{lang}] approved AI questions now: {counts['scam']} scam, {counts['legit']} legit; target {target}")
 
     started = finished = 0
     running = {}            # future -> kind
@@ -84,7 +89,7 @@ def fill(db, category: str, target: int, max_runs: int, dry_run: bool, workers: 
                    and counts["scam"] + counts["legit"] + len(running) < target):
                 kind = next_kind(counts + in_flight)
                 running[pool.submit(pipeline.run_pipeline, category=category, kind=kind,
-                                    existing_texts=list(texts))] = kind
+                                    existing_texts=list(texts), lang=lang)] = kind
                 in_flight[kind] += 1
                 started += 1
             if not running:
@@ -100,7 +105,7 @@ def fill(db, category: str, target: int, max_runs: int, dry_run: bool, workers: 
                 detail = ""
                 if result in ("approved", "checker rejected"):
                     # Another pass may have produced a near-copy while this one ran.
-                    dup = validators.validate(trace["question"], trace["recipe"], texts)
+                    dup = validators.validate(trace["question"], {**trace["recipe"], "lang": lang}, texts)
                     if dup:
                         result = "failed code rules"
                         detail = " | " + "; ".join(dup) + " (made at the same time)"
@@ -116,10 +121,10 @@ def fill(db, category: str, target: int, max_runs: int, dry_run: bool, workers: 
                     if result == "approved":
                         counts[kind] += 1
                     if not dry_run:
-                        db.add(to_row(trace, "approved" if result == "approved" else "rejected"))
+                        db.add(to_row(trace, "approved" if result == "approved" else "rejected", lang))
                         db.commit()
 
-    print(f"[{category}] {dict(tally)} -> approved AI questions: {counts['scam']} scam, {counts['legit']} legit"
+    print(f"[{category}/{lang}] {dict(tally)} -> approved AI questions: {counts['scam']} scam, {counts['legit']} legit"
           + (" (dry run, nothing saved)" if dry_run else ""))
     return tally
 
@@ -130,6 +135,8 @@ def main() -> None:
     parser.add_argument("--target", type=int, default=40, help="approved AI questions wanted per category")
     parser.add_argument("--max-runs", type=int, help="pipeline passes per category (default: 3 x target)")
     parser.add_argument("--dry-run", action="store_true", help="run the pipeline but save nothing")
+    parser.add_argument("--lang", choices=sorted(LANGS), default="en",
+                        help="language of the questions to generate (default en)")
     parser.add_argument("--workers", type=int, default=1,
                         help="pipeline passes at once (default 1); about one per key in LLM_API_KEYS")
     args = parser.parse_args()
@@ -138,7 +145,7 @@ def main() -> None:
     init_db()
     with get_session_factory()() as db:
         for category in [args.category] if args.category else config.MCQ_CATEGORIES:
-            fill(db, category, args.target, max_runs, args.dry_run, max(1, args.workers))
+            fill(db, category, args.target, max_runs, args.dry_run, max(1, args.workers), args.lang)
 
 
 if __name__ == "__main__":

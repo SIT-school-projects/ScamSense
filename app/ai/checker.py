@@ -7,16 +7,20 @@ import json
 from app import config
 from app.ai import prompts
 from app.ai.llm import complete
+from app.i18n import PROMPT_NAMES
 
 
 class CheckerError(RuntimeError):
     pass
 
 
-def check(question: dict) -> dict:
+def check(question: dict, lang: str | None = None) -> dict:
     """Return {model, best_index, ambiguous, none_correct, reason, agrees}. Raises CheckerError."""
     o = question["options"]
+    lang = lang or question.get("lang") or "en"
+    note = prompts.CHECKER_LANGUAGE.format(language=PROMPT_NAMES[lang]) if lang != "en" and lang in PROMPT_NAMES else ""
     user = prompts.CHECKER_USER.format(
+        language_note=note,
         brand_name=question["brand_name"], official_domain=question["official_domain"],
         message_text=question["message_text"], o0=o[0], o1=o[1], o2=o[2], o3=o[3],
     )

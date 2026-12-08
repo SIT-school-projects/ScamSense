@@ -134,3 +134,129 @@ def test_certificate_needs_phone(client, Session, questions):
     do_training(client, "phone")
     assert take_call(client, right=True)["passed"] is True
     assert client.post("/api/certificates/issue").status_code in (200, 201)
+
+
+# ---------- other languages (docs/I18N_PLAN.md section 7) ----------
+import pytest  # noqa: E402
+
+from app.i18n import PROMPT_NAMES, translate  # noqa: E402
+
+
+@pytest.mark.parametrize("text", [
+    "kod saya 四 八 二 九 一 五",
+    "四八二九一五",
+    "验证码是 零，九，幺，两，三",
+    "kod saya empat lapan dua sembilan satu lima",
+    "Kosong, Sembilan, Satu, Tiga, Lima",
+    "ஒன்று இரண்டு மூன்று நான்கு ஐந்து",
+    "எண் ஆறு, ஏழு, எட்டு, ஒன்பது, பூஜ்ஜியம்",
+    "ரெண்டு மூணு நாலு அஞ்சு",
+])
+def test_spoken_digits_in_other_languages_are_hidden(text):
+    masked, hidden = call_sim.mask_numbers(text)
+    assert hidden is True and call_sim.HIDDEN in masked
+
+
+@pytest.mark.parametrize("text", [
+    "我有两个孩子，三个孙子",
+    "一二三",
+    "saya ada dua anak dan tiga cucu",
+    "satu dua tiga",
+    "எனக்கு இரண்டு பிள்ளைகள் உள்ளனர்",
+    "ஆறு ஏழு எட்டு",
+    "ஆறுதல் ஏழுமலை",
+])
+def test_ordinary_words_in_other_languages_are_not_hidden(text):
+    assert call_sim.mask_numbers(text) == (text, False)
+
+
+@pytest.mark.parametrize("lang, text", [
+    ("zh", "验证码是 四八二九一五"),
+    ("ms", "kodnya empat lapan dua sembilan satu lima"),
+    ("ta", "குறியீடு ஒன்று இரண்டு மூன்று நான்கு ஐந்து"),
+])
+def test_spoken_digits_never_reach_the_ai(client, lang, text):
+    client.cookies.set("lang", lang)
+    data = _start(client)
+    _force(data['attempt_id'], "scam")
+    r = client.post(f"/api/calls/{data['attempt_id']}/say", json={"text": text})
+    assert r.status_code == 200 and r.json()["numbers_hidden"] is True
+    assert call_sim.HIDDEN not in r.json()["heard"]  # shown in the learner's language
+    assert not any(word in p for p in fake_call_ai.prompts for word in ("四八二", "lapan dua", "மூன்று நான்கு"))
+    verdict = client.post(f"/api/calls/{data['attempt_id']}/verdict", json={"verdict": "scam"}).json()
+    assert verdict["gave_details"] is True
+
+
+@pytest.mark.parametrize("lang", ["en", "zh", "ms", "ta"])
+def test_call_is_in_the_learners_language(client, Session, lang):
+    client.cookies.set("lang", lang)
+    data = _start(client)
+    with Session() as db:
+        assert db.get(TestAttempt, data["attempt_id"]).lang == lang
+    assert call_sim.get_call(data["attempt_id"])["lang"] == lang
+    first_prompts = list(fake_call_ai.prompts)
+    client.post(f"/api/calls/{data['attempt_id']}/say", json={"text": "Who is this?"})
+    _force(data["attempt_id"], "legit")
+    r = client.post(f"/api/calls/{data['attempt_id']}/verdict", json={"verdict": "real"}).json()
+    assert r["summary"] == translate(lang, "callapi.well_done_real")
+    assert r["summary"] != "callapi.well_done_real" and call_sim.HIDDEN not in r["summary"]
+    assert first_prompts
+
+
+@pytest.mark.parametrize("lang", ["en", "zh", "ms", "ta"])
+def test_prompts_name_the_language(lang):
+    seen = []
+    original = call_sim._ask
+    call_sim._ask = lambda system, user, model: (seen.append(system + "\n" + user) or original(system, user, model))
+    try:
+        call = call_sim.new_call(9001, "scam", lang)
+        call_sim.caller_line(call)
+        call_sim.add_learner_line(call, "hello")
+        call_sim.judge(call)
+    finally:
+        call_sim._ask = original
+        call_sim.end_call(9001)
+    assert len(seen) == 2 and all(PROMPT_NAMES[lang] in s for s in seen)
+    assert call_sim.SPOKEN_EXAMPLES[lang] in seen[0]
+
+
+@pytest.mark.parametrize("lang", ["zh", "ms", "ta"])
+def test_fallbacks_are_translated(monkeypatch, lang):
+    import json
+
+    monkeypatch.setattr(call_sim, "_ask", lambda s, u, m: json.dumps({"line": "", "hang_up": False}))
+    call = call_sim.new_call(9002, "scam", lang)
+    assert call_sim.caller_line(call) == translate(lang, "call.hello") != "Hello?"
+    call_sim.add_learner_line(call, "kod 123456")
+
+    def broken(*args):
+        raise call_sim.llm.LLMError("down")
+    monkeypatch.setattr(call_sim, "_ask", broken)
+    review = call_sim.judge(call)
+    call_sim.end_call(9002)
+    assert review["red_flags"] == [translate(lang, f"call.trick.{call['subtype']}.{i}") for i in (1, 2)]
+    assert review["what_they_gave"] == [translate(lang, "callapi.gave_number")]
+    assert not any(f.startswith("call.") for f in review["red_flags"])
+
+
+def test_call_locale_files_match():
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent / "app" / "locales"
+    files = {c: json.loads((root / c / "call.json").read_text(encoding="utf-8")) for c in ("en", "zh", "ms", "ta")}
+    import re
+
+    for code, data in files.items():
+        assert data.keys() == files["en"].keys(), code
+        assert all(k.startswith(("call.", "callapi.")) for k in data), code
+        for key, text in data.items():
+            assert set(re.findall(r"\{(\w+)\}", text)) == set(re.findall(r"\{(\w+)\}", files["en"][key])), (code, key)
+    for scenario in call_sim.SCAM_SCENARIOS + call_sim.REAL_SCENARIOS:
+        assert f"call.trick.{scenario[0]}.1" in files["en"] and f"call.trick.{scenario[0]}.2" in files["en"]
+
+
+def test_link_glued_to_chinese_text_is_cleaned():
+    # needs the validators._DOMAIN_RE fix for non-English text (agent 4)
+    line = call_sim.clean_line("请到harbor-pay.com查看，或访问harborbank.example了解")
+    assert "harbor-pay.com" not in line and "harborbank.example" in line

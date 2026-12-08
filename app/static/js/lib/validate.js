@@ -1,15 +1,18 @@
 // Form validation rules and checker. Pure logic: no DOM access, so Node can import it.
 
+import { t } from "./i18n.js";
+
 // WHATWG "valid email address" pattern, as used by browsers for <input type="email">.
 export const EMAIL_PATTERN =
   /^[a-zA-Z0-9.!#$%&'*+\/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
 
 export const MIN_PASSWORD_LENGTH = 8;
 
+// Error texts in the page language, read each time (getters), so a catalog change is picked up.
 export const MESSAGES = Object.freeze({
-  required: "This field is required",
-  email: "Enter a valid email address",
-  min8: "Password must be at least 8 characters",
+  get required() { return t("validate.required"); },
+  get email() { return t("validate.email"); },
+  get min8() { return t("validate.min8"); },
 });
 
 export const RULES = Object.freeze({

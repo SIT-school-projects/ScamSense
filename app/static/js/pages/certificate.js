@@ -2,6 +2,7 @@
 // or shows the held certificate. Requirements 2.2–2.5, 2.7, 2.8, 12.1–12.8.
 
 import { api, errorText } from "../lib/api.js";
+import { t, formatDate } from "../lib/i18n.js";
 import { loginUrl } from "../lib/nav.js";
 import { certificateState, notPassed } from "../lib/views.js";
 import { el, clear, announce, showError } from "../ui/dom.js";
@@ -13,11 +14,8 @@ function toLogin() {
   location.assign(loginUrl(location.pathname));
 }
 
-function formatDate(value) {
-  if (value === null || value === undefined) return "";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return String(value);
-  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+function dateText(value) {
+  return value === null || value === undefined ? "" : formatDate(value);
 }
 
 function show(...nodes) {
@@ -37,14 +35,14 @@ function renderIncomplete(progress) {
       el(
         "a",
         { class: "button", href: item.href },
-        toTraining ? "Finish training" : "Take test",
-        el("span", { class: "visually-hidden" }, `: ${name}`),
+        toTraining ? t("certpage.finish_training") : t("certpage.take_test"),
+        el("span", { class: "visually-hidden" }, t("common.for_name", { name })),
       ),
     );
   });
   // The page <h1> already reads "Your certificate".
   show(
-    el("p", {}, "Pass every category to get your certificate."),
+    el("p", {}, t("certpage.pass_all")),
     items.length ? el("ul", { class: "cat-list" }, items) : null,
   );
 }
@@ -53,31 +51,32 @@ function renderIncomplete(progress) {
 // The certificate has no scores, so each category's best score comes from progress.
 function renderCertificate(cert, progress) {
   const code = String(cert.cert_code || "");
-  const expires = formatDate(cert.expires_at);
+  const expires = dateText(cert.expires_at);
   const categories = Array.isArray(cert.categories) ? cert.categories : [];
   const entries = progress && Array.isArray(progress.categories) ? progress.categories : [];
   const scores = Object.fromEntries(entries.map((p) => [p.category, p.best_score]));
 
   show(
-    el("div", { class: "success-box" }, el("p", {}, "Your certificate of training completion is ready.")),
-    el("h2", {}, "Certificate code"),
+    el("div", { class: "success-box" }, el("p", {}, t("certpage.ready"))),
+    el("h2", {}, t("certpage.code")),
     el("p", {}, el("span", { class: "code-box" }, code)),
     el(
       "dl",
       {},
-      el("dt", {}, "Issued"),
-      el("dd", {}, formatDate(cert.issued_at)),
-      el("dt", {}, "Expires"),
+      el("dt", {}, t("certpage.issued")),
+      el("dd", {}, dateText(cert.issued_at)),
+      el("dt", {}, t("certpage.expires")),
       el("dd", {}, expires),
     ),
-    el("h2", {}, "Completed categories"),
+    el("h2", {}, t("certpage.completed")),
     el(
       "ul",
       {},
       categories.map((cat) => {
         const score = scores[cat];
-        const text = score === null || score === undefined ? "" : `: best score ${score} / 5`;
-        return el("li", {}, `${displayName(cat)}${text}`);
+        const name = displayName(cat);
+        const hasScore = score !== null && score !== undefined;
+        return el("li", {}, hasScore ? t("certpage.best_score", { name, score }) : name);
       }),
     ),
     el(
@@ -86,26 +85,26 @@ function renderCertificate(cert, progress) {
       el(
         "a",
         { class: "button", href: `/api/certificates/${encodeURIComponent(code)}/pdf`, download: "" },
-        "Download PDF",
+        t("certpage.download"),
       ),
       el(
         "a",
         { class: "button button--secondary", href: `/verify/${encodeURIComponent(code)}` },
-        "Open verification page",
+        t("certpage.verify"),
       ),
     ),
     el(
       "p",
       { class: "notice" },
-      `After ${expires}, this certificate expires. To get a new one you must redo the training and pass every category again.`,
+      t("certpage.expiry_notice", { date: expires }),
     ),
   );
-  announce("Your certificate is ready.");
+  announce(t("certpage.ready_announce"));
 }
 
 // Requirements 12.3, 12.7
 async function issue(progress) {
-  show(el("p", { class: "muted" }, "Issuing your certificate…"));
+  show(el("p", { class: "muted" }, t("certpage.issuing")));
   const res = await api("POST", "/api/certificates/issue", undefined, { onUnauthorized: toLogin });
   if (res.status === 401) return;
   if (res.ok && res.data) {
@@ -113,10 +112,10 @@ async function issue(progress) {
     return;
   }
   if (res.status === 403) {
-    const text = "All categories must be passed first.";
+    const text = t("certpage.need_all");
     show(
       el("div", { class: "notice", role: "alert" }, el("p", {}, text)),
-      el("a", { href: "/dashboard" }, "Back to dashboard"),
+      el("a", { href: "/dashboard" }, t("common.back_to_dashboard")),
     );
     announce(text);
     return;
@@ -127,7 +126,7 @@ async function issue(progress) {
 
 // Requirement 12.1
 async function load() {
-  show(el("p", { class: "muted" }, "Loading your certificate…"));
+  show(el("p", { class: "muted" }, t("cert.loading")));
   const res = await api("GET", "/api/me", undefined, { onUnauthorized: toLogin });
   if (res.status === 401) return;
   if (!res.ok || !res.data) {

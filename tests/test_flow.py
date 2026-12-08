@@ -1,4 +1,5 @@
 """End-to-end checks of the backend rules: auth, training lock, grading, certificates, expiry, admin scope."""
+import random
 import types
 import uuid
 from datetime import timedelta
@@ -169,16 +170,17 @@ def test_ai_pool_questions_are_not_a_fallback(client, Session):
 
 
 # ---------- live generation (fake pipeline, no real AI) ----------
-def _fake_trace(category, kind, text, approved=True):
+def _fake_trace(category, kind, text, approved=True, lang="en"):
     q = {
         "category": category, "kind": kind, "scam_subtype": "parcel_fee", "difficulty": "easy",
         "brand_name": "SwiftParcel", "official_domain": "swiftparcel.example", "message_text": text,
         "options": ["Scam: reason number one here", "Scam: reason number two here",
                     "Legitimate: reason number three", "Legitimate: reason number four"],
-        "correct_index": 0 if kind == "scam" else 2, "red_flags": [], "explanation": "Because.",
+        "correct_index": 0 if kind == "scam" else 2, "red_flags": [],
+        "explanation": "Because." if lang == "en" else "因为这样。",
     }
     recipe = {"category": category, "kind": kind, "brand_name": "SwiftParcel",
-              "official_domain": "swiftparcel.example"}
+              "official_domain": "swiftparcel.example", "lang": lang}
     return {"recipe": recipe, "question": q, "generator_model": "fake-gen", "approved": approved,
             "checker": {"model": "fake-check", "agrees": approved}}
 
@@ -189,12 +191,15 @@ def live(monkeypatch):
     Set `live.fail_first` to make the first N passes fail."""
     from app.ai import live_test, pipeline
 
-    state = types.SimpleNamespace(calls=0, fail_first=0)
+    state = types.SimpleNamespace(calls=0, fail_first=0, langs=[])
 
-    def fake_run_pipeline(category=None, kind=None, existing_texts=None, **_):
+    def fake_run_pipeline(category=None, kind=None, existing_texts=None, lang="en", **_):
         state.calls += 1
+        state.langs.append(lang)
         text = uuid.uuid4().hex + " " + uuid.uuid4().hex  # distinct, so the duplicate check passes
-        return _fake_trace(category, kind, text, approved=state.calls > state.fail_first)
+        if lang == "zh":  # random Chinese characters: distinct, and passes the language check
+            text = "".join(chr(random.randint(0x4E00, 0x9FA0)) for _ in range(30))
+        return _fake_trace(category, kind, text, approved=state.calls > state.fail_first, lang=lang)
 
     monkeypatch.setattr(config, "LLM_API_KEYS", ["fake-key"])
     monkeypatch.setattr(live_test, "_spawn", lambda fn, *args: fn(*args))
@@ -474,3 +479,70 @@ def test_login_rate_limit(client):
     finally:
         limiter.enabled = False
     assert codes[:10] == [401] * 10 and 429 in codes[10:]
+
+# ---------- test language (cookie "lang") ----------
+def _start(client, lang=None):
+    register(client)
+    do_training(client, "sms")
+    if lang:
+        client.cookies.set("lang", lang)
+    r = client.post("/api/tests/sms/start")
+    return r
+
+
+def _attempt_lang(Session, attempt_id):
+    with Session() as db:
+        return db.get(TestAttempt, attempt_id).lang
+
+
+def test_start_defaults_to_english(client, Session, questions):
+    assert _attempt_lang(Session, _start(client).json()["attempt_id"]) == "en"
+
+
+def test_start_stores_cookie_language_and_ignores_unsupported(client, Session, questions_all_langs):
+    assert _attempt_lang(Session, _start(client, "zh").json()["attempt_id"]) == "zh"
+    client.cookies.set("lang", "xx")
+    assert _attempt_lang(Session, client.post("/api/tests/sms/start").json()["attempt_id"]) == "en"
+
+
+@pytest.mark.parametrize("lang", ["zh", "ms", "ta"])
+def test_fallback_serves_only_the_attempt_language(client, Session, questions_all_langs, lang):
+    attempt = _start(client, lang).json()["attempt_id"]
+    served, _ = answer_all(client, Session, attempt, lambda n, key: key)
+    with Session() as db:
+        rows = [db.get(Question, q["id"]) for q in served]
+    assert len(rows) == 5 and all(r.lang == lang for r in rows)
+
+
+def test_no_silent_english_in_a_non_english_test(client, Session, questions):
+    """Only English questions exist: a Chinese test must not get them."""
+    assert _start(client, "zh").status_code == 503
+
+
+def test_english_test_ignores_other_language_rows(client, Session):
+    from tests.conftest import seed_questions
+
+    seed_questions(Session, langs=("zh",))
+    assert _start(client).status_code == 503
+
+
+def test_live_pipeline_gets_the_attempt_language_and_saves_it(client, Session, live):
+    attempt = _start(client, "zh").json()["attempt_id"]
+    served, _ = answer_all(client, Session, attempt, lambda n, key: key)
+    assert live.langs == ["zh"] * 5
+    with Session() as db:
+        assert all(db.get(Question, q["id"]).lang == "zh" for q in served)
+
+
+def test_live_fallback_after_failed_passes_stays_in_language(client, Session, questions_all_langs, live):
+    live.fail_first = 10_000
+    attempt = _start(client, "ms").json()["attempt_id"]
+    served, _ = answer_all(client, Session, attempt, lambda n, key: key)
+    with Session() as db:
+        assert all(db.get(Question, q["id"]).lang == "ms" for q in served)
+
+
+def test_tamil_slots_get_a_longer_timeout():
+    from app.ai import live_test
+
+    assert live_test.slot_timeout("ta") > live_test.slot_timeout("en") == live_test.SLOT_TIMEOUT_SECONDS

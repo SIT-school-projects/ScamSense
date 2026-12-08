@@ -1,4 +1,5 @@
 // Form binding: client-side validation, field errors and submit locking.
+import { t } from "../lib/i18n.js";
 import { validate } from "../lib/validate.js";
 import { el, announce } from "./dom.js";
 
@@ -70,7 +71,7 @@ export function bindForm(form, { rules, submit }) {
     const firstInvalid = showFieldErrors(form, rules, errors);
     if (firstInvalid) {
       setFormMessage(form, "");
-      announce("Please fix the highlighted fields.");
+      announce(t("common.fix_fields"));
       firstInvalid.focus();
       return;
     }

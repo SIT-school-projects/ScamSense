@@ -1,0 +1,625 @@
+[
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "parcel_fee",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "SwiftParcel: Bungkusan anda ditahan. Bayar $2 di swiftparcel-fee.example dalam masa 2 jam atau ia akan dihantar balik.",
+    "options": [
+      "Scam: syarikat kurier sebenar tidak pernah menghantar mesej teks tentang bungkusan.",
+      "Scam: pautan itu bukan swiftparcel.example dan ia memaksa anda membayar segera.",
+      "Legitimate: syarikat kurier selalu meminta bayaran kecil melalui teks, jadi membayar itu biasa.",
+      "Legitimate: bayarannya hanya $2, jadi terlalu kecil untuk menjadi penipuan."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "pautan menyerupai yang asli",
+      "desakan untuk membayar"
+    ],
+    "explanation": "Pautan itu bukan laman web sebenar SwiftParcel, dan mesej itu mendesak anda membayar segera. Semak bungkusan anda melalui aplikasi atau laman rasmi.",
+    "lang": "ms"
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "bank_alert",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "Harbor Bank: Log masuk yang pelik pada akaun anda. Sahkan sekarang di harborbank-secure.example atau akaun anda akan dikunci hari ini.",
+    "options": [
+      "Scam: bank tidak pernah menghantar sebarang mesej teks kepada pelanggannya.",
+      "Legitimate: bank memberi amaran tentang log masuk yang pelik, jadi anda perlu mengesahkan dengan cepat.",
+      "Legitimate: ia menggunakan nama sebenar bank, jadi ia pasti daripada bank.",
+      "Scam: pautan itu bukan harborbank.example dan ia mengugut untuk mengunci akaun anda."
+    ],
+    "correct_index": 3,
+    "red_flags": [
+      "pautan menyerupai yang asli",
+      "ugutan untuk mengunci akaun"
+    ],
+    "explanation": "Pautan itu salinan palsu alamat bank, dan ugutan itu bertujuan menakutkan anda. Buka aplikasi bank sendiri untuk menyemak.",
+    "lang": "ms"
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "govt_fine_refund",
+    "difficulty": "easy",
+    "brand_name": "National e-Services Portal",
+    "official_domain": "eservices-portal.example",
+    "message_text": "e-Services: Anda mendapat bayaran balik cukai sebanyak $180. Tuntut hari ini di eservices-refund.example/claim",
+    "options": [
+      "Scam: pautan itu bukan eservices-portal.example dan ia mendesak anda menuntut hari ini.",
+      "Scam: perkhidmatan kerajaan tidak pernah memberi bayaran balik kepada sesiapa pun.",
+      "Legitimate: bayaran balik ialah berita baik, jadi tiada risiko jika anda klik.",
+      "Legitimate: jumlahnya tepat, yang membuktikan ia datang daripada portal sebenar."
+    ],
+    "correct_index": 0,
+    "red_flags": [
+      "pautan menyerupai yang asli",
+      "tarikh akhir"
+    ],
+    "explanation": "Pautan bayaran balik yang bukan laman web rasmi ialah helah untuk mendapatkan butiran anda. Taip sendiri alamat rasmi itu.",
+    "lang": "ms"
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "job_offer",
+    "difficulty": "easy",
+    "brand_name": "Northgate Logistics",
+    "official_domain": "northgatelogistics.example",
+    "message_text": "Northgate Logistics: Dapatkan $300 sehari dari rumah! Tidak perlu pengalaman. Balas YES dan bayar yuran permulaan $50 untuk bermula.",
+    "options": [
+      "Scam: syarikat sebenar tidak pernah membenarkan orang bekerja dari rumah.",
+      "Legitimate: ia menyebut nama syarikat yang kedengaran sebenar, jadi tawaran kerja itu benar.",
+      "Scam: ia menjanjikan gaji tinggi yang mudah dan meminta anda membayar yuran dahulu.",
+      "Legitimate: membalas YES ialah cara biasa untuk memohon kerja."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "gaji yang terlalu bagus untuk jadi kenyataan",
+      "yuran di muka"
+    ],
+    "explanation": "Kerja sebenar membayar anda; ia tidak meminta anda membayar dahulu. Wang mudah tanpa pengalaman ialah tanda amaran.",
+    "lang": "ms"
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "telco_bill",
+    "difficulty": "easy",
+    "brand_name": "NovaTel",
+    "official_domain": "novatel.example",
+    "message_text": "NovaTel: Bil anda sudah lewat. Bayar $38 sekarang di novatel-billing.example atau talian anda akan diputuskan dalam masa 1 jam.",
+    "options": [
+      "Scam: syarikat telekom tidak pernah mengingatkan pelanggan tentang bil yang belum dibayar.",
+      "Scam: pautan itu bukan novatel.example dan ia mengugut untuk memutuskan talian anda dalam masa 1 jam.",
+      "Legitimate: syarikat telekom memang memutuskan talian jika bil tidak dibayar, jadi membayar segera itu bijak.",
+      "Legitimate: jumlah bil kelihatan biasa, jadi mesej itu selamat."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "pautan menyerupai yang asli",
+      "ugutan"
+    ],
+    "explanation": "Pautan bayaran itu bukan laman web sebenar NovaTel, dan ugutan 1 jam itu bertujuan mendesak anda. Semak bil anda dalam aplikasi rasmi.",
+    "lang": "ms"
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "prize_draw",
+    "difficulty": "easy",
+    "brand_name": "QuickBox",
+    "official_domain": "quickbox.example",
+    "message_text": "QuickBox: Tahniah! Anda memenangi baucar $500 dalam cabutan bertuah kami. Masukkan butiran kad anda di quickbox-prize.example untuk menuntutnya.",
+    "options": [
+      "Scam: syarikat tidak pernah mengadakan cabutan bertuah untuk pelanggannya.",
+      "Legitimate: memenangi baucar ialah berita baik, jadi anda perlu menuntutnya dengan cepat.",
+      "Legitimate: ia mengucapkan tahniah dengan sopan, sesuatu yang tidak pernah dilakukan penipu.",
+      "Scam: ia kata anda menang hadiah dan meminta butiran kad anda untuk menuntutnya."
+    ],
+    "correct_index": 3,
+    "red_flags": [
+      "hadiah mengejut",
+      "meminta butiran kad"
+    ],
+    "explanation": "Hadiah sebenar tidak memerlukan butiran kad anda. Pautan itu juga bukan laman web sebenar QuickBox.",
+    "lang": "ms"
+  },
+  {
+    "category": "sms",
+    "kind": "legit",
+    "scam_subtype": "appointment_reminder",
+    "difficulty": "easy",
+    "brand_name": "Maple Savings",
+    "official_domain": "maplesavings.example",
+    "message_text": "Maple Savings: Peringatan temu janji cawangan anda pada 14 Mac, jam 10 pagi. Tidak perlu membalas. Untuk menukarnya, gunakan aplikasi Maple Savings.",
+    "options": [
+      "Legitimate: semua peringatan daripada bank sentiasa selamat dipercayai.",
+      "Scam: bank tidak pernah membuat temu janji dengan pelanggannya.",
+      "Legitimate: ia hanya mengingatkan anda tentang tempahan dan tidak meminta apa-apa daripada anda.",
+      "Scam: kata 'tidak perlu membalas' ialah helah untuk menghalang anda menyemak."
+    ],
+    "correct_index": 2,
+    "red_flags": [],
+    "explanation": "Ia tiada pautan, tidak meminta wang atau butiran, dan menyuruh anda menggunakan aplikasi rasmi. Itu peringatan biasa.",
+    "lang": "ms"
+  },
+  {
+    "category": "sms",
+    "kind": "legit",
+    "scam_subtype": "requested_otp",
+    "difficulty": "easy",
+    "brand_name": "Lion Trust Bank",
+    "official_domain": "liontrustbank.example",
+    "message_text": "Lion Trust Bank: OTP anda ialah 482915. Ia tamat tempoh dalam 5 minit. Jangan kongsi kod ini dengan sesiapa, termasuk kakitangan bank.",
+    "options": [
+      "Legitimate: mesej OTP tidak boleh dipalsukan, jadi ia sentiasa selamat.",
+      "Legitimate: ia memberi kod yang anda minta dan memberi amaran supaya tidak berkongsinya.",
+      "Scam: bank tidak pernah menghantar kod sekali guna melalui mesej teks.",
+      "Scam: had 5 minit ialah helah untuk mendesak anda."
+    ],
+    "correct_index": 1,
+    "red_flags": [],
+    "explanation": "Ini kod yang anda minta, dan ia mengingatkan anda supaya jangan berkongsinya. Simpan kod itu untuk diri sendiri.",
+    "lang": "ms"
+  },
+  {
+    "category": "sms",
+    "kind": "legit",
+    "scam_subtype": "delivery_notice",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "SwiftParcel: Bungkusan anda akan tiba esok antara jam 9 pagi dan 1 petang. Jejak di swiftparcel.example/track. Tiada apa-apa untuk dibayar.",
+    "options": [
+      "Legitimate: setiap mesej yang memberi masa penghantaran adalah benar.",
+      "Scam: syarikat kurier tidak pernah berkongsi pautan penjejakan melalui teks.",
+      "Scam: tempoh masa penghantaran digunakan untuk mendesak anda.",
+      "Legitimate: pautan itu di swiftparcel.example dan ia tidak meminta bayaran."
+    ],
+    "correct_index": 3,
+    "red_flags": [],
+    "explanation": "Pautan itu sama dengan laman web rasmi dan tiada apa-apa diminta daripada anda. Ini makluman penghantaran biasa.",
+    "lang": "ms"
+  },
+  {
+    "category": "sms",
+    "kind": "legit",
+    "scam_subtype": "delivery_notice",
+    "difficulty": "easy",
+    "brand_name": "QuickBox",
+    "official_domain": "quickbox.example",
+    "message_text": "QuickBox: Pesanan anda telah dihantar ke depan pintu anda. Terima kasih kerana membeli-belah! Ada soalan? Lawati quickbox.example/help",
+    "options": [
+      "Legitimate: ia hanya memberitahu pesanan anda sudah tiba, dan pautan itu di quickbox.example.",
+      "Legitimate: ucapan terima kasih kerana membeli-belah membuktikan ia daripada QuickBox.",
+      "Scam: mesej penghantaran yang ada pautan bantuan sentiasa palsu.",
+      "Scam: ia tidak menyebut nama anda, jadi ia pasti penipuan."
+    ],
+    "correct_index": 0,
+    "red_flags": [],
+    "explanation": "Ia hanya memberitahu tentang penghantaran dan pautan itu sama dengan laman web sebenar QuickBox. Tiada apa-apa diminta daripada anda.",
+    "lang": "ms"
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "is_this_you_video",
+    "difficulty": "easy",
+    "brand_name": "FriendSphere",
+    "official_domain": "friendsphere.example",
+    "message_text": "Hei, ini awak ke dalam video ni?? 😮 friendsphere-video.example/watch (log masuk untuk menonton)",
+    "options": [
+      "Scam: pautan itu bukan friendsphere.example dan ia meminta anda log masuk.",
+      "Scam: kawan tidak pernah menghantar video kepada satu sama lain di media sosial.",
+      "Legitimate: ia datang daripada akaun kawan, jadi pautan itu selamat.",
+      "Legitimate: anda perlu log masuk untuk menonton video, jadi ini biasa."
+    ],
+    "correct_index": 0,
+    "red_flags": [
+      "pautan menyerupai yang asli",
+      "meminta anda log masuk"
+    ],
+    "explanation": "Halaman log masuk palsu ini mencuri kata laluan anda. Akaun kawan anda mungkin telah digodam. Tanya dia melalui cara lain.",
+    "lang": "ms"
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "friend_money_request",
+    "difficulty": "easy",
+    "brand_name": "Chirply",
+    "official_domain": "chirply.example",
+    "message_text": "Mesej Chirply daripada kawan anda Mei: Saya terkandas di luar negara dan hilang dompet! Tolong beli kad hadiah $100 dan hantar kodnya kepada saya. Jangan telefon, telefon saya rosak.",
+    "options": [
+      "Scam: kawan tidak pernah mesej satu sama lain di Chirply.",
+      "Legitimate: ia daripada akaun kawan anda, jadi memang betul-betul Mei.",
+      "Scam: ia meminta kod kad hadiah dan menghalang anda menelefon untuk menyemak.",
+      "Legitimate: dompet hilang boleh berlaku, jadi membantu dengan cepat ialah perbuatan yang baik."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "meminta kad hadiah",
+      "menghalang anda menyemak"
+    ],
+    "explanation": "Penipu yang mengambil alih akaun meminta kad hadiah daripada kawan-kawan. Telefon Mei pada nombor biasanya sebelum berbuat apa-apa.",
+    "lang": "ms"
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "fake_giveaway",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "Pemberian Percuma BazaarHub! 🎁 Kongsi hantaran ini dan bayar $5 untuk penghantaran di bazaarhub-gifts.example untuk dapatkan telefon percuma!",
+    "options": [
+      "Scam: kedai tidak pernah mengadakan pemberian percuma di media sosial.",
+      "Legitimate: $5 ialah harga yang kecil untuk telefon percuma.",
+      "Legitimate: hantaran itu menggunakan nama BazaarHub dan emoji hadiah.",
+      "Scam: hadiah percuma tetapi perlu bayar yuran, di pautan yang bukan bazaarhub.example."
+    ],
+    "correct_index": 3,
+    "red_flags": [
+      "bayar untuk dapat hadiah",
+      "pautan menyerupai yang asli"
+    ],
+    "explanation": "Hadiah percuma yang sebenar tidak meminta anda membayar. Pautan itu juga bukan laman web sebenar BazaarHub.",
+    "lang": "ms"
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "fake_support",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "Sokongan Harbor Bank di sini 👋 Kami nampak aduan anda. Hantar nombor kad dan PIN anda dalam sembang ini supaya kami dapat membetulkannya.",
+    "options": [
+      "Scam: bank tidak pernah membalas aduan di media sosial.",
+      "Scam: sokongan sebenar tidak pernah meminta nombor kad dan PIN anda.",
+      "Legitimate: ia membalas aduan anda, jadi ia pasti bank.",
+      "Legitimate: emoji lambaian yang mesra menunjukkan pasukan sokongan sebenar."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "meminta PIN"
+    ],
+    "explanation": "Tiada bank sebenar yang meminta PIN anda. Akaun sokongan palsu memantau aduan dan kemudian menghantar mesej kepada orang.",
+    "lang": "ms"
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "fake_login_page",
+    "difficulty": "easy",
+    "brand_name": "Chirply",
+    "official_domain": "chirply.example",
+    "message_text": "Keselamatan Chirply: Akaun anda akan ditutup hari ini. Log masuk di chirply-verify.example untuk mengekalkannya.",
+    "options": [
+      "Scam: Chirply tidak pernah menghantar sebarang mesej kepada penggunanya.",
+      "Scam: pautan itu bukan chirply.example dan ia mengugut untuk menutup akaun anda.",
+      "Legitimate: pasukan keselamatan memberi amaran apabila ada masalah.",
+      "Legitimate: ia memberi cara untuk mengekalkan akaun anda, jadi ia membantu."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "pautan menyerupai yang asli",
+      "ugutan"
+    ],
+    "explanation": "Pautan log masuk itu salinan palsu alamat Chirply. Buka sendiri aplikasi Chirply untuk menyemak akaun anda.",
+    "lang": "ms"
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "account_takeover_phish",
+    "difficulty": "easy",
+    "brand_name": "FriendSphere",
+    "official_domain": "friendsphere.example",
+    "message_text": "Kawan anda Ali: Tolong undi saya dalam satu peraduan! Log masuk dengan akaun FriendSphere anda di sini: friendsphere-vote.example",
+    "options": [
+      "Scam: orang tidak pernah meminta kawan mengundi dalam peraduan dalam talian.",
+      "Legitimate: Ali ialah kawan anda, jadi pautannya sentiasa selamat.",
+      "Scam: ia meminta anda log masuk di laman yang bukan friendsphere.example.",
+      "Legitimate: mengundi untuk kawan tidak berbahaya dan cepat."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "pautan menyerupai yang asli",
+      "meminta anda log masuk"
+    ],
+    "explanation": "Halaman 'undi saya' yang palsu mencuri log masuk anda, kemudian menghantar mesej kepada kawan-kawan anda dari akaun anda. Semak dengan Ali melalui cara lain.",
+    "lang": "ms"
+  },
+  {
+    "category": "social_media",
+    "kind": "legit",
+    "scam_subtype": "official_announcement",
+    "difficulty": "easy",
+    "brand_name": "Chirply",
+    "official_domain": "chirply.example",
+    "message_text": "Chirply: Kami menambah mod gelap! Hidupkannya dalam Tetapan, kemudian Paparan. Ketahui lebih lanjut di chirply.example/news",
+    "options": [
+      "Legitimate: ia berkongsi berita, tidak meminta apa-apa dan memaut ke chirply.example.",
+      "Legitimate: semua hantaran tentang ciri baharu selamat dipercayai.",
+      "Scam: aplikasi tidak pernah menyiarkan hantaran tentang ciri baharunya.",
+      "Scam: menyuruh anda membuka Tetapan ialah helah untuk mencuri akaun anda."
+    ],
+    "correct_index": 0,
+    "red_flags": [],
+    "explanation": "Ia hanya berkongsi berita, pautan itu sama dengan laman web sebenar Chirply, dan ia tidak meminta apa-apa.",
+    "lang": "ms"
+  },
+  {
+    "category": "social_media",
+    "kind": "legit",
+    "scam_subtype": "security_tip_post",
+    "difficulty": "easy",
+    "brand_name": "FriendSphere",
+    "official_domain": "friendsphere.example",
+    "message_text": "Petua FriendSphere: Hidupkan log masuk dua langkah dalam Tetapan untuk memastikan akaun anda selamat. Kami tidak akan meminta kata laluan anda dalam mesej.",
+    "options": [
+      "Legitimate: hantaran yang menyebut keselamatan sentiasa datang daripada aplikasi sebenar.",
+      "Scam: petua keselamatan ialah helah untuk membuat anda mempercayai penipu.",
+      "Scam: meminta anda menukar tetapan bermakna penggodam terlibat.",
+      "Legitimate: ia memberi petua keselamatan dan tidak meminta apa-apa daripada anda."
+    ],
+    "correct_index": 3,
+    "red_flags": [],
+    "explanation": "Ini petua yang berguna tanpa pautan dan tanpa permintaan butiran anda.",
+    "lang": "ms"
+  },
+  {
+    "category": "social_media",
+    "kind": "legit",
+    "scam_subtype": "promo_post_no_login",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "BazaarHub: Jualan akhir tahun kami bermula 1 Dis dengan diskaun sehingga 30%. Beli-belah dalam aplikasi BazaarHub atau di bazaarhub.example. Tidak perlu mendaftar.",
+    "options": [
+      "Legitimate: hantaran jualan dengan diskaun besar sentiasa benar.",
+      "Legitimate: ia berkongsi jualan, memaut ke bazaarhub.example dan tidak meminta butiran.",
+      "Scam: kedai tidak pernah mengumumkan jualan di media sosial.",
+      "Scam: diskaun 30% terlalu bagus untuk menjadi kenyataan."
+    ],
+    "correct_index": 1,
+    "red_flags": [],
+    "explanation": "Ia mengarahkan anda ke aplikasi atau laman web rasmi dan tidak meminta apa-apa. Hantaran jualan yang biasa.",
+    "lang": "ms"
+  },
+  {
+    "category": "social_media",
+    "kind": "legit",
+    "scam_subtype": "official_announcement",
+    "difficulty": "easy",
+    "brand_name": "Horizon Mobile",
+    "official_domain": "horizonmobile.example",
+    "message_text": "Horizon Mobile: Aplikasi kami akan terhenti untuk kemas kini pada 5 Apr dari jam 1 pagi hingga 3 pagi. Tiada tindakan diperlukan. Terima kasih atas kesabaran anda.",
+    "options": [
+      "Legitimate: ucapan terima kasih yang sopan di hujung membuktikan ia benar.",
+      "Scam: syarikat tidak pernah memberitahu pelanggan tentang kemas kini aplikasi.",
+      "Legitimate: ia memberi berita kemas kini tanpa pautan dan tanpa permintaan.",
+      "Scam: kata 'tiada tindakan diperlukan' ialah helah untuk membuat anda leka."
+    ],
+    "correct_index": 2,
+    "red_flags": [],
+    "explanation": "Ia hanya memberitahu anda tentang kemas kini. Tiada pautan dan tiada apa-apa untuk anda lakukan.",
+    "lang": "ms"
+  },
+  {
+    "category": "email",
+    "kind": "scam",
+    "scam_subtype": "fake_invoice",
+    "difficulty": "easy",
+    "brand_name": "Northgate Logistics",
+    "official_domain": "northgatelogistics.example",
+    "message_text": "From: accounts@northgate-billing.example\nSubject: Invois belum dibayar\n\nHai, invois #4471 anda sebanyak $820 sudah lewat. Sila bayar hari ini di northgate-billing.example/pay untuk mengelakkan caj lewat.",
+    "options": [
+      "Scam: syarikat tidak pernah menghantar invois melalui e-mel.",
+      "Scam: pengirim dan pautan itu bukan northgatelogistics.example dan ia mendesak anda membayar segera.",
+      "Legitimate: ia ada nombor invois, jadi ia pasti benar.",
+      "Legitimate: caj lewat itu biasa, jadi membayar hari ini adalah wajar."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "pengirim menyerupai yang asli",
+      "desakan untuk membayar"
+    ],
+    "explanation": "E-mel dan pautan itu menggunakan salinan palsu alamat syarikat. Semak invois dengan syarikat menggunakan butiran hubungan yang anda sudah tahu.",
+    "lang": "ms"
+  },
+  {
+    "category": "email",
+    "kind": "scam",
+    "scam_subtype": "verify_account",
+    "difficulty": "easy",
+    "brand_name": "Maple Savings",
+    "official_domain": "maplesavings.example",
+    "message_text": "From: alerts@maple-savings-help.example\nSubject: Sahkan akaun anda\n\nPelanggan yang dihormati, kami perlu menyemak butiran anda. Klik maple-savings-help.example/verify dan masukkan kata laluan anda dalam masa 24 jam.",
+    "options": [
+      "Scam: bank tidak pernah menghantar e-mel kepada pelanggannya tentang apa-apa pun.",
+      "Legitimate: bank menyemak butiran dari semasa ke semasa, jadi ini biasa.",
+      "Legitimate: memberi anda 24 jam menunjukkan ia tidak mendesak anda.",
+      "Scam: pautan itu bukan maplesavings.example dan ia meminta kata laluan anda."
+    ],
+    "correct_index": 3,
+    "red_flags": [
+      "pautan menyerupai yang asli",
+      "meminta kata laluan"
+    ],
+    "explanation": "Bank tidak pernah meminta kata laluan anda melalui e-mel, dan pautan itu bukan laman web sebenar bank.",
+    "lang": "ms"
+  },
+  {
+    "category": "email",
+    "kind": "scam",
+    "scam_subtype": "fake_prize",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "From: rewards@bazaarhub-winner.example\nSubject: Anda menang!\n\nTahniah! Anda memenangi baucar BazaarHub bernilai $1,000. Balas dengan nama penuh, alamat dan nombor akaun bank anda untuk menuntutnya.",
+    "options": [
+      "Scam: ia kata anda menang hadiah besar dan meminta nombor akaun bank anda.",
+      "Scam: kedai tidak pernah memberi baucar kepada pelanggannya.",
+      "Legitimate: ia menggunakan nama BazaarHub untuk baucar itu, jadi ia benar.",
+      "Legitimate: mereka perlukan alamat anda untuk menghantar baucar itu kepada anda."
+    ],
+    "correct_index": 0,
+    "red_flags": [
+      "hadiah mengejut",
+      "meminta butiran bank"
+    ],
+    "explanation": "Hadiah sebenar tidak memerlukan nombor akaun bank anda. Pengirimnya juga bukan alamat sebenar BazaarHub.",
+    "lang": "ms"
+  },
+  {
+    "category": "email",
+    "kind": "scam",
+    "scam_subtype": "boss_impersonation",
+    "difficulty": "easy",
+    "brand_name": "Northgate Logistics",
+    "official_domain": "northgatelogistics.example",
+    "message_text": "From: David Lim <david.lim.ceo@northgate-ceo.example>\nSubject: Tolong segera\n\nHai, saya sedang bermesyuarat. Sila beli 5 kad hadiah bernilai $100 setiap satu dan e-melkan kodnya kepada saya. Nanti saya bayar balik.",
+    "options": [
+      "Scam: bos tidak pernah menghantar e-mel kepada kakitangan semasa mesyuarat.",
+      "Legitimate: ia daripada bos anda, jadi anda perlu melakukannya dengan cepat.",
+      "Scam: ia meminta kod kad hadiah daripada alamat yang bukan northgatelogistics.example.",
+      "Legitimate: dia berjanji akan membayar balik, jadi anda tidak akan rugi."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "meminta kad hadiah",
+      "pengirim menyerupai yang asli"
+    ],
+    "explanation": "Penipu menyamar sebagai bos dan meminta kad hadiah. Semak dahulu dengan bos anda secara bersemuka atau melalui telefon.",
+    "lang": "ms"
+  },
+  {
+    "category": "email",
+    "kind": "scam",
+    "scam_subtype": "unexpected_attachment",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "From: notice@swiftparcel-docs.example\nSubject: Penghantaran gagal\n\nKami tidak dapat menghantar bungkusan anda. Buka fail zip yang dilampirkan dan cetak label di dalamnya untuk mendapatkan bungkusan anda.",
+    "options": [
+      "Scam: syarikat kurier tidak pernah memberitahu anda apabila penghantaran gagal.",
+      "Scam: pengirim itu bukan swiftparcel.example dan ia menyuruh anda membuka fail zip.",
+      "Legitimate: mencetak label ialah langkah biasa untuk bungkusan.",
+      "Legitimate: fail zip hanyalah fail yang lebih kecil, jadi ia selamat."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "lampiran yang tidak dijangka",
+      "pengirim menyerupai yang asli"
+    ],
+    "explanation": "Lampiran yang tidak dijangka boleh mengandungi perisian berbahaya. Pengirim itu bukan alamat sebenar SwiftParcel, jadi jangan buka.",
+    "lang": "ms"
+  },
+  {
+    "category": "email",
+    "kind": "scam",
+    "scam_subtype": "lookalike_sender",
+    "difficulty": "easy",
+    "brand_name": "Lion Trust Bank",
+    "official_domain": "liontrustbank.example",
+    "message_text": "From: service@liontrustbnak.example\nSubject: Penerima baharu ditambah\n\nSeorang penerima baharu telah ditambah pada akaun anda. Jika ini bukan anda, log masuk di liontrustbnak.example untuk membatalkannya.",
+    "options": [
+      "Scam: bank tidak pernah memberitahu anda apabila penerima ditambah.",
+      "Legitimate: ia membolehkan anda membatalkan penerima, yang menunjukkan bank prihatin.",
+      "Legitimate: nama bank dieja hampir betul, jadi sudah cukup hampir.",
+      "Scam: 'liontrustbnak' menukar dua huruf, jadi ia bukan liontrustbank.example."
+    ],
+    "correct_index": 3,
+    "red_flags": [
+      "pengirim menyerupai yang asli",
+      "pautan menyerupai yang asli"
+    ],
+    "explanation": "Lihat dengan teliti: 'bnak' bukan 'bank'. Buka sendiri aplikasi bank dan jangan guna pautan itu.",
+    "lang": "ms"
+  },
+  {
+    "category": "email",
+    "kind": "legit",
+    "scam_subtype": "monthly_statement",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "From: statements@harborbank.example\nSubject: Penyata Mac anda sudah sedia\n\nHai Tan Wei, penyata Mac anda sudah sedia. Buka aplikasi Harbor Bank untuk melihatnya. Kami tidak pernah meminta PIN anda melalui e-mel.",
+    "options": [
+      "Legitimate: ia datang daripada harborbank.example dan menyuruh anda menggunakan aplikasi sendiri.",
+      "Legitimate: setiap e-mel yang menggunakan nama anda adalah benar.",
+      "Scam: bank tidak pernah menghantar e-mel tentang penyata.",
+      "Scam: menyuruh anda menggunakan aplikasi ialah helah untuk mencuri log masuk anda."
+    ],
+    "correct_index": 0,
+    "red_flags": [],
+    "explanation": "Pengirimnya sama dengan laman web sebenar bank, tiada pautan, dan ia tidak meminta apa-apa.",
+    "lang": "ms"
+  },
+  {
+    "category": "email",
+    "kind": "legit",
+    "scam_subtype": "order_confirmation",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "From: orders@bazaarhub.example\nSubject: Pesanan #20931 disahkan\n\nTerima kasih atas pesanan anda untuk 1 botol air ($12). Ia akan tiba dalam 3 hari. Jejak di bazaarhub.example/orders",
+    "options": [
+      "Legitimate: semua e-mel pesanan yang ada nombor pesanan adalah benar.",
+      "Scam: kedai tidak pernah menghantar e-mel pesanan.",
+      "Legitimate: ia sama dengan bazaarhub.example dan tidak meminta bayaran atau butiran.",
+      "Scam: pautan penjejakan dalam e-mel sentiasa palsu."
+    ],
+    "correct_index": 2,
+    "red_flags": [],
+    "explanation": "Pengirim dan pautan sama dengan laman web sebenar BazaarHub, dan ia hanya mengesahkan pesanan yang anda buat.",
+    "lang": "ms"
+  },
+  {
+    "category": "email",
+    "kind": "legit",
+    "scam_subtype": "requested_password_reset",
+    "difficulty": "easy",
+    "brand_name": "Chirply",
+    "official_domain": "chirply.example",
+    "message_text": "From: no-reply@chirply.example\nSubject: Tetapkan semula kata laluan anda\n\nAnda meminta untuk menetapkan semula kata laluan. Gunakan pautan ini dalam masa 1 jam: chirply.example/reset. Jika anda tidak memintanya, abaikan e-mel ini.",
+    "options": [
+      "Legitimate: mana-mana e-mel tetapan semula kata laluan selamat diklik.",
+      "Legitimate: anda yang memintanya, dan pautan itu di chirply.example.",
+      "Scam: had masa 1 jam sentiasa bermakna ia penipuan.",
+      "Scam: aplikasi tidak pernah membenarkan anda menetapkan semula kata laluan melalui e-mel."
+    ],
+    "correct_index": 1,
+    "red_flags": [],
+    "explanation": "Anda yang meminta tetapan semula ini dan pautan itu sama dengan laman web sebenar Chirply. Jika bukan anda yang meminta, abaikan sahaja.",
+    "lang": "ms"
+  },
+  {
+    "category": "email",
+    "kind": "legit",
+    "scam_subtype": "hr_announcement",
+    "difficulty": "easy",
+    "brand_name": "Northgate Logistics",
+    "official_domain": "northgatelogistics.example",
+    "message_text": "From: hr@northgatelogistics.example\nSubject: Pejabat ditutup pada 25 Dis\n\nHai pasukan, pejabat akan ditutup pada 25 Dis untuk Hari Krismas. Selamat bercuti!",
+    "options": [
+      "Legitimate: ia daripada northgatelogistics.example dan hanya berkongsi berita.",
+      "Legitimate: e-mel tentang cuti sentiasa benar.",
+      "Scam: bahagian HR tidak pernah menghantar e-mel kepada semua kakitangan sekali gus.",
+      "Scam: ia tiada pautan, jadi ia pasti menyembunyikan sesuatu."
+    ],
+    "correct_index": 0,
+    "red_flags": [],
+    "explanation": "Pengirimnya sama dengan alamat sebenar syarikat dan ia hanya berkongsi berita. Tiada apa-apa diminta daripada anda.",
+    "lang": "ms"
+  }
+]

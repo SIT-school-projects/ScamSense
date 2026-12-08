@@ -1,0 +1,71 @@
+{
+  "category": "email",
+  "title": "电邮骗局",
+  "lesson": [
+    {
+      "heading": "什么是电邮骗局？",
+      "body": "骗局电邮假扮成银行、商店、送货公司、政府部门，甚至是你的老板发来的。这叫做网络钓鱼（phishing）。\n\n这种电邮想让你点链接、打开文件、付钱或说出密码。"
+    },
+    {
+      "heading": "骗局是怎么运作的？",
+      "body": "常见的招数有：\n- 假的发票或账单，说你必须马上付款。\n- “验证您的账户”的电邮，把你带到假的登录页面。\n- 奖品或花红，要你提供银行卡资料。\n- 看起来像老板发来的信息，要你紧急转账或买礼品卡。\n- 你没想到会收到的附件，可能会损害你的电脑。\n\n发件人的名字可以造假，所以名字看起来可信，不代表电邮是真的。"
+    },
+    {
+      "heading": "要留意的危险信号",
+      "body": "- 发件人的地址和公司的官方域名不一样。要看清楚地址本身，不要只看旁边的名字。\n- 催你或威胁你：“您的账户将在24小时内关闭”。\n- 用笼统的称呼，例如“亲爱的客户”。\n- 你没想到会收到附件。\n- 链接去的地方和它写的不一样。在电脑上，把鼠标移到链接上，就能看到它会去哪里。\n- 要你的密码、银行卡号，或要你偷偷帮忙。\n- 老板要你保密，并买礼品卡。"
+    },
+    {
+      "heading": "我该怎么做？",
+      "body": "1. 不要打开附件，也不要点链接。\n2. 检查发件人的地址，并把链接和公司的官方域名比一比。\n3. 用别的方法确认：打电话给你的老板，或自己输入公司的网址。\n4. 向公司的 IT 部门举报这封电邮，或在电邮应用程序里把它标为垃圾邮件或网络钓鱼。\n5. 删除它。如果你已经输入了密码，马上更改密码，并告诉你信任的人。"
+    }
+  ],
+  "examples": [
+    {
+      "verdict": "scam",
+      "brand_name": "Northgate Logistics",
+      "official_domain": "northgatelogistics.example",
+      "message_text": "Subject: 发票 4471 已逾期\n您好，您的发票 4471 已逾期。请今天打开附件，以免被罚款：northgate-billing.example/invoice",
+      "why": "链接是 northgate-billing.example，不是 northgatelogistics.example。这封电邮还用了期限、罚款，以及一个你没想到会收到的附件。"
+    },
+    {
+      "verdict": "legit",
+      "brand_name": "Maple Savings",
+      "official_domain": "maplesavings.example",
+      "message_text": "Subject: 您的每月结单已备好\n您好 Ann，您的每月结单已备好。请打开 Maple Savings 应用程序，或在浏览器输入 maplesavings.example 来查看。我们绝不会通过电邮向您要密码。",
+      "why": "没有催促，没有附件，也没有要点的链接。它叫你自己去官方应用程序或官方域名。"
+    },
+    {
+      "verdict": "scam",
+      "brand_name": "Ms Lim (your manager)",
+      "message_text": "Subject: 紧急请求\n你在座位上吗？我在开会，不能打电话。请帮我为客户买五张$100的礼品卡，把密码传给我。这件事只有我们两人知道。",
+      "why": "老板不会偷偷要礼品卡密码。请用你本来就知道的号码打电话给你的经理。"
+    },
+    {
+      "verdict": "scam",
+      "brand_name": "BazaarHub",
+      "official_domain": "bazaarhub.example",
+      "message_text": "Subject: 您赢得了$500礼券！\n恭喜！请确认您的姓名和银行卡号，以领取礼券：bazaarhub-rewards.example/claim",
+      "why": "突然中奖，还要你的银行卡号，是个陷阱。这个链接是 bazaarhub.example 的假冒版。"
+    },
+    {
+      "verdict": "legit",
+      "brand_name": "SwiftParcel",
+      "official_domain": "swiftparcel.example",
+      "message_text": "Subject: 您的包裹正在送来\n您的包裹 SP-77120 明天会送到。无需付款。您可以随时在 swiftparcel.example/track 追踪。",
+      "why": "链接和 swiftparcel.example 完全一样，而且电邮没有要你付款，也没有要密码。"
+    }
+  ],
+  "mini_question": {
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "Subject: 请马上验证您的账户\n亲爱的客户，我们发现异常活动。除非您在这里登录，否则您的账户将在24小时内关闭：harborbank-secure.example/signin",
+    "options": [
+      "Legitimate: 它提到异常活动，银行为了保护客户时就是这样说的",
+      "Scam: 银行发来的任何电邮都是假的，因为银行只寄信",
+      "Legitimate: 它给了清楚的期限，让你知道还有多少时间",
+      "Scam: 链接 harborbank-secure.example 不是 harborbank.example，而且24小时的威胁是想催你"
+    ],
+    "correct_index": 3,
+    "explanation": "真正的银行网站是 harborbank.example。不同的地址、笼统的称呼，还有关闭账户的威胁，都是典型的骗局迹象。请改用银行自己的应用程序或网站。"
+  }
+}

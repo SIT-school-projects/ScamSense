@@ -1,11 +1,15 @@
 // Shared fetch wrapper for the ScamSense JSON API.
 // Pure module: uses only global fetch and AbortController, so Node can import it.
 
-export const WAIT_TEXT = "Too many attempts. Please wait a minute and try again.";
+import { t } from "./i18n.js";
 
-const NETWORK_TEXT = "Could not reach the server. Check your connection and try again.";
-const SERVER_TEXT = "Something went wrong on our side. Please try again.";
-const GENERIC_TEXT = "Something went wrong. Please try again.";
+// Text for "too many attempts", in the page language.
+export function waitText() {
+  return t("api.wait");
+}
+
+// Kept for the admin pages that import it. Same text as waitText(), read when the module loads.
+export const WAIT_TEXT = waitText();
 
 // Returns {ok, status, data}; never throws for HTTP or network errors.
 // status 0 means the request did not complete (network failure or timeout).
@@ -48,8 +52,8 @@ export async function api(method, path, body, { timeoutMs = 20000, onUnauthorize
 export function errorText(status, data) {
   const detail = data && typeof data === "object" ? data.detail : undefined;
   if (typeof detail === "string" && detail.trim() !== "") return detail;
-  if (status === 0) return NETWORK_TEXT;
-  if (status === 429) return WAIT_TEXT;
-  if (status >= 500) return SERVER_TEXT;
-  return GENERIC_TEXT;
+  if (status === 0) return t("api.network");
+  if (status === 429) return waitText();
+  if (status >= 500) return t("api.server");
+  return t("api.generic");
 }

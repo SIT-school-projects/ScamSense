@@ -1,0 +1,75 @@
+{
+  "category": "sms",
+  "title": "短信骗局",
+  "lesson": [
+    {
+      "heading": "什么是短信骗局？",
+      "body": "短信骗局是骗子发来的短信。他们假扮银行、送货公司、电信公司或政府部门。\n\n对方想要你点链接、付钱或说出密码。短信看起来可能很真，但其实不是那家公司发的。"
+    },
+    {
+      "heading": "骗局是怎么运作的？",
+      "body": "骗子把同一条短信发给成千上万个手机，等人上钩。\n\n短信里的链接会带你去一个假网站，样子和真的一模一样。如果你在上面输入密码、银行卡号或一次性密码（OTP），骗子就会看到，并用它们偷走你的钱。"
+    },
+    {
+      "heading": "要留意的危险信号",
+      "body": "如果短信有下面任何一种情况，请先停一停，想一想：\n- 催你快点：“1小时内付款”、“只限今天”。\n- 吓唬你：账户被锁、你要缴罚款、账单过期未付。\n- 要你点链接去付款或登录。\n- 链接和公司的官方域名不一样。真正的银行是 harborbank.example，不会把你带到 harborbank-verify.example。\n- 要你的密码或 OTP。\n- 陌生人像朋友一样传短信给你，例如“你好，你是Michael吗？”\n\n你不用找出所有的迹象。只要有一个危险信号，就应该停下来。"
+    },
+    {
+      "heading": "真的短信是什么样子？",
+      "body": "真的短信通常很平静。它不会催你，也不会要你通过链接付款。\n\n真的 OTP 短信只会给你一个你自己要求的密码，并提醒你不要告诉别人。真的提醒短信会写明时间和地点。如果有链接，链接会和官方域名一样。即使这样，如果你不确定，还是要自己去查证。"
+    },
+    {
+      "heading": "我该怎么做？",
+      "body": "1. 不要点链接，也不要回复。\n2. 打开公司的官方应用程序，或自己输入它的网址。\n3. 永远不要把 OTP 或密码告诉别人。真正的公司不会向你要。\n4. 拨打你银行卡背面或官方网站上的号码，不要打短信里的号码。\n5. 删除短信，并告诉你信任的人。告诉别人，也能保护他们。"
+    }
+  ],
+  "examples": [
+    {
+      "verdict": "scam",
+      "brand_name": "SwiftParcel",
+      "official_domain": "swiftparcel.example",
+      "message_text": "SwiftParcel：您的包裹 SP-48213 被扣留了。请在12小时内支付$1.80重新派送费：swiftparcel-redeliver.example/pay",
+      "why": "链接是 swiftparcel-redeliver.example，不是 swiftparcel.example。短信还催你付一小笔费用。"
+    },
+    {
+      "verdict": "legit",
+      "brand_name": "Horizon Mobile",
+      "official_domain": "horizonmobile.example",
+      "message_text": "Horizon Mobile：您的验证码是 481920。5分钟后失效。请勿把这个验证码告诉任何人，包括 Horizon Mobile 的员工。",
+      "why": "这个验证码是你自己要求的，没有链接，而且提醒你不要告诉别人。"
+    },
+    {
+      "verdict": "scam",
+      "brand_name": "Unknown number",
+      "message_text": "你好，你是Michael吗？我们上星期在课堂上见过。如果我打错号码，不好意思。",
+      "why": "陌生人先跟你友善地聊天。之后，骗子会叫你投资或汇钱。不要回复。"
+    },
+    {
+      "verdict": "legit",
+      "brand_name": "Maple Savings",
+      "official_domain": "maplesavings.example",
+      "message_text": "Maple Savings：提醒您，您明天10:00在我们的分行有预约。如需更改，请打开 Maple Savings 应用程序。",
+      "why": "没有催促，没有链接，也不用付款。它叫你去用官方应用程序。"
+    },
+    {
+      "verdict": "scam",
+      "brand_name": "National e-Services Portal",
+      "official_domain": "eservices-portal.example",
+      "message_text": "National e-Services Portal：您有一张未缴的罚单。请今天缴付，以免多付费用：eservices-portal-pay.example/fine",
+      "why": "这个链接是 eservices-portal.example 的假冒版。罚款、期限和付款链接，三个危险信号同时出现。"
+    }
+  ],
+  "mini_question": {
+    "brand_name": "QuickBox",
+    "official_domain": "quickbox.example",
+    "message_text": "QuickBox：我们无法送达您的包裹。请确认您的地址，并在6小时内支付$2.00费用：quickbox-delivery.example/confirm",
+    "options": [
+      "Scam: 送货公司从来不发短信，所以任何关于包裹的短信都是假的",
+      "Legitimate: 短信提到小额费用和时间限制，真的快递公司就是这样收费的",
+      "Scam: 链接 quickbox-delivery.example 和 quickbox.example 不一样，而且短信催你在6小时内付款",
+      "Legitimate: 短信很短，也没有错别字，看起来很专业"
+    ],
+    "correct_index": 2,
+    "explanation": "要看链接，不要只看名字。真正的网站是 quickbox.example，这个链接是假冒的。真的公司也不会催你通过链接付款。"
+  }
+}

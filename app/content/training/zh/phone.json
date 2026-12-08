@@ -1,0 +1,69 @@
+{
+  "category": "phone",
+  "title": "电话骗局",
+  "lesson": [
+    {
+      "heading": "什么是电话骗局",
+      "body": "骗局电话是有人打电话给你，假扮银行、警察、政府部门、电信公司或送货公司。他们想要你的钱、你的密码，或控制你的手机。\n\n你手机屏幕上显示的名字或号码可以造假。显示“Harbor Bank”的来电，不一定是 Harbor Bank。"
+    },
+    {
+      "heading": "骗局是怎么运作的",
+      "body": "来电者告诉你出了问题：你的账户被黑客入侵、你牵涉一宗罪案、你有一张未缴的罚单，或者你的包裹被扣留了。\n\n然后他们让你害怕或着急，让你来不及想就行动。最后，他们要你做一件事：念出密码、把钱转到“安全账户”、用礼品卡付款，或安装一个应用程序，好让他们“帮忙”。"
+    },
+    {
+      "heading": "危险信号",
+      "body": "他们要你的一次性密码（OTP）、PIN、密码或银行卡号。\n\n他们要你把钱转到“安全账户”，或用礼品卡付款。\n\n他们要你安装应用程序，或让他们控制你的手机或电脑。\n\n他们威胁你（逮捕、关闭账户、切断电话线），或说你必须马上行动。\n\n他们叫你不要挂电话，或不要告诉家人。"
+    },
+    {
+      "heading": "该怎么做",
+      "body": "不要给任何密码、号码或口令。真正的银行、警察或政府部门绝不会向你要 OTP，也不会叫你把钱转到安全账户。\n\n先挂电话。然后自己打电话给那个机构，用你银行卡背面、官方网站或官方应用程序上的号码。不要用来电者给你的号码。\n\n如果你不确定，先和你信任的人谈一谈，再做决定。"
+    },
+    {
+      "heading": "真的来电听起来是怎样的",
+      "body": "真的来电者可能会问一个简单的“是”或“不是”的问题，例如“这笔购物是您买的吗？”他们不会要秘密密码或钱，不会催你或威胁你，也乐意让你挂电话，再打官方号码回电。"
+    }
+  ],
+  "examples": [
+    {
+      "verdict": "scam",
+      "brand_name": "Lion Trust Bank",
+      "official_domain": "liontrustbank.example",
+      "message_text": "Caller: 你好，这里是 Lion Trust Bank。有人现在正想从您的账户拿走钱！我已经把一个验证码传到您的手机。请快点念给我听，我才能阻止他们。",
+      "why": "真的银行绝不会向你要一次性密码。催你是为了不让你思考。请挂电话，打你银行卡上的号码。"
+    },
+    {
+      "verdict": "scam",
+      "brand_name": "National e-Services Portal",
+      "official_domain": "eservices-portal.example",
+      "message_text": "Caller: 这里是警方。您的银行账户被用来犯罪。为了避免被逮捕，请今天把您所有的储蓄转到这个安全账户。不要告诉任何人。",
+      "why": "警方绝不会叫你把钱转到“安全账户”，也绝不会叫你保密。这是吓人的招数。"
+    },
+    {
+      "verdict": "scam",
+      "brand_name": "Horizon Mobile",
+      "official_domain": "horizonmobile.example",
+      "message_text": "Caller: 你好，这里是 Horizon Mobile。您的手机有病毒。请安装 HelpDesk 应用程序，我才能帮您修复。",
+      "why": "让陌生人控制你手机的应用程序，会让他们看到你的银行应用程序和信息。请挂电话。"
+    },
+    {
+      "verdict": "legit",
+      "brand_name": "Maple Savings",
+      "official_domain": "maplesavings.example",
+      "message_text": "Caller: 你好，这里是 Maple Savings。我们看到您今天有一笔$25的网上购物。是您买的吗？如果您不确定，可以挂电话，打您银行卡背面的号码。",
+      "why": "它只问一个“是”或“不是”的问题，没有要密码或钱，还请你打官方号码回电。"
+    }
+  ],
+  "mini_question": {
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "来自“Harbor Bank”的电话：“您的账户有危险。为了保护您的钱，请现在把钱转到这个安全账户。请不要挂电话，也不要打给其他人。”",
+    "options": [
+      "Legitimate: 银行在账户有危险时会打电话给客户，所以你应该赶快行动。",
+      "Scam: 它要你把钱转到“安全账户”，还不让你向任何人确认。",
+      "Legitimate: 来电显示是 Harbor Bank，所以一定真的是银行。",
+      "Scam: 银行无论什么原因都不会打电话给客户。"
+    ],
+    "correct_index": 1,
+    "explanation": "真的银行绝不会叫你把钱转到“安全账户”。请挂电话，打你银行卡背面的号码。来电显示可以造假。"
+  }
+}

@@ -4,12 +4,14 @@
 // scam or real. The caller's lines are spoken with the browser's speech synthesis.
 // Nothing is recorded: speech is turned into text by the browser, and the server hides
 // numbers before the AI sees them.
+// All text is in the learner's language (t, plural). Voice and microphone use speechLang().
+// If the device has no voice for that language the call is text-only.
 import { api, errorText } from "../lib/api.js";
+import { lang, plural, speechLang, t } from "../lib/i18n.js";
 import { loginUrl } from "../lib/nav.js";
 import { allPassed } from "../lib/views.js";
 import { announce, clear, el, showError } from "../ui/dom.js";
 
-const LOCKED_TEXT = "Complete training to unlock this test";
 const main = document.getElementById("main");
 const category = main ? main.dataset.category || "" : "";
 const startSection = document.getElementById("call-start");
@@ -26,11 +28,19 @@ function guard(event) {
   event.returnValue = "";
 }
 
+// A voice for the page language, or null. English may use the browser's default voice;
+// other languages never do (a voice for another language reads them badly).
 function pickVoice() {
   if (!synth) return null;
   const voices = synth.getVoices();
-  return voices.find((v) => /en[-_]SG/i.test(v.lang)) || voices.find((v) => /en[-_]GB/i.test(v.lang))
-    || voices.find((v) => /^en/i.test(v.lang)) || null;
+  const wanted = speechLang().replace("_", "-").toLowerCase();
+  const base = wanted.slice(0, 2);
+  const norm = (v) => String(v.lang || "").replace("_", "-").toLowerCase();
+  return voices.find((v) => norm(v) === wanted)
+    || (base === "en" ? voices.find((v) => /^en-(sg|gb)/.test(norm(v))) : null)
+    || voices.find((v) => norm(v).startsWith(base))
+    || (base === "zh" ? voices.find((v) => norm(v).startsWith("cmn")) : null)
+    || null;
 }
 
 async function start() {
@@ -44,9 +54,9 @@ async function start() {
   if (status === 401) return;
   let box;
   if (status === 403) {
-    box = el("div", { class: "notice", role: "alert" }, el("p", {}, LOCKED_TEXT),
-      el("p", {}, el("a", { href: `/training/${encodeURIComponent(category)}` }, "Go to training")));
-    announce(LOCKED_TEXT);
+    box = el("div", { class: "notice", role: "alert" }, el("p", {}, t("call.locked")),
+      el("p", {}, el("a", { href: `/training/${encodeURIComponent(category)}` }, t("call.go_training"))));
+    announce(t("call.locked"));
   } else {
     const text = errorText(status, data);
     box = el("div", { class: "error-box", role: "alert" }, el("p", {}, text));
@@ -61,16 +71,16 @@ function ring(call) {
   startSection.hidden = true;
   root.hidden = false;
   clear(root);
-  const answer = el("button", { type: "button" }, "Answer");
+  const answer = el("button", { type: "button" }, t("call.answer"));
   root.appendChild(
     el("div", { class: "call-screen stack" },
       el("div", { class: "call-head" },
         el("div", {}, el("span", { class: "call-head__id" }, call.caller_id),
-          el("p", { class: "call-head__state call-ringing" }, "Incoming call…")),
+          el("p", { class: "call-head__state call-ringing" }, t("call.incoming"))),
         el("div", { class: "actions" }, answer)),
-      el("p", { class: "muted" }, "The name on the screen is what the caller ID shows. Scammers can fake it.")));
+      el("p", { class: "muted" }, t("call.id_note"))));
   answer.focus();
-  announce(`Incoming call from ${call.caller_id}`);
+  announce(t("call.incoming_from", { name: call.caller_id }));
   answer.addEventListener("click", () => inCall(call), { once: true });
 }
 
@@ -83,20 +93,20 @@ function inCall(call) {
 
   window.addEventListener("beforeunload", guard);
 
-  const state = el("p", { class: "call-head__state" }, "On call");
-  const muteButton = el("button", { type: "button", class: "button--secondary", "aria-pressed": "false" }, "Mute caller");
-  const transcript = el("ol", { class: "call-transcript", "aria-live": "polite", "aria-label": "Call transcript" });
+  const state = el("p", { class: "call-head__state" }, t("call.on_call"));
+  const muteButton = el("button", { type: "button", class: "button--secondary", "aria-pressed": "false" }, t("call.mute"));
+  const transcript = el("ol", { class: "call-transcript", "aria-live": "polite", "aria-label": t("call.transcript") });
   const input = el("input", { type: "text", id: "call-input", maxlength: "500", autocomplete: "off",
-    "aria-label": "Your reply" });
-  const send = el("button", { type: "submit" }, "Send");
-  const mic = Recognition ? el("button", { type: "button", class: "button--secondary" }, "🎤 Speak") : null;
+    "aria-label": t("call.reply_aria") });
+  const send = el("button", { type: "submit" }, t("call.send"));
+  const mic = Recognition ? el("button", { type: "button", class: "button--secondary" }, t("call.speak")) : null;
   const replyForm = el("form", { class: "call-reply", novalidate: true }, input, send, mic);
   const turnsText = el("p", { class: "muted" });
   const message = el("div", { class: "form-message" });
-  const scamButton = el("button", { type: "button" }, "Hang up: it's a scam");
-  const realButton = el("button", { type: "button", class: "button--secondary" }, "It's a real call");
+  const scamButton = el("button", { type: "button" }, t("call.hangup_scam"));
+  const realButton = el("button", { type: "button", class: "button--secondary" }, t("call.hangup_real"));
   const decide = el("div", { class: "call-decide stack" },
-    el("p", {}, el("strong", {}, "Ready to decide? "), "You can hang up at any time."),
+    el("p", {}, el("strong", {}, t("call.ready")), " ", t("call.hangup_any")),
     el("div", { class: "actions" }, scamButton, realButton));
 
   clear(root);
@@ -106,22 +116,29 @@ function inCall(call) {
         el("div", {}, el("span", { class: "call-head__id" }, call.caller_id), state),
         synth ? muteButton : null),
       transcript,
-      el("label", { for: "call-input" }, mic ? "Say or type your reply" : "Type your reply"),
+      el("label", { for: "call-input" }, mic ? t("call.reply_label_speak") : t("call.reply_label_type")),
       replyForm, turnsText, message, decide));
+
+  // The browser has no voice for this language: say so once, and carry on as text.
+  if (synth && lang() !== "en" && synth.getVoices().length > 0 && !pickVoice()) {
+    message.appendChild(el("div", { class: "notice", role: "status" }, el("p", {}, t("call.no_voice"))));
+  }
 
   function speak(text) {
     if (muted || !synth) return;
+    const voice = pickVoice();
+    if (!voice && lang() !== "en") return;
     synth.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    const voice = pickVoice();
     if (voice) u.voice = voice;
+    u.lang = voice ? voice.lang : speechLang();
     u.rate = 0.95;
     synth.speak(u);
   }
 
   function addLine(who, text) {
     transcript.appendChild(el("li", { class: ["call-line", who === "caller" ? "call-line--caller" : "call-line--you"] },
-      el("span", { class: "call-line__who" }, who === "caller" ? call.caller_id : "You"), text));
+      el("span", { class: "call-line__who" }, who === "caller" ? call.caller_id : t("call.you")), text));
     transcript.scrollTop = transcript.scrollHeight;
     if (who === "caller") speak(text);
   }
@@ -134,10 +151,10 @@ function inCall(call) {
     scamButton.disabled = busy;
     realButton.disabled = busy;
     if (ended) {
-      state.textContent = "Call ended";
-      turnsText.textContent = "The caller has hung up. Decide: scam or real?";
+      state.textContent = t("call.ended");
+      turnsText.textContent = t("call.hung_up");
     } else if (typeof turnsLeft === "number") {
-      turnsText.textContent = `You can reply ${turnsLeft} more time${turnsLeft === 1 ? "" : "s"}.`;
+      turnsText.textContent = plural("call.turns_left", turnsLeft);
     }
   }
 
@@ -147,16 +164,16 @@ function inCall(call) {
     busy = true;
     refresh();
     clear(message);
-    state.textContent = "Caller is speaking…";
+    state.textContent = t("call.speaking");
     const { ok, status, data } = await api("POST", `${base}/say`, { text }, { onUnauthorized, timeoutMs: 45000 });
     busy = false;
-    state.textContent = "On call";
+    state.textContent = t("call.on_call");
     if (ok && data) {
       input.value = "";
       addLine("you", data.heard);
       if (data.numbers_hidden) {
         message.appendChild(el("div", { class: "notice", role: "status" },
-          el("p", {}, "We hid the numbers you gave. Remember: never share codes or numbers with a caller.")));
+          el("p", {}, t("call.numbers_hidden"))));
       }
       addLine("caller", data.line);
       ended = Boolean(data.ended);
@@ -166,8 +183,8 @@ function inCall(call) {
     }
     if (status === 401) return;
     if (status === 409) { ended = true; refresh(); return; }
-    const text410 = status === 410 ? "This call was lost. Please start a new call." : errorText(status, data);
-    showError(message, text410, status === 410 ? null : () => reply(text));
+    const failText = status === 410 ? t("call.lost") : errorText(status, data);
+    showError(message, failText, status === 410 ? null : () => reply(text));
     refresh();
   }
 
@@ -184,7 +201,7 @@ function inCall(call) {
       }
       if (synth) synth.cancel(); // don't let the microphone hear the caller's voice
       const rec = new Recognition();
-      rec.lang = "en-SG";
+      rec.lang = speechLang();
       rec.interimResults = true;
       rec.maxAlternatives = 1;
       let finalText = "";
@@ -200,26 +217,35 @@ function inCall(call) {
       rec.onerror = (event) => {
         if (event.error === "not-allowed" || event.error === "service-not-allowed") {
           message.appendChild(el("div", { class: "notice", role: "status" },
-            el("p", {}, "The microphone is blocked. You can type your reply instead.")));
+            el("p", {}, t("call.mic_blocked"))));
+        } else if (event.error === "language-not-supported") {
+          message.appendChild(el("div", { class: "notice", role: "status" },
+            el("p", {}, t("call.mic_language"))));
         }
       };
       rec.onend = () => {
         listening = null;
-        mic.textContent = "🎤 Speak";
+        mic.textContent = t("call.speak");
         mic.classList.remove("call-mic--on");
         if (finalText.trim()) reply(finalText);
       };
       listening = rec;
-      mic.textContent = "Listening… tap to stop";
+      mic.textContent = t("call.listening");
       mic.classList.add("call-mic--on");
-      rec.start();
+      try {
+        rec.start();
+      } catch {
+        listening = null;
+        mic.textContent = t("call.speak");
+        mic.classList.remove("call-mic--on");
+      }
     });
   }
 
   muteButton.addEventListener("click", () => {
     muted = !muted;
     if (muted && synth) synth.cancel();
-    muteButton.textContent = muted ? "Unmute caller" : "Mute caller";
+    muteButton.textContent = muted ? t("call.unmute") : t("call.mute");
     muteButton.setAttribute("aria-pressed", String(muted));
   });
 
@@ -229,7 +255,7 @@ function inCall(call) {
     refresh();
     if (listening) listening.stop();
     if (synth) synth.cancel();
-    state.textContent = "Hanging up…";
+    state.textContent = t("call.hanging_up");
     const { ok, status, data } = await api("POST", `${base}/verdict`, { verdict }, { onUnauthorized, timeoutMs: 45000 });
     if (ok && data) {
       window.removeEventListener("beforeunload", guard);
@@ -238,9 +264,9 @@ function inCall(call) {
     }
     if (status === 401) return;
     busy = false;
-    state.textContent = ended ? "Call ended" : "On call";
+    state.textContent = ended ? t("call.ended") : t("call.on_call");
     refresh();
-    showError(message, status === 410 ? "This call was lost. Please start a new call." : errorText(status, data),
+    showError(message, status === 410 ? t("call.lost") : errorText(status, data),
       status === 410 ? null : () => decideCall(verdict));
   }
   scamButton.addEventListener("click", () => decideCall("scam"));
@@ -249,7 +275,7 @@ function inCall(call) {
   addLine("caller", call.line);
   refresh(call.turns_left);
   input.focus();
-  announce(`Call answered. ${call.caller_id}: ${call.line}`);
+  announce(t("call.answered", { name: call.caller_id, line: call.line }));
 }
 
 async function debrief(r) {
@@ -265,32 +291,36 @@ async function debrief(r) {
     everyPassed = progress.ok && allPassed(progress.data);
   }
   const links = [];
-  if (!passed) links.push(el("a", { class: "button", href: location.pathname }, "Try another call"));
-  links.push(el("a", { class: ["button", passed ? "" : "button--secondary"], href: "/dashboard#testing" }, "Back to dashboard"));
-  if (everyPassed) links.push(el("a", { class: "button", href: "/certificate" }, "Get your certificate"));
+  if (!passed) links.push(el("a", { class: "button", href: location.pathname }, t("call.try_another")));
+  links.push(el("a", { class: ["button", passed ? "" : "button--secondary"], href: "/dashboard#testing" }, t("call.dashboard")));
+  if (everyPassed) links.push(el("a", { class: "button", href: "/certificate" }, t("call.certificate")));
 
+  const resultText = passed ? t("call.passed") : t("call.not_passed");
+  const callerWas = wasScam
+    ? t("call.caller_was_scam", { name: r.caller_id })
+    : t("call.caller_was_real", { name: r.caller_id });
   clear(root);
   root.appendChild(
     el("section", { class: ["qreview", "stack", passed ? "qcard--correct" : "qcard--incorrect"] },
-      el("h2", { tabindex: "-1" }, "Result: ",
-        el("span", { class: ["status", passed ? "status--ok" : "status--bad"] }, passed ? "PASSED" : "NOT PASSED")),
-      el("p", {}, el("strong", {}, `The caller "${r.caller_id}" was ${wasScam ? "a scammer" : "real"}. `),
-        `You said: ${r.your_verdict === "scam" ? "scam" : "real call"}.`),
+      el("h2", { tabindex: "-1" }, t("call.result"), " ",
+        el("span", { class: ["status", passed ? "status--ok" : "status--bad"] }, resultText)),
+      el("p", {}, el("strong", {}, callerWas), " ",
+        r.your_verdict === "scam" ? t("call.you_said_scam") : t("call.you_said_real")),
       el("p", {}, r.summary),
       r.gave_details && gave.length > 0
-        ? el("div", { class: "error-box" }, el("p", {}, el("strong", {}, "You gave away: "), gave.join(", ")))
+        ? el("div", { class: "error-box" }, el("p", {}, el("strong", {}, t("call.gave_away")), " ", gave.join(", ")))
         : null,
       flags.length > 0
-        ? [el("h3", {}, wasScam ? "Warning signs the caller used" : "Signs it was a real call"),
+        ? [el("h3", {}, wasScam ? t("call.flags_scam") : t("call.flags_real")),
             el("ul", {}, flags.map((f) => el("li", {}, f)))]
         : null,
-      good.length > 0 ? [el("h3", {}, "What you did well"), el("ul", {}, good.map((g) => el("li", {}, g)))] : null,
-      r.tip ? el("p", {}, el("strong", {}, "Tip: "), r.tip) : null,
-      el("p", { class: "muted" }, "If you are ever unsure, hang up and call the organisation yourself on its official number."),
+      good.length > 0 ? [el("h3", {}, t("call.good_moves")), el("ul", {}, good.map((g) => el("li", {}, g)))] : null,
+      r.tip ? el("p", {}, el("strong", {}, t("call.tip")), " ", r.tip) : null,
+      el("p", { class: "muted" }, t("call.unsure")),
       el("div", { class: "actions" }, links)));
   const heading = root.querySelector("h2");
   if (heading) heading.focus();
-  announce(`${passed ? "Passed" : "Not passed"}. ${r.summary}`);
+  announce(t("call.result_announce", { result: resultText, summary: r.summary }));
 }
 
 if (startButton && startMessage && root) {

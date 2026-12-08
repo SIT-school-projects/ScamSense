@@ -1,9 +1,9 @@
 // Login_Page: email + password login (Requirements 7.1–7.7).
-import { api, errorText, WAIT_TEXT } from "../lib/api.js";
+import { api, errorText, waitText } from "../lib/api.js";
+import { t } from "../lib/i18n.js";
 import { loginDestination } from "../lib/nav.js";
 import { bindForm, setFormMessage } from "../ui/forms.js";
 
-const BAD_CREDENTIALS_TEXT = "Email or password is incorrect";
 const RULES = { email: ["required", "email"], password: ["required"] };
 
 const form = document.getElementById("login-form");
@@ -30,11 +30,11 @@ if (form) {
       if (status === 400 || status === 401) {
         const password = form.elements.namedItem("password");
         if (password) password.value = "";
-        setFormMessage(form, BAD_CREDENTIALS_TEXT);
+        setFormMessage(form, t("authpage.bad_credentials"));
         if (password) password.focus();
         return;
       }
-      setFormMessage(form, status === 429 ? WAIT_TEXT : errorText(status, data));
+      setFormMessage(form, status === 429 ? waitText() : errorText(status, data));
     },
   });
 }

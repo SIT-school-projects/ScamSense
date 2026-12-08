@@ -2,6 +2,7 @@
 // Page scripts import categoryNames()/displayName() from here.
 
 import { api } from "./lib/api.js";
+import { t } from "./lib/i18n.js";
 import { categoryName } from "./lib/categories.js";
 import { THEMES, THEME_LABELS, nextTheme } from "./lib/theme.js";
 import { announce } from "./ui/dom.js";
@@ -128,7 +129,7 @@ function bindThemePicker() {
   const select = document.getElementById("theme-select");
   if (!select) return;
   select.addEventListener("change", () => {
-    setTheme(select.value, `Theme changed to ${select.options[select.selectedIndex].text}`);
+    setTheme(select.value, t("themejs.changed", { name: select.options[select.selectedIndex].text }));
   });
 }
 
@@ -139,7 +140,7 @@ function bindThemeCycle() {
   if (!button) return;
   button.addEventListener("click", () => {
     const next = nextTheme(document.documentElement.dataset.theme);
-    const label = `Theme: ${THEME_LABELS[next]}`;
+    const label = t("base.theme", { name: THEME_LABELS[next] });
     setTheme(next, label);
     button.setAttribute("aria-label", label);
     button.title = label;

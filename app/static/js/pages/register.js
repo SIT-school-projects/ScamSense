@@ -1,5 +1,5 @@
 // Register_Page: learner registration (Requirements 5.1–5.9).
-import { api, errorText, WAIT_TEXT } from "../lib/api.js";
+import { api, errorText, waitText } from "../lib/api.js";
 import { RULES } from "../lib/validate.js";
 import { bindForm, setFormMessage } from "../ui/forms.js";
 
@@ -27,7 +27,7 @@ if (form) {
       // Keep name, email and org code; clear the password.
       const password = form.elements.namedItem("password");
       if (password) password.value = "";
-      setFormMessage(form, status === 429 ? WAIT_TEXT : errorText(status, data));
+      setFormMessage(form, status === 429 ? waitText() : errorText(status, data));
     },
   });
 }

@@ -1,6 +1,7 @@
 // Org_Register_Page: register an organisation and its admin, then show the org code.
-import { api, errorText, WAIT_TEXT } from "../lib/api.js";
+import { api, errorText, waitText } from "../lib/api.js";
 import { RULES } from "../lib/validate.js";
+import { t } from "../lib/i18n.js";
 import { el, clear, announce } from "../ui/dom.js";
 import { bindForm, setFormMessage } from "../ui/forms.js";
 
@@ -27,7 +28,7 @@ async function copyCode(code, codeNode, statusNode) {
       copied = false;
     }
   }
-  const text = copied ? "Code copied" : "Press Ctrl+C to copy";
+  const text = copied ? t("authpage.code_copied") : t("authpage.copy_manual");
   if (!copied) selectText(codeNode);
   statusNode.textContent = text;
   announce(text);
@@ -39,24 +40,24 @@ function showSuccess(code) {
   const copyButton = el(
     "button",
     { type: "button", on: { click: () => copyCode(code, codeNode, copyStatus) } },
-    "Copy code",
+    t("authpage.copy_button"),
   );
-  const heading = el("h1", { tabindex: "-1" }, "Your organisation is registered");
+  const heading = el("h1", { tabindex: "-1" }, t("authpage.registered_h"));
   const box = el(
     "div",
     { class: "success-box stack" },
     heading,
-    el("p", {}, "Your organisation code:"),
+    el("p", {}, t("authpage.code_label")),
     codeNode,
     el("div", { class: "actions" }, copyButton),
     copyStatus,
-    el("p", {}, "Share this code with your learners. They enter it when they register so you can track their progress."),
-    el("p", {}, el("a", { href: "/admin", class: "button" }, "Go to the admin dashboard")),
+    el("p", {}, t("authpage.share")),
+    el("p", {}, el("a", { href: "/admin", class: "button" }, t("authpage.go_admin"))),
   );
   clear(section);
   section.appendChild(box);
   heading.focus();
-  announce(`Organisation registered. Your organisation code is ${code}.`);
+  announce(t("authpage.registered_announce", { code }));
 }
 
 async function submit(values) {
@@ -82,7 +83,7 @@ async function submit(values) {
 
   // Keep org name, admin name and email; always clear the password.
   form.elements.namedItem("password").value = "";
-  setFormMessage(form, status === 429 ? WAIT_TEXT : errorText(status, data));
+  setFormMessage(form, status === 429 ? waitText() : errorText(status, data));
 }
 
 if (form && section) {

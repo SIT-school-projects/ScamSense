@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from app import config, progress
 from app.ai import live_test
 from app.auth import current_user
+from app.i18n import lang_of
 from app.db import (
     Question,
     QuestionReport,
@@ -97,7 +98,8 @@ def start_test(
     if not progress.training_done(db, user.id, category, since):
         raise HTTPException(403, "Complete the training for this category first")
     live = live_test.live_enabled()
-    if not live and not live_test.pool_has_enough(db, category):
+    lang = lang_of(request)
+    if not live and not live_test.pool_has_enough(db, category, lang):
         raise HTTPException(503, "Not enough questions for this category yet")
 
     # One active attempt per user per category: starting a new one abandons (deletes) the old unfinished one.
@@ -110,7 +112,7 @@ def start_test(
     )
     kinds = live_test.plan_kinds()
     attempt = TestAttempt(
-        user_id=user.id, category=category, kinds=kinds,
+        user_id=user.id, category=category, kinds=kinds, lang=lang,
         question_ids=[None] * len(kinds), answers=[None] * len(kinds), total=len(kinds),
     )
     db.add(attempt)

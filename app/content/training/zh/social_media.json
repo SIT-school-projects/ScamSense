@@ -1,0 +1,76 @@
+{
+  "category": "social_media",
+  "title": "社交媒体骗局",
+  "lesson": [
+    {
+      "heading": "什么是社交媒体骗局？",
+      "body": "骗子利用社交媒体应用程序和私信（DM）来骗人。他们假扮朋友、商店、客服、送奖品的人或招聘人员。\n\n他们的目的，是拿到你的密码、你的钱或你的个人资料。"
+    },
+    {
+      "heading": "骗局是怎么运作的？",
+      "body": "常见的招数有几种：\n- 骗子侵入你朋友的账户，假扮你的朋友向你要钱或礼品卡密码。\n- 有人传来“视频里的人是你吗？”，并附上假的登录页面链接。你一登录，骗子就偷走你的密码，再用你的账户传信息给你的朋友。\n- 假的“客服”账户先传信息给你，说你的账户有问题。\n- 假的赠奖活动说你中奖了，但要先付一小笔费用或登录才能领奖。"
+    },
+    {
+      "heading": "要留意的危险信号",
+      "body": "- 朋友突然向你要钱、礼品卡或密码，还说很紧急。\n- 私信里的链接要你重新登录。\n- “客服”账户先来找你。真正的客服不会在私信里问你的密码。\n- 你中了一个自己没参加过的比赛的奖，或者要先付钱才能领奖。\n- 账户名字差不多，但不完全一样：新账户、很少粉丝，或名字多了一个字。\n- 信息逼你马上行动。"
+    },
+    {
+      "heading": "我该怎么做？",
+      "body": "1. 不要点私信里要你登录的链接。\n2. 如果朋友向你要钱，用别的方法确认，例如打电话或当面问。\n3. 为你的账户开启双重验证（登录时多一个步骤）。\n4. 举报这个账户，并屏蔽它。\n5. 如果你已经在链接上输入了密码，马上用官方应用程序更改密码，退出其他设备的登录，并告诉朋友：在你说安全之前，不要相信你传出的信息。"
+    }
+  ],
+  "examples": [
+    {
+      "verdict": "scam",
+      "brand_name": "BazaarHub Support",
+      "official_domain": "bazaarhub.example",
+      "message_text": "BazaarHub 客服：您的卖家账户已被停用。请在这里登录申诉：bazaarhub-help.example/appeal",
+      "why": "链接是 bazaarhub-help.example，不是 bazaarhub.example。它还要你在私信里登录，并用停用账户来吓你。"
+    },
+    {
+      "verdict": "scam",
+      "brand_name": "Mia (your friend)",
+      "message_text": "嗨！我遇到麻烦，我的卡用不了。你可以买一张$50的礼品卡，把密码传给我吗？我今晚还你。",
+      "why": "被黑的账户就是这样的。先打电话给 Mia，再决定要不要做任何事。"
+    },
+    {
+      "verdict": "scam",
+      "brand_name": "Unknown account",
+      "message_text": "天啊，这个视频里的人是你吗？？在这里看：clip-view.example/watch",
+      "why": "一个让人吃惊的问题，加上“观看”的链接，是要把你骗到假的登录页面。"
+    },
+    {
+      "verdict": "legit",
+      "brand_name": "BazaarHub",
+      "official_domain": "bazaarhub.example",
+      "message_text": "BazaarHub：您的订单 #2210 已寄出。您可以在 BazaarHub 应用程序的“我的订单”里追踪。",
+      "why": "没有催促，不用付款，也没有登录链接。它叫你去用官方应用程序。"
+    },
+    {
+      "verdict": "legit",
+      "brand_name": "Mia (your friend)",
+      "message_text": "我们还是下午3点见面吗？我会带上课堂的笔记。图书馆见！",
+      "why": "语气像你的朋友，没有要钱或密码，也没有链接。如果觉得哪里怪怪的，还是可以打电话确认。"
+    },
+    {
+      "verdict": "scam",
+      "brand_name": "Horizon Mobile Giveaway",
+      "official_domain": "horizonmobile.example",
+      "message_text": "Horizon Mobile 赠奖活动：您赢了一部新手机！请支付$3运费来领取：horizonmobile-prize.example/claim",
+      "why": "你从来没有参加过任何比赛。真的奖品不会要你先付钱。这个链接是 horizonmobile.example 的假冒版。"
+    }
+  ],
+  "mini_question": {
+    "brand_name": "Lion Trust Bank",
+    "official_domain": "liontrustbank.example",
+    "message_text": "Lion Trust Bank 客户服务：我们发现您的账户有异常登录。请在这里把密码传给我们，我们会尽快处理。",
+    "options": [
+      "Legitimate: 信息用了银行的名字，也说要帮忙，所以一定是银行发的",
+      "Scam: 真的银行绝不会在私信里问你的密码，而且这条信息想吓你，让你赶快行动",
+      "Legitimate: 客户服务团队会传信息给客户来解决问题，所以这很正常",
+      "Scam: 公司在社交媒体上传来的任何信息都是假的，就算名字没错也一样"
+    ],
+    "correct_index": 1,
+    "explanation": "真的银行绝不会向你要密码，无论是在私信里还是在别的地方。不要回复。请拨打你银行卡背面的号码。"
+  }
+}
