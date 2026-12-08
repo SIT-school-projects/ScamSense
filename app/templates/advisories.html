@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ t("nav.advisories") }} · {{ t("brand.name") }}{% endblock %}
+{% block page_id %}advisories{% endblock %}
+{% block content %}
+{% if layout != "dash" %}<h1>{{ t("nav.advisories") }}</h1>{% endif %}
+<p>{{ t("advisory.intro") }}</p>
+<p class="muted advisory-note">{{ t("advisory.ai_note") }}{% if updated_text %} {{ t("advisory.updated", date=updated_text) }}{% endif %}</p>
+{% if items %}
+<ul class="advisory-list stack">
+  {% for item in items %}
+  <li class="advisory-card"{% if item.lang != page_lang() %} lang="{{ item.lang }}"{% endif %}>
+    <h2 class="advisory-card__title">{{ item.title }}</h2>
+    <p class="advisory-card__meta muted">
+      {% if item.scam_type %}<strong>{{ t("advisory.scam_type") }}:</strong> {{ item.scam_type }}{% endif %}
+      {% if item.date_text %}{% if item.scam_type %} · {% endif %}<span>{{ t("advisory.published", date=item.date_text) }}</span>{% endif %}
+    </p>
+    <p>{{ item.summary }}</p>
+    {% if item.red_flags %}
+    <h3>{{ t("advisory.red_flags") }}</h3>
+    <ul>{% for flag in item.red_flags %}<li>{{ flag }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% if item.what_to_do %}
+    <h3>{{ t("advisory.what_to_do") }}</h3>
+    <ul>{% for step in item.what_to_do %}<li>{{ step }}</li>{% endfor %}</ul>
+    {% endif %}
+    <p class="advisory-card__links">
+      <a href="{{ item.source_url }}" target="_blank" rel="noopener noreferrer">{{ t("advisory.read_original") }}</a>
+      {% if item.lesson %} · <a href="/training/{{ item.lesson }}">{{ t("advisory.lesson", name=category_names[item.lesson]) }}</a>{% endif %}
+    </p>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="advisory-empty">{{ t("advisory.empty") }}</p>
+{% endif %}
+{% endblock %}

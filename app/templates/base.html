@@ -80,6 +80,7 @@
           <li><a href="/dashboard#training">{{ t("nav.training") }}</a></li>
           <li><a href="/dashboard#testing">{{ t("nav.testing") }}</a></li>
           <li><a href="/certificate"{% if nav_active == "certificate" %} aria-current="page"{% endif %}>{{ t("nav.certificate") }}</a></li>
+          <li><a href="/advisories"{% if nav_active == "advisories" %} aria-current="page"{% endif %}>{{ t("nav.advisories") }}</a></li>
           {% endif %}
         </ul>
       </nav>
@@ -100,6 +101,7 @@
           <ul class="nav-links">
             {% block lang_picker %}<li>{{ lang_picker() }}</li>{% endblock %}
             {% if not user %}
+            <li><a href="/advisories">{{ t("nav.advisories") }}</a></li>
             <li><a class="button button--secondary" href="/login">{{ t("nav.login") }}</a></li>
             <li><a class="button" href="/register">{{ t("nav.register") }}</a></li>
             {% elif user.role == "admin" %}
@@ -109,6 +111,7 @@
             {% else %}
             <li><a href="/dashboard">{{ t("nav.dashboard") }}</a></li>
             <li><a href="/certificate">{{ t("nav.certificate") }}</a></li>
+            <li><a href="/advisories">{{ t("nav.advisories") }}</a></li>
             <li><button id="logout" type="button" class="button--link">{{ t("nav.logout") }}</button></li>
             {% endif %}
           </ul>

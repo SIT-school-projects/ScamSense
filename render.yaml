@@ -32,3 +32,5 @@ services:
         sync: false
       - key: LLM_MODEL_CHECK
         sync: false
+      - key: ADVISORY_MODEL
+        sync: false

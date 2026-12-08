@@ -1,9 +1,10 @@
 """Database connection and tables (SPEC.md section 6). Owner: B."""
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 from sqlalchemy import (
     JSON,
     Boolean,
+    Date,
     DateTime,
     ForeignKey,
     Integer,
@@ -128,6 +129,19 @@ class QuestionReport(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
     reason: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class Advisory(Base):
+    """One official scam advisory, explained simply (app/ai/advisories.py). Kept after it stops
+    being the newest; the board shows the latest 12."""
+    __tablename__ = "advisories"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    source_url: Mapped[str] = mapped_column(String(1000), unique=True)
+    category: Mapped[str] = mapped_column(String(30), default="other")
+    published_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    # {lang: {title, scam_type, summary, red_flags, what_to_do}}
+    content: Mapped[dict] = mapped_column(JSON, default=dict)
+    fetched_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
 _engine = None
