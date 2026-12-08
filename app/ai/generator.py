@@ -3,7 +3,7 @@ import json
 import random
 
 from app import config
-from app.ai import prompts, validators
+from app.ai import llm, prompts, validators
 from app.ai.llm import complete
 
 BRANDS = {
@@ -174,7 +174,9 @@ def generate(recipe: dict) -> dict:
         length_hint=prompts.length_hint(recipe["category"], validators.profile(lang)["length_factor"]),
         option_limit=validators.profile(lang)["option_limit"], language_block=prompts.language_block(lang),
     )
-    raw = complete(prompts.GENERATOR_SYSTEM, user, config.LLM_MODEL_GENERATE)
+    with llm.language(lang):  # Chinese/Malay/Tamil go to Adaption's SEA-LION
+        raw = complete(prompts.GENERATOR_SYSTEM, user, config.LLM_MODEL_GENERATE)
+        used_model = llm.model_for(config.LLM_MODEL_GENERATE)
     try:
         body = json.loads(raw)
     except json.JSONDecodeError as exc:
@@ -193,5 +195,5 @@ def generate(recipe: dict) -> dict:
         "difficulty": recipe["difficulty"],
         "lang": lang,
         **body,
-        "generator_model": config.LLM_MODEL_GENERATE,
+        "generator_model": used_model,
     }

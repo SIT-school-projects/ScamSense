@@ -43,6 +43,8 @@ def run_pipeline(category: str | None = None, difficulty: str | None = None,
         trace["question"] = question = generator.generate(recipe)
     except (LLMError, generator.GenerationError):
         return trace
+    # The model that actually wrote it (Adaption's SEA-LION for Chinese, Malay and Tamil).
+    trace["generator_model"] = question.get("generator_model") or trace["generator_model"]
     shuffle_options(question)
 
     # Step 3: code validators

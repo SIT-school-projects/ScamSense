@@ -124,7 +124,8 @@ _SPOKEN_TA_RE = re.compile(rf"(?<![{_TAMIL}]){_TA_WORDS}(?:[\s,-]+{_TA_WORDS}){{
 
 
 def _ask(system: str, user: str, model: str) -> str:
-    """The one place this module calls the AI (tests replace it with a fake)."""
+    """The one place this module calls the AI (tests replace it with a fake). The call's
+    language is set around it with llm.language(), so Chinese/Malay/Tamil use Adaption."""
     return llm.complete(system, user, model)
 
 
@@ -209,7 +210,8 @@ def caller_line(call: dict) -> str:
             user += " This is your last line: end the call now (hang_up true)."
     else:
         user = "The person has just answered the phone. Write your first line."
-    raw = _ask(system, user, config.LLM_MODEL_GENERATE)
+    with llm.language(lang):  # Chinese/Malay/Tamil callers use Adaption's SEA-LION
+        raw = _ask(system, user, config.LLM_MODEL_GENERATE)
     try:
         data = json.loads(raw)
         line, hang_up = str(data["line"]), bool(data.get("hang_up", False))
@@ -244,9 +246,10 @@ def judge(call: dict) -> dict:
                 "what_they_gave": [translate(lang, "callapi.gave_number")] if gave_number else [],
                 "red_flags": _tricks_in(call, lang), "good_moves": [], "tip": ""}
     try:
-        raw = _ask(JUDGE_SYSTEM, JUDGE_USER.format(who=who, hidden=HIDDEN, transcript=_transcript(call),
-                                                language=PROMPT_NAMES[lang], limit=FLAG_LIMITS[lang]),
-                           config.LLM_MODEL_CHECK)
+        with llm.language(lang):
+            raw = _ask(JUDGE_SYSTEM, JUDGE_USER.format(who=who, hidden=HIDDEN, transcript=_transcript(call),
+                                                    language=PROMPT_NAMES[lang], limit=FLAG_LIMITS[lang]),
+                       config.LLM_MODEL_CHECK)
         data = json.loads(raw)
         out = {
             "gave_details": bool(data.get("gave_details")) or fallback["gave_details"],

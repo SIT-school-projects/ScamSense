@@ -1,12 +1,18 @@
 """Thin LLM provider wrapper so the provider can be swapped (SPEC.md section 5). Owner: A.
 
 Everything else calls only `complete(system, user, model) -> str`.
-Providers (LLM_PROVIDER): "adaption" (Adaption hosted models, e.g. SEA-LION) or "groq".
-Both speak the OpenAI chat-completions format, so they share one code path.
+Main provider (LLM_PROVIDER): "groq". Adaption handles specific jobs only:
+- AI text in Chinese, Malay or Tamil goes to Adaption's SEA-LION models (callers wrap the
+  call in `with llm.language(lang):`). English always uses the main provider. If Adaption
+  fails, the call falls back to the main provider, so nothing breaks.
+- adaption_complete() for the Scam Advisory Board.
+Both providers speak the OpenAI chat-completions format, so they share one code path.
 """
+import logging
 import re
 import threading
 import time
+from contextlib import contextmanager
 
 import httpx
 
@@ -27,20 +33,69 @@ _key_turn = 0
 _key_rested_until: dict[str, float] = {}
 
 
+log = logging.getLogger(__name__)
+
+
 class LLMError(RuntimeError):
     pass
 
 
+# ---------- language of the text being generated ----------
+_ctx = threading.local()
+
+
+@contextmanager
+def language(lang: str | None):
+    """Inside this block, complete() writes in `lang`: non-English goes to Adaption."""
+    previous = getattr(_ctx, "lang", "en")
+    _ctx.lang = lang or "en"
+    try:
+        yield
+    finally:
+        _ctx.lang = previous
+
+
+def current_language() -> str:
+    return getattr(_ctx, "lang", "en")
+
+
+def uses_adaption() -> bool:
+    """True when the current language is routed to Adaption."""
+    return current_language() != "en" and bool(config.ADAPTION_API_KEYS)
+
+
+def model_for(model: str) -> str:
+    """The model that will actually answer: the SEA-LION model for non-English text."""
+    if not uses_adaption():
+        return model
+    if model and model == config.LLM_MODEL_CHECK and model != config.LLM_MODEL_GENERATE:
+        return config.ADAPTION_MODEL_CHECK
+    return config.ADAPTION_MODEL_GENERATE
+
+
 def complete(system: str, user: str, model: str) -> str:
+    if uses_adaption():
+        try:
+            return adaption_complete(system, user, model_for(model))
+        except LLMError as exc:
+            if not config.LLM_API_KEYS:
+                raise
+            log.warning("Adaption failed (%s); falling back to %s", exc, config.LLM_PROVIDER)
     provider = config.LLM_PROVIDER.lower()
     if provider in PROVIDERS:
         name, url = PROVIDERS[provider]
-        return _chat_complete(name, url, system, user, model)
+        return _chat_complete(name, url, system, user, model, config.LLM_API_KEYS)
     raise LLMError(f"Unsupported LLM_PROVIDER: {config.LLM_PROVIDER!r}")
 
 
-def _chat_complete(name: str, url: str, system: str, user: str, model: str) -> str:
-    keys = config.LLM_API_KEYS
+def adaption_complete(system: str, user: str, model: str) -> str:
+    """Ask an Adaption hosted model directly (JSON reply), using ADAPTION_API_KEY(S)."""
+    if not config.ADAPTION_API_KEYS:
+        raise LLMError("ADAPTION_API_KEY is not set")
+    return _chat_complete("Adaption", ADAPTION_URL, system, user, model, config.ADAPTION_API_KEYS)
+
+
+def _chat_complete(name: str, url: str, system: str, user: str, model: str, keys: list[str]) -> str:
     if not keys:
         raise LLMError("LLM_API_KEY is not set")
     payload = {

@@ -69,6 +69,7 @@ def client(Session, monkeypatch):
     # Never call the real AI from tests (your .env may hold real keys): with no key, tests
     # fill from the pool. Tests of the live path switch it on with a fake pipeline.
     monkeypatch.setattr(config, "LLM_API_KEYS", [])
+    monkeypatch.setattr(config, "ADAPTION_API_KEYS", [])  # never call real Adaption from tests
     # The phone call simulator gets a fake caller and judge (see fake_call_ai).
     from app.ai import call_sim
 
