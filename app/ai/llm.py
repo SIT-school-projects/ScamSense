@@ -2,6 +2,7 @@
 
 Everything else calls only `complete(system, user, model) -> str`.
 """
+import re
 import time
 
 import httpx
@@ -10,7 +11,8 @@ from app import config
 
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 TIMEOUT_SECONDS = 60
-MAX_RETRIES = 3
+MAX_RETRIES = 5
+MAX_WAIT_SECONDS = 30  # cap on how long we wait when Groq asks us to slow down
 RETRY_STATUSES = {429, 500, 502, 503, 504}
 
 
@@ -51,5 +53,24 @@ def _groq_complete(system: str, user: str, model: str) -> str:
             if resp.status_code not in RETRY_STATUSES:
                 raise LLMError(f"Groq error {resp.status_code}: {resp.text[:300]}")
             last_error = LLMError(f"Groq error {resp.status_code}: {resp.text[:300]}")
-        time.sleep(2 ** attempt)  # 1s, 2s, 4s backoff
+            if resp.status_code == 429 and attempt < MAX_RETRIES - 1:
+                time.sleep(_rate_limit_wait(resp, attempt))
+                continue
+        if attempt < MAX_RETRIES - 1:
+            time.sleep(2 ** attempt)  # 1s, 2s, 4s, 8s backoff
     raise LLMError(f"Groq request failed after {MAX_RETRIES} attempts: {last_error}")
+
+
+def _rate_limit_wait(resp: httpx.Response, attempt: int) -> float:
+    """Seconds to wait after a 429: what Groq asks for (header or "try again in 3.7s"), capped."""
+    wait = None
+    try:
+        wait = float(resp.headers.get("retry-after", ""))
+    except ValueError:
+        match = re.search(r"try again in (?:(\d+)m)?([\d.]+)(ms|s)", resp.text)
+        if match:
+            minutes, amount, unit = match.groups()
+            wait = int(minutes or 0) * 60 + float(amount) / (1000 if unit == "ms" else 1)
+    if wait is None:
+        wait = 2 ** attempt
+    return min(wait + 1, MAX_WAIT_SECONDS)
