@@ -9,63 +9,59 @@ import io
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import Response
 from pydantic import BaseModel
-from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy import select
+from sqlalchemy.orm import Session, selectinload
 
 from app import config, progress
 from app.ai import pipeline
 from app.auth import admin_user
-from app.db import Certificate, Question, TestAttempt, TrainingProgress, User, get_db
+from app.db import Question, TestAttempt, User, get_db
 from app.limiter import limiter
 
 router = APIRouter()
 
 
 def _learners(db: Session, admin: User) -> list[User]:
-    q = select(User).where(User.role == "learner").order_by(User.name)
+    q = select(User).options(selectinload(User.org)).where(User.role == "learner").order_by(User.name)
     if admin.org_id is not None:
         q = q.where(User.org_id == admin.org_id)
     return list(db.scalars(q).all())
 
 
-def _last_active(db: Session, user_id: int):
+def _last_active(data: dict):
     """Latest training completion or test start/submit (logins are not recorded). Ignores the
     certificate-expiry cycle on purpose: this is activity, not progress."""
-    times = [
-        db.scalar(select(func.max(TrainingProgress.completed_at)).where(TrainingProgress.user_id == user_id)),
-        db.scalar(select(func.max(TestAttempt.started_at)).where(TestAttempt.user_id == user_id)),
-        db.scalar(select(func.max(TestAttempt.submitted_at)).where(TestAttempt.user_id == user_id)),
-    ]
+    times = [t.completed_at for t in data["trainings"].values()]
+    times += [a.started_at for a in data["attempts"]] + [a.submitted_at for a in data["attempts"]]
     times = [t for t in times if t is not None]
     return max(times) if times else None
 
 
-def _learner_row(db: Session, u: User) -> dict:
-    prog = progress.user_progress(db, u.id)
-    all_attempts = db.scalar(
-        select(func.count())
-        .select_from(TestAttempt)
-        .where(TestAttempt.user_id == u.id, TestAttempt.submitted_at.is_not(None))
-    )
-    earned = db.scalar(select(func.count()).select_from(Certificate).where(Certificate.user_id == u.id))
-    last = _last_active(db, u.id)
-    return {
-        "id": u.id,
-        "name": u.name,
-        "email": u.email,
-        "org": u.org.name if u.org else None,
-        "categories": prog["categories"],
-        "all_passed": prog["all_passed"],
-        "attempts": all_attempts,
-        "has_certificate": progress.valid_certificate(db, u.id) is not None,
-        "certificates_earned": earned,
-        "last_active": last.isoformat() if last else None,
-    }
+def _learner_rows(db: Session, learners: list[User]) -> list[dict]:
+    """One row per learner. All data is loaded in a few queries (progress.progress_for_many)."""
+    many = progress.progress_for_many(db, [u.id for u in learners])
+    rows = []
+    for u in learners:
+        data = many[u.id]
+        last = _last_active(data)
+        rows.append({
+            "id": u.id,
+            "name": u.name,
+            "email": u.email,
+            "org": u.org.name if u.org else None,
+            "categories": data["progress"]["categories"],
+            "all_passed": data["progress"]["all_passed"],
+            "attempts": sum(1 for a in data["attempts"] if a.submitted_at is not None),
+            "has_certificate": data["valid_certificate"] is not None,
+            "certificates_earned": len(data["certs"]),
+            "last_active": last.isoformat() if last else None,
+        })
+    return rows
 
 
 @router.get("/api/admin/learners")
 def admin_learners(admin: User = Depends(admin_user), db: Session = Depends(get_db)):
-    return {"learners": [_learner_row(db, u) for u in _learners(db, admin)]}
+    return {"learners": _learner_rows(db, _learners(db, admin))}
 
 
 def _weakest(per_category: list[dict]) -> str | None:
@@ -83,7 +79,7 @@ def _weakest(per_category: list[dict]) -> str | None:
 @router.get("/api/admin/summary")
 def admin_summary(admin: User = Depends(admin_user), db: Session = Depends(get_db)):
     learners = _learners(db, admin)
-    rows = [_learner_row(db, u) for u in learners]
+    rows = _learner_rows(db, learners)
     ids = [u.id for u in learners]
 
     attempts = []
@@ -139,8 +135,7 @@ def admin_export(admin: User = Depends(admin_user), db: Session = Depends(get_db
         header += [f"{cat}_training", f"{cat}_best_score", f"{cat}_passed"]
     header += ["attempts", "has_valid_certificate", "certificates_earned"]
     w.writerow(header)
-    for u in _learners(db, admin):
-        r = _learner_row(db, u)
+    for r in _learner_rows(db, _learners(db, admin)):
         row = [_csv_safe(r["name"]), _csv_safe(r["email"]), _csv_safe(r["org"])]
         for c in r["categories"]:
             row += ["yes" if c["training_done"] else "no", c["best_score"] if c["best_score"] is not None else "", "yes" if c["passed"] else "no"]

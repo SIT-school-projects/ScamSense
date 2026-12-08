@@ -66,6 +66,48 @@ def user_progress(db: Session, user_id: int) -> dict:
     return {"categories": cats, "all_passed": all(c["passed"] for c in cats)}
 
 
+def progress_for_many(db: Session, user_ids: list[int]) -> dict[int, dict]:
+    """The same as user_progress (plus each user's certificates and attempts) for many users,
+    in 3 queries instead of about 10 per user. Used by the admin dashboard: on a remote
+    database the per-user queries made it take about 17 s for 20 learners (9 Dec)."""
+    out = {uid: {"trainings": {}, "attempts": [], "certs": []} for uid in user_ids}
+    if not user_ids:
+        return {}
+    for t in db.scalars(select(TrainingProgress).where(TrainingProgress.user_id.in_(user_ids))):
+        out[t.user_id]["trainings"][t.category] = t
+    for a in db.scalars(select(TestAttempt).where(TestAttempt.user_id.in_(user_ids))):
+        out[a.user_id]["attempts"].append(a)
+    for c in db.scalars(select(Certificate).where(Certificate.user_id.in_(user_ids))):
+        out[c.user_id]["certs"].append(c)
+
+    now = utcnow()
+    for data in out.values():
+        expired = [c.expires_at for c in data["certs"] if c.expires_at <= now]
+        since = max(expired) if expired else None  # cycle_start
+        cats = []
+        for cat in config.ENABLED_CATEGORIES:
+            t = data["trainings"].get(cat)
+            done = bool(t and t.completed and t.completed_at and (since is None or t.completed_at > since))
+            counted = [  # counted_attempts
+                a for a in data["attempts"]
+                if a.category == cat and a.submitted_at is not None and (since is None or a.submitted_at > since)
+            ]
+            best = max(counted, key=lambda a: a.score or 0, default=None)
+            cats.append({
+                "category": cat,
+                "training_done": done,
+                "unlocked": done,
+                "best_score": best.score if best else None,
+                "total": best.total if best else config.test_total(cat),
+                "passed": any(a.passed for a in counted),
+                "attempts": len(counted),
+            })
+        valid = [c for c in data["certs"] if c.expires_at > now]
+        data["progress"] = {"categories": cats, "all_passed": all(c["passed"] for c in cats)}
+        data["valid_certificate"] = max(valid, key=lambda c: c.issued_at) if valid else None
+    return out
+
+
 def valid_certificate(db: Session, user_id: int) -> Certificate | None:
     return db.scalar(
         select(Certificate)

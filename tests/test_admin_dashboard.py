@@ -61,3 +61,31 @@ def test_last_active_none_then_set(client, Session, questions):
     with Session() as db:
         submitted = db.scalar(select(TestAttempt.submitted_at))
     assert busy >= submitted
+
+
+def test_batched_progress_matches_per_learner(client, Session, questions):
+    """progress_for_many (admin dashboard) must give the same answer as user_progress,
+    before and after a certificate expires."""
+    from tests.helpers import pass_everything
+    from tests.test_flow import _age_everything
+    from app import progress
+
+    me = register(client)
+    pass_everything(client, Session)
+    client.post("/api/certificates/issue")
+    other = register(client, email="b@example.com", name="Bob")
+    do_training(client, "sms")
+
+    def same():
+        with Session() as db:
+            many = progress.progress_for_many(db, [me["id"], other["id"]])
+            for uid in (me["id"], other["id"]):
+                assert many[uid]["progress"] == progress.user_progress(db, uid)
+                cert = progress.valid_certificate(db, uid)
+                assert (many[uid]["valid_certificate"] is None) == (cert is None)
+        return many
+
+    assert same()[me["id"]]["valid_certificate"] is not None
+    _age_everything(Session)
+    after = same()[me["id"]]
+    assert after["valid_certificate"] is None and after["progress"]["all_passed"] is False
