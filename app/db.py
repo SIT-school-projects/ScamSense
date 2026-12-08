@@ -80,6 +80,9 @@ class Question(Base):
     lang: Mapped[str] = mapped_column(String(8), default="en", server_default="en", index=True)  # en|zh|ms|ta
     # The stored advisory a live question follows (Advisory.id), or None. Plain int, no FK: advisories may be pruned.
     advisory_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # 9 Dec: the scam's red flags from the fixed list generator.RED_FLAGS (red_flags is the AI's free
+    # text). The admin dashboard counts misses per tag. [] for legit; NULL for older questions.
+    flag_tags: Mapped[list | None] = mapped_column(JSON, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
@@ -183,4 +186,5 @@ def init_db() -> None:
         conn.execute(text("ALTER TABLE questions ADD COLUMN IF NOT EXISTS lang VARCHAR(8) NOT NULL DEFAULT 'en'"))
         conn.execute(text("ALTER TABLE test_attempts ADD COLUMN IF NOT EXISTS lang VARCHAR(8) NOT NULL DEFAULT 'en'"))
         conn.execute(text("ALTER TABLE questions ADD COLUMN IF NOT EXISTS advisory_id INTEGER"))
+        conn.execute(text("ALTER TABLE questions ADD COLUMN IF NOT EXISTS flag_tags JSON"))
         conn.execute(text("CREATE INDEX IF NOT EXISTS ix_questions_lang ON questions (lang)"))

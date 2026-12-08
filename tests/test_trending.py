@@ -265,3 +265,14 @@ def test_trending_question_uses_the_real_scams_red_flags():
     assert recipe["red_flags"] == ["Unexpected bonus", "Asks for Singpass and OTP"]
     normal = generator.build_recipe("sms", kind="scam")
     assert 1 <= len(normal["red_flags"]) <= 2 and all(f in generator.RED_FLAGS for f in normal["red_flags"])
+
+
+def test_trending_red_flags_never_become_dashboard_tags():
+    """Admin 'most-missed red flags' counts only tags from the fixed list (Nico, 9 Dec)."""
+    from app.ai import generator, pipeline
+    hint = generator.advisory_hint_text({"title": "CPF bonus", "summary": "Claim it",
+                                         "red_flags": ["Unexpected bonus", "Asks for Singpass and OTP"]})
+    recipe = generator.build_recipe("sms", kind="scam", advisory_id=1, advisory_hint=hint)
+    assert pipeline.flag_tags({"recipe": recipe}) == []
+    normal = generator.build_recipe("sms", kind="scam")
+    assert pipeline.flag_tags({"recipe": normal}) == normal["red_flags"]

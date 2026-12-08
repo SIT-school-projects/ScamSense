@@ -55,3 +55,12 @@ test("sortLearners sorts without mutating, stable, Never last both ways", () => 
   assert.deepEqual(sortLearners(PEOPLE, "certificate", "desc").map((l) => l.name), ["Ann", "bob", "Cy"]);
   assert.deepEqual(PEOPLE, copy);
 });
+
+test("missedText and flagLabel for the red-flag table", async () => {
+  const { missedText, flagLabel } = await import("../../app/static/js/lib/views.js");
+  assert.equal(missedText({ flag: "lookalike domain", seen: 20, missed: 8, miss_rate: 0.4 }), "8 of 20 missed (40%)");
+  assert.equal(missedText({ seen: 0 }), "No answers yet");
+  assert.equal(missedText(null), "No answers yet");
+  assert.equal(flagLabel("lookalike domain"), "Lookalike domain");
+  assert.equal(flagLabel(undefined), "");
+});

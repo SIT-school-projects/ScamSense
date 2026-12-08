@@ -71,6 +71,18 @@ The Phone category's test is one live AI phone call (`app/ai/call_sim.py`, route
 
 **Measured 8 Dec (local, 5 keys):** call start about 1.2 s, each caller reply about 1.3–1.4 s, verdict and judge about 0.7 s. Sample calls: a `safe_account` scam pushed the safe account and asked for the account number, then let the learner go when they said they'd call the official number; a `card_check` real call asked one yes/no question and suggested calling the number on the card. The judge caught an OTP given as `[number hidden]`.
 
+## Red-flag tags for the admin dashboard (decided 9 Dec)
+
+The admin dashboard shows which red flags learners miss most (spec sections 6 and 7). The AI's `red_flags` text is free-form (46 different labels in 70 English scam questions, e.g. "lookalike domain", "lookalike link", "lookalike sender"), so it can't be counted. Instead each question stores `flag_tags`: 1–2 entries from the fixed list `RED_FLAGS` in `generator.py`.
+
+| Source | Tags |
+|---|---|
+| AI questions (live tests, `generate_pool.py`, Generate live "save") | The recipe's red flags (`pipeline.flag_tags`); `[]` for legit |
+| Backup bank | Hand-tagged in `data/backup_questions.json`, same tags copied to the zh, ms and ta files (a test checks they match). `python -m scripts.seed_backup` fills in tags on backup questions already in the database |
+| Questions saved before 9 Dec | `NULL`, not counted |
+
+Backup bank tags that don't fit the list well: the job-offer "starter fee" is tagged only "too-good-to-be-true reward"; the unexpected-attachment email only "lookalike domain"; "asks for card or bank details" is tagged "payment request by link" where there's a link, otherwise left out. If this matters, add flags such as "unexpected attachment" and "request for card or bank details" to `RED_FLAGS` (that also changes the generator's recipes).
+
 ## Validator thresholds (agreed 7 Dec)
 
 These are constants at the top of `validators.py`.

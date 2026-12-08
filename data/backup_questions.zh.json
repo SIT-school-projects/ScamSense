@@ -18,6 +18,10 @@
       "相似的假链接",
       "催促付款"
     ],
+    "flag_tags": [
+      "lookalike domain",
+      "artificial urgency"
+    ],
     "explanation": "这个链接不是 SwiftParcel 的真正网站，而且信息催您马上付款。请改用官方应用程序或网站查看您的包裹。",
     "lang": "zh"
   },
@@ -39,6 +43,10 @@
     "red_flags": [
       "相似的假链接",
       "威胁锁定账户"
+    ],
+    "flag_tags": [
+      "lookalike domain",
+      "threat of account closure or penalty"
     ],
     "explanation": "这个链接是银行网址的假冒版本，威胁的话是为了吓唬您。请自己打开银行的应用程序查看。",
     "lang": "zh"
@@ -62,6 +70,10 @@
       "相似的假链接",
       "限期"
     ],
+    "flag_tags": [
+      "lookalike domain",
+      "artificial urgency"
+    ],
     "explanation": "不是官方网站的退款链接，是骗取您资料的把戏。请自己输入官方网址。",
     "lang": "zh"
   },
@@ -83,6 +95,9 @@
     "red_flags": [
       "好得不真实的薪水",
       "先付费用"
+    ],
+    "flag_tags": [
+      "too-good-to-be-true reward"
     ],
     "explanation": "真正的工作是公司付钱给您，不会要您先付钱。没有经验却能轻松赚大钱，是警告信号。",
     "lang": "zh"
@@ -106,6 +121,10 @@
       "相似的假链接",
       "威胁"
     ],
+    "flag_tags": [
+      "lookalike domain",
+      "threat of account closure or penalty"
+    ],
     "explanation": "付款链接不是 NovaTel 的真正网站，1小时的威胁是为了逼您着急。请在官方应用程序查看账单。",
     "lang": "zh"
   },
@@ -128,6 +147,10 @@
       "意外的奖品",
       "索取银行卡资料"
     ],
+    "flag_tags": [
+      "too-good-to-be-true reward",
+      "payment request by link"
+    ],
     "explanation": "真正的奖品不需要您的银行卡资料。这个链接也不是 QuickBox 的真正网站。",
     "lang": "zh"
   },
@@ -147,6 +170,7 @@
     ],
     "correct_index": 2,
     "red_flags": [],
+    "flag_tags": [],
     "explanation": "它没有链接，不要钱也不要资料，还叫您使用官方应用程序。这是一条正常的提醒。",
     "lang": "zh"
   },
@@ -166,6 +190,7 @@
     ],
     "correct_index": 1,
     "red_flags": [],
+    "flag_tags": [],
     "explanation": "这是您要求的密码，而且它提醒您千万不要告诉别人。请自己保管好这个密码。",
     "lang": "zh"
   },
@@ -185,6 +210,7 @@
     ],
     "correct_index": 3,
     "red_flags": [],
+    "flag_tags": [],
     "explanation": "链接和官方网站一致，也没有要求您做任何事。这是一条正常的送货通知。",
     "lang": "zh"
   },
@@ -204,6 +230,7 @@
     ],
     "correct_index": 0,
     "red_flags": [],
+    "flag_tags": [],
     "explanation": "它只是通知您订单已送到，链接也和 QuickBox 的真正网站一致。没有要求您做任何事。",
     "lang": "zh"
   },
@@ -225,6 +252,10 @@
     "red_flags": [
       "相似的假链接",
       "要您登录"
+    ],
+    "flag_tags": [
+      "lookalike domain",
+      "request for OTP or password"
     ],
     "explanation": "这个假的登录页面会偷走您的密码。您朋友的账户可能被黑客入侵了。请用别的方法联系他们。",
     "lang": "zh"
@@ -248,6 +279,9 @@
       "索取礼品卡",
       "不让您查证"
     ],
+    "flag_tags": [
+      "request for gift cards or bank transfer"
+    ],
     "explanation": "骗子盗用账户后，会向朋友要礼品卡。在做任何事之前，请先用 Mei 平时的号码打电话给她。",
     "lang": "zh"
   },
@@ -270,6 +304,10 @@
       "先付钱才能得奖",
       "相似的假链接"
     ],
+    "flag_tags": [
+      "too-good-to-be-true reward",
+      "payment request by link"
+    ],
     "explanation": "真正的免费礼物不会要您付钱。这个链接也不是 BazaarHub 的真正网站。",
     "lang": "zh"
   },
@@ -290,6 +328,9 @@
     "correct_index": 1,
     "red_flags": [
       "索取密码（PIN）"
+    ],
+    "flag_tags": [
+      "request for OTP or password"
     ],
     "explanation": "没有真正的银行会要您的密码（PIN）。假客服账户会留意投诉，然后主动给人发信息。",
     "lang": "zh"
@@ -313,6 +354,10 @@
       "相似的假链接",
       "威胁"
     ],
+    "flag_tags": [
+      "threat of account closure or penalty",
+      "lookalike domain"
+    ],
     "explanation": "这个登录链接是 Chirply 网址的假冒版本。请自己打开 Chirply 应用程序查看您的账户。",
     "lang": "zh"
   },
@@ -335,6 +380,10 @@
       "相似的假链接",
       "要您登录"
     ],
+    "flag_tags": [
+      "lookalike domain",
+      "request for OTP or password"
+    ],
     "explanation": "假的“帮我投票”页面会偷走您的登录资料，然后用您的账户给您的朋友发信息。请用别的方法向 Ali 查证。",
     "lang": "zh"
   },
@@ -354,6 +403,7 @@
     ],
     "correct_index": 0,
     "red_flags": [],
+    "flag_tags": [],
     "explanation": "它只是分享新闻，链接和 Chirply 的真正网站一致，也没有要求任何东西。",
     "lang": "zh"
   },
@@ -373,6 +423,7 @@
     ],
     "correct_index": 3,
     "red_flags": [],
+    "flag_tags": [],
     "explanation": "这是一个有用的小贴士，没有链接，也没有索取您的资料。",
     "lang": "zh"
   },
@@ -392,6 +443,7 @@
     ],
     "correct_index": 1,
     "red_flags": [],
+    "flag_tags": [],
     "explanation": "它引导您去官方应用程序或网站，也没有要求任何东西。这是一个正常的促销帖子。",
     "lang": "zh"
   },
@@ -411,6 +463,7 @@
     ],
     "correct_index": 2,
     "red_flags": [],
+    "flag_tags": [],
     "explanation": "它只是通知您更新的事。没有链接，您也不需要做任何事。",
     "lang": "zh"
   },
@@ -432,6 +485,10 @@
     "red_flags": [
       "相似的假发件人",
       "催促付款"
+    ],
+    "flag_tags": [
+      "lookalike domain",
+      "payment request by link"
     ],
     "explanation": "这封电子邮件和链接用的是公司网址的假冒版本。请用您早已知道的联络方式向公司查证发票。",
     "lang": "zh"
@@ -455,6 +512,10 @@
       "相似的假链接",
       "索取密码"
     ],
+    "flag_tags": [
+      "lookalike domain",
+      "request for OTP or password"
+    ],
     "explanation": "银行绝不会用电子邮件要您的密码，而且这个链接不是银行的真正网站。",
     "lang": "zh"
   },
@@ -476,6 +537,9 @@
     "red_flags": [
       "意外的奖品",
       "索取银行资料"
+    ],
+    "flag_tags": [
+      "too-good-to-be-true reward"
     ],
     "explanation": "真正的奖品不需要您的银行账号。发件人也不是 BazaarHub 的真正地址。",
     "lang": "zh"
@@ -499,6 +563,10 @@
       "索取礼品卡",
       "相似的假发件人"
     ],
+    "flag_tags": [
+      "request for gift cards or bank transfer",
+      "lookalike domain"
+    ],
     "explanation": "骗子假扮老板，要您买礼品卡。请先当面或打电话向老板确认。",
     "lang": "zh"
   },
@@ -520,6 +588,9 @@
     "red_flags": [
       "意外的附件",
       "相似的假发件人"
+    ],
+    "flag_tags": [
+      "lookalike domain"
     ],
     "explanation": "意外收到的附件可能藏有有害软件。发件人不是 SwiftParcel 的真正地址，所以不要打开。",
     "lang": "zh"
@@ -543,6 +614,9 @@
       "相似的假发件人",
       "相似的假链接"
     ],
+    "flag_tags": [
+      "lookalike domain"
+    ],
     "explanation": "请仔细看：“bnak”不是“bank”。请自己打开银行的应用程序，不要用这个链接。",
     "lang": "zh"
   },
@@ -562,6 +636,7 @@
     ],
     "correct_index": 0,
     "red_flags": [],
+    "flag_tags": [],
     "explanation": "发件人和银行的真正网站一致，没有链接，也没有要求任何东西。",
     "lang": "zh"
   },
@@ -581,6 +656,7 @@
     ],
     "correct_index": 2,
     "red_flags": [],
+    "flag_tags": [],
     "explanation": "发件人和链接都和 BazaarHub 的真正网站一致，而且只是确认您自己下的订单。",
     "lang": "zh"
   },
@@ -600,6 +676,7 @@
     ],
     "correct_index": 1,
     "red_flags": [],
+    "flag_tags": [],
     "explanation": "这是您自己要求的重设，链接和 Chirply 的真正网站一致。如果不是您要求的，直接忽略就好。",
     "lang": "zh"
   },
@@ -619,6 +696,7 @@
     ],
     "correct_index": 0,
     "red_flags": [],
+    "flag_tags": [],
     "explanation": "发件人和公司的真正地址一致，只是分享消息，没有要求您做任何事。",
     "lang": "zh"
   }

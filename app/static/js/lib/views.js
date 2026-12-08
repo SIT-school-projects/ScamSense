@@ -81,6 +81,18 @@ export function ratio(count, total) {
 
 // ---------- Admin dashboard (9 Dec) ----------
 
+// One red-flag row from the admin summary: "8 of 20 missed (40%)".
+export function missedText(row) {
+  if (!row || !row.seen) return "No answers yet";
+  return `${row.missed ?? 0} of ${row.seen} missed (${Math.round((row.miss_rate ?? 0) * 100)}%)`;
+}
+
+// "lookalike domain" -> "Lookalike domain".
+export function flagLabel(flag) {
+  const s = String(flag ?? "");
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
 // "1 attempt" / "3 attempts"
 export function attemptsText(n) {
   const count = Number(n ?? 0);

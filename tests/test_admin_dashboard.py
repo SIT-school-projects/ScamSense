@@ -89,3 +89,42 @@ def test_batched_progress_matches_per_learner(client, Session, questions):
     _age_everything(Session)
     after = same()[me["id"]]
     assert after["valid_certificate"] is None and after["progress"]["all_passed"] is False
+
+
+def test_summary_counts_missed_red_flags(client, Session, questions):
+    """red_flags (9 Dec): per flag tag, answered scam questions and how many were wrong."""
+    from sqlalchemy import update
+
+    from app.db import Question
+
+    with Session() as db:
+        db.execute(update(Question).where(Question.kind == "scam").values(flag_tags=["lookalike domain"]))
+        db.execute(update(Question).where(Question.kind == "legit").values(flag_tags=[]))
+        db.commit()
+    code = _org_admin(client)
+    register(client, email="wrong@example.com", org_code=code)
+    do_training(client, "sms")
+    take_test(client, Session, "sms", right=False)  # 3 scam questions, all missed
+    client.post("/api/logout")
+    register(client, email="right@example.com", name="Ray", org_code=code)
+    do_training(client, "sms")
+    take_test(client, Session, "sms", right=True)  # 3 more, all spotted
+    _login_admin(client)
+    flags = client.get("/api/admin/summary").json()["red_flags"]
+    assert flags == [{"flag": "lookalike domain", "seen": 6, "missed": 3, "miss_rate": 0.5}]
+
+
+def test_summary_red_flags_empty_without_tags(client, Session, questions):
+    code = _org_admin(client)
+    register(client, email="l@example.com", org_code=code)
+    do_training(client, "sms")
+    take_test(client, Session, "sms", right=False)  # placeholder questions have no flag_tags
+    _login_admin(client)
+    assert client.get("/api/admin/summary").json()["red_flags"] == []
+
+
+def test_flag_tags_saved_from_recipe():
+    from app.ai import pipeline
+
+    assert pipeline.flag_tags({"recipe": {"kind": "scam", "red_flags": ["artificial urgency"]}}) == ["artificial urgency"]
+    assert pipeline.flag_tags({"recipe": {"kind": "legit", "red_flags": ["no payment link"]}}) == []

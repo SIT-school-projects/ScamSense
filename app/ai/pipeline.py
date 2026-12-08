@@ -12,6 +12,17 @@ from app.ai import checker, generator, validators
 from app.ai.llm import LLMError
 
 
+def flag_tags(trace: dict) -> list[str]:
+    """The recipe's red flags (from generator.RED_FLAGS) for a scam, [] for legit: stored as
+    questions.flag_tags so the admin dashboard can count misses per red flag (9 Dec)."""
+    recipe = trace.get("recipe") or {}
+    if recipe.get("kind") != "scam":
+        return []
+    # Only tags from the fixed list: a question that follows a real advisory uses that
+    # advisory's own wording for its red flags, which must not become dashboard tags.
+    return [f for f in recipe.get("red_flags", []) if f in generator.RED_FLAGS]
+
+
 def shuffle_options(question: dict) -> None:
     """The generator almost always puts the right answer first, so shuffle the 4 options in place
     and move correct_index with them (8 Dec). Leaves a malformed question alone for the validators."""

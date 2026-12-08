@@ -160,6 +160,7 @@ def _save_live(session_factory: sessionmaker, attempt_id: int, slot: int, trace:
             difficulty=q.get("difficulty", "medium"), generator_model=trace["generator_model"],
             checker_model=c["model"], checker_agrees=c["agrees"], status="live",
             lang=_lang_of_attempt(attempt), advisory_id=recipe.get("advisory_id"),
+            flag_tags=pipeline.flag_tags(trace),
         )
         db.add(row)
         db.flush()

@@ -77,3 +77,29 @@ def test_seeding_sets_lang_and_is_idempotent(Session):
         assert (added, skipped) == (0, len(items))
         assert db.scalar(select(func.count()).select_from(Question)) == len(items)
 
+
+
+def test_backup_flag_tags_use_the_fixed_list_and_match_across_languages():
+    from app.ai.generator import RED_FLAGS
+
+    for lang in ("en", *LANGS):
+        items = [i for i in seed_backup.load_items() if i["lang"] == lang]
+        for en, item in zip(EN, items):
+            assert item["flag_tags"] == en["flag_tags"]
+            assert all(t in RED_FLAGS for t in item["flag_tags"])
+            assert (1 <= len(item["flag_tags"]) <= 2) if item["kind"] == "scam" else item["flag_tags"] == []
+
+
+def test_reseeding_fills_missing_flag_tags(Session):
+    from sqlalchemy import update
+
+    items = seed_backup.load_items()
+    with Session() as db:
+        seed_backup.seed(db, items)
+        db.commit()
+        db.execute(update(Question).values(flag_tags=None))  # as stored before 9 Dec
+        db.commit()
+    with Session() as db:
+        seed_backup.seed(db, items)
+        db.commit()
+        assert db.scalar(select(func.count()).where(Question.flag_tags.is_(None))) == 0

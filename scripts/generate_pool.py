@@ -58,6 +58,7 @@ def to_row(trace: dict, status: str, lang: str = "en") -> Question:
         red_flags=q.get("red_flags", []), explanation=q.get("explanation", ""),
         difficulty=q.get("difficulty", "medium"), generator_model=trace["generator_model"],
         checker_model=c["model"], checker_agrees=c["agrees"], status=status, lang=lang,
+        flag_tags=pipeline.flag_tags(trace),
     )
 
 
