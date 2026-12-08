@@ -35,13 +35,13 @@ uvicorn app.main:app --reload          # http://localhost:8000
 ```
 Tables are created automatically on startup.
 
-### Filling the question pool (A)
-Needs `LLM_PROVIDER=groq`, `LLM_API_KEY`, `LLM_MODEL_GENERATE` and `LLM_MODEL_CHECK` in `.env` (models are listed in `docs/QUESTIONS.md`). The script writes to whatever `DATABASE_URL` points at, so check it first (Neon = the live site).
+### Filling the fallback question pool (A)
+Tests generate their questions live; this pool is only the fallback when the AI is slow or down. Needs `LLM_PROVIDER=groq`, `LLM_API_KEY` (or several keys in `LLM_API_KEYS`), `LLM_MODEL_GENERATE` and `LLM_MODEL_CHECK` in `.env` (models are listed in `docs/QUESTIONS.md`). The script writes to whatever `DATABASE_URL` points at, so check it first (Neon = the live site).
 ```powershell
-python -m scripts.generate_pool --category sms --target 40 --dry-run   # try it, saves nothing
-python -m scripts.generate_pool --target 40                            # every category, saved
+python -m scripts.generate_pool --category sms --target 20 --dry-run   # try it, saves nothing
+python -m scripts.generate_pool --target 20 --workers 5                # every category, saved
 ```
-The same `LLM_*` values must also be set in Render for the admin "Generate live" page to work.
+The same `LLM_*` values, including all keys in `LLM_API_KEYS`, must also be set in Render: learner tests and the admin "Generate live" page both call the AI live.
 
 ## Run tests
 Needs the local database running (`docker compose up -d`). Tests use a separate database, `scamsense_test`, which they create themselves.

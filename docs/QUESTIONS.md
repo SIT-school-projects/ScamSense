@@ -13,7 +13,8 @@ Owner: Person A (AI & Content).
 | `app/ai/generator.py` | Recipe lists (`BRANDS`, `SUBTYPES`, `RED_FLAGS`, `SAFE_TRAITS`, `PERSONAS`), `build_recipe()`, `generate()` |
 | `app/ai/validators.py` | Code rules. `run_rules()` gives one `{rule, passed, detail}` per rule; `validate()` gives the failures only |
 | `app/ai/checker.py` | `check()`: the second model picks an answer without seeing the key |
-| `app/ai/pipeline.py` | `run_pipeline()`: recipe → generate → validate → check. Returns the Generate-live trace (spec section 7). Used by `scripts/generate_pool.py` and `POST /api/admin/generate` |
+| `app/ai/live_test.py` | Live tests (8 Dec): `plan_kinds()`, `start_filling()` (one background thread per slot, retries, saves `live` questions under a row lock), `fill_from_pool()`, `fill_overdue()` |
+| `app/ai/pipeline.py` | `run_pipeline()`: recipe → generate → **shuffle options** → validate → check. Returns the Generate-live trace (spec section 7). Used by `scripts/generate_pool.py` and `POST /api/admin/generate` |
 | `scripts/generate_pool.py` | Runs the pipeline until a category has `--target` approved AI questions (3 scam : 2 legit). `--dry-run` saves nothing. `--workers N` runs N passes at once (8 Dec); questions made at the same time are re-checked for near-duplicates before saving |
 | `scripts/review_sample.py` | Prints random pool questions with the answer key for the manual spot-check. `--all`, `--status rejected`, `--seed` |
 | `tests/test_validators.py` | Tests for every validator rule |
@@ -27,6 +28,27 @@ Owner: Person A (AI & Content).
 ## Audience (decided 8 Dec)
 
 Questions are written for **children under 14 and elderly people**. So messages are short and use everyday words, and each question tests **1–2 red flags at most** (one red flag per question is fine). Example of what to avoid: an email of 730 characters whose answer names three red flags at once (WhatsApp, lookalike link, unrealistic reward). `spec.md` sections 0 and 8 were updated to match.
+
+## Live test generation (decided 8 Dec)
+
+Tests no longer draw 5 questions from a pre-generated pool. When a learner starts a test, the server generates the 5 questions live, and the learner sees them one at a time with feedback after each answer. `spec.md` sections 0–8, 12, 13, 15, 17 and 19 were updated; the endpoints and shapes B and C build against are in spec section 7.
+
+| Setting | Value |
+|---|---|
+| Mix | 3 scam + 2 legit slots, shuffled, planned when the test starts |
+| Parallel | All 5 slots generate at once in background threads; AI calls are spread across `LLM_API_KEYS` (5 keys) by `llm.py` |
+| Retry | A slot whose question fails the code rules or the checker runs the pipeline again |
+| Fallback | A slot with no approved question after **60 s** or **4 failed passes** takes an approved pool question of the same kind the learner hasn't seen, then a backup-bank question |
+| Stored as | `status='live'`: kept for that attempt (grading, review, reports) but never shown to another learner or used as a fallback (decided 8 Dec) |
+| Feedback | After each answer: right or wrong, the correct answer, red flags, explanation |
+| Rate limit | Test start 3/min per user |
+| Fallback pool target | 20+ approved per category, at least 3 scam + 2 legit (was 40–100+) |
+
+**Answer positions (fixed 8 Dec):** the generator put the correct answer first in every question so far (69 of 69), so a learner could pass by always picking A. `pipeline.shuffle_options()` now shuffles the 4 options in code after generation and moves `correct_index` with them; the checker sees the shuffled order. The 32 approved pool questions in the local database were shuffled the same way.
+
+**Measured 8 Dec (local server, 5 keys, 3 SMS tests):** question 1 ready in 5–6 s, all 5 in 6–10 s.
+
+**Cost and speed (estimate from the 8 Dec dry run):** about 93% of passes are approved, so a test needs about 5.4 passes, about 11 AI calls. Each Groq free-tier account allows 1,000 requests a day per model, so 5 keys allow roughly 450 tests a day. With 5 keys one pass takes about 6–15 s, so question 1 should appear in about 10–20 s. Measure this once it is built.
 
 ## Validator thresholds (agreed 7 Dec)
 
@@ -76,6 +98,9 @@ Changes made on top of the spec section 8 starting prompt:
 | 8 Dec | 30 (dry run, 10 per category, 3 workers, 5 keys) | 28 | After change 7. Social Media 10/10, SMS 9/10 (1 generator error), Email 9/10 (1 checker rejection: it called a legit HR email's "Dear Employee" greeting a phishing sign). About 93% approved overall, was about 70%; checker agreed 29/30. No code-rule failures. Small sample, so recheck on the next real run |
 
 ## Open issues
+- [x] Live test generation built 8 Dec (by A, with B's endpoints and C's test page changed to match spec section 7; B and C to review): `app/ai/live_test.py`, `app/routes/tests.py`, `test_attempts.kinds` column (added on startup by `init_db`), `app/static/js/pages/test.js`. Tests use a fake pipeline, never the real AI.
+- [ ] Render: set all 5 keys as `LLM_API_KEYS`. Check that the free web service allows background threads during a request (it should, as one process) and that a sleeping service doesn't drop a test mid-generation.
+- [x] Measure time to question 1 and to all 5 (see "Measured 8 Dec" above). Re-measure on Render.
 
 - [ ] Distractors sometimes describe things not in the message. Proposed fix: add a checker question that rejects such questions.
 - [x] The AI sometimes uses the wrong currency (RM instead of SGD). Fixed by change 3.
