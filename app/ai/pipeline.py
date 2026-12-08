@@ -24,8 +24,10 @@ def shuffle_options(question: dict) -> None:
 
 
 def run_pipeline(category: str | None = None, difficulty: str | None = None,
-                 existing_texts: list[str] | None = None, kind: str | None = None) -> dict:
-    recipe = generator.build_recipe(category, difficulty, kind)
+                 existing_texts: list[str] | None = None, kind: str | None = None,
+                 lang: str = "en") -> dict:
+    """`existing_texts` should hold only questions in the same language (the duplicate rule)."""
+    recipe = generator.build_recipe(category, difficulty, kind, lang)
     trace = {
         "mock": False,
         "recipe": recipe,
@@ -51,7 +53,7 @@ def run_pipeline(category: str | None = None, difficulty: str | None = None,
 
     # Step 4: independent checker (never sees the answer key)
     try:
-        trace["checker"] = verdict = checker.check(question)
+        trace["checker"] = verdict = checker.check(question, lang)
     except (LLMError, checker.CheckerError):
         return trace
 

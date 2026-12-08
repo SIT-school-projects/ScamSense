@@ -1,0 +1,71 @@
+{
+  "category": "email",
+  "title": "Penipuan e-mel",
+  "lesson": [
+    {
+      "heading": "Apakah penipuan e-mel?",
+      "body": "E-mel penipuan berpura-pura datang daripada bank, kedai, syarikat penghantaran, pejabat kerajaan atau bos anda sendiri. Ini dipanggil pancingan data (phishing).\n\nE-mel itu cuba membuat anda klik pautan, buka fail, bayar wang atau kongsi kata laluan."
+    },
+    {
+      "heading": "Bagaimana ia berlaku?",
+      "body": "Helah biasa termasuk:\n- Invois atau bil palsu yang berkata anda mesti membayar sekarang.\n- E-mel \"sahkan akaun anda\" yang membawa anda ke halaman log masuk palsu.\n- Hadiah atau bonus yang meminta butiran kad anda.\n- Mesej yang nampak seperti daripada bos anda dan meminta pemindahan wang atau kad hadiah dengan segera.\n- Lampiran yang tidak dijangka dan boleh merosakkan komputer anda.\n\nNama penghantar boleh dipalsukan, jadi nama yang dipercayai tidak membuktikan e-mel itu betul."
+    },
+    {
+      "heading": "Tanda amaran yang perlu diperhatikan",
+      "body": "- Alamat penghantar tidak sama dengan domain rasmi syarikat. Baca alamat itu sendiri, bukan hanya nama di sebelahnya.\n- Ia mendesak atau mengugut anda: \"akaun anda akan ditutup dalam masa 24 jam\".\n- Ia menggunakan sapaan umum seperti \"Pelanggan yang dihormati\".\n- Anda tidak menjangka lampiran itu.\n- Pautan pergi ke tempat yang berbeza daripada yang ditulis. Pada komputer, letakkan tetikus di atasnya untuk melihat ke mana ia pergi.\n- Ia meminta kata laluan, nombor kad atau budi yang dirahsiakan.\n- Bos meminta anda merahsiakan sesuatu dan membeli kad hadiah."
+    },
+    {
+      "heading": "Apakah yang perlu saya lakukan?",
+      "body": "1. Jangan buka lampiran dan jangan ketik pautan.\n2. Semak alamat penghantar dan bandingkan sebarang pautan dengan domain rasmi syarikat.\n3. Semak dengan cara lain: telefon bos anda, atau taip sendiri alamat laman web syarikat.\n4. Laporkan e-mel itu kepada pasukan IT anda atau tandakannya sebagai spam atau pancingan data dalam aplikasi e-mel anda.\n5. Padamkannya. Jika anda sudah memasukkan kata laluan, tukar serta-merta dan beritahu orang yang anda percayai."
+    }
+  ],
+  "examples": [
+    {
+      "verdict": "scam",
+      "brand_name": "Northgate Logistics",
+      "official_domain": "northgatelogistics.example",
+      "message_text": "Subject: Invois 4471 sudah lewat\nHello, invois 4471 anda sudah lewat. Buka fail yang dilampirkan hari ini untuk mengelakkan penalti: northgate-billing.example/invoice",
+      "why": "Pautannya ialah northgate-billing.example, bukan northgatelogistics.example. E-mel ini juga menggunakan tarikh akhir, penalti dan lampiran yang tidak anda jangka."
+    },
+    {
+      "verdict": "legit",
+      "brand_name": "Maple Savings",
+      "official_domain": "maplesavings.example",
+      "message_text": "Subject: Penyata bulanan anda sudah sedia\nHello Ann, penyata bulanan anda sudah sedia. Buka aplikasi Maple Savings, atau taip maplesavings.example dalam pelayar anda, untuk melihatnya. Kami tidak akan meminta kata laluan anda melalui e-mel.",
+      "why": "Tiada desakan, tiada lampiran dan tiada pautan untuk diketik. Ia menyuruh anda pergi sendiri ke aplikasi atau domain rasmi."
+    },
+    {
+      "verdict": "scam",
+      "brand_name": "Ms Lim (your manager)",
+      "message_text": "Subject: Bantuan segera\nAdakah awak di meja awak? Saya dalam mesyuarat dan tidak boleh menelefon. Tolong beli lima kad hadiah $100 untuk seorang pelanggan dan hantar kod kepada saya. Rahsiakan hal ini antara kita.",
+      "why": "Bos tidak meminta kod kad hadiah secara rahsia. Telefon pengurus anda pada nombor yang anda sudah tahu."
+    },
+    {
+      "verdict": "scam",
+      "brand_name": "BazaarHub",
+      "official_domain": "bazaarhub.example",
+      "message_text": "Subject: Anda menang baucar $500!\nTahniah! Sahkan nama dan nombor kad anda untuk menerima baucar anda: bazaarhub-rewards.example/claim",
+      "why": "Hadiah mengejut yang meminta nombor kad anda ialah perangkap. Pautan ini menyerupai bazaarhub.example."
+    },
+    {
+      "verdict": "legit",
+      "brand_name": "SwiftParcel",
+      "official_domain": "swiftparcel.example",
+      "message_text": "Subject: Bungkusan anda dalam perjalanan\nBungkusan anda SP-77120 akan tiba esok. Tiada bayaran diperlukan. Anda boleh menjejakinya pada bila-bila masa di swiftparcel.example/track.",
+      "why": "Pautan ini sama tepat dengan swiftparcel.example, dan e-mel ini tidak meminta bayaran atau kata laluan."
+    }
+  ],
+  "mini_question": {
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "Subject: Sahkan akaun anda sekarang\nPelanggan yang dihormati, kami perasan aktiviti luar biasa. Akaun anda akan ditutup dalam masa 24 jam melainkan anda log masuk di sini: harborbank-secure.example/signin",
+    "options": [
+      "Legitimate: ia menyebut aktiviti luar biasa, itulah yang dikatakan bank apabila melindungi pelanggan",
+      "Scam: mana-mana e-mel daripada bank adalah palsu, kerana bank hanya menghantar surat",
+      "Legitimate: ia memberi tarikh akhir yang jelas supaya anda tahu berapa banyak masa yang ada",
+      "Scam: pautan harborbank-secure.example bukan harborbank.example, dan ugutan 24 jam itu bertujuan mendesak anda"
+    ],
+    "correct_index": 3,
+    "explanation": "Laman web bank sebenar ialah harborbank.example. Alamat yang berbeza, sapaan umum dan ugutan untuk menutup akaun anda ialah tanda penipuan yang biasa. Sebaliknya, buka aplikasi atau laman web bank itu sendiri."
+  }
+}

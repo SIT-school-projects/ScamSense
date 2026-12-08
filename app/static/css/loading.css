@@ -1,0 +1,87 @@
+/* ScamSense quiz loader: one centred loading state shown while a test is prepared. */
+
+.quiz-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  max-width: 28rem;
+  margin: 0 auto;
+  padding: 3rem 1rem;
+  text-align: center;
+  color: var(--text);
+}
+
+.quiz-loader__ring {
+  box-sizing: border-box;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 6px solid var(--border);
+  border-top-color: var(--accent);
+  animation: quiz-loader-spin 1s linear infinite;
+}
+
+/* Static indicator, shown only when motion is reduced. */
+.quiz-loader__icon {
+  display: none;
+  box-sizing: border-box;
+  position: relative;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 6px solid var(--accent);
+}
+
+.quiz-loader__icon::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.quiz-loader__title {
+  margin: 0.5rem 0 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.quiz-loader__hint {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+@keyframes quiz-loader-spin {
+  to { transform: rotate(360deg); }
+}
+
+[data-theme="contrast"] .quiz-loader__ring {
+  border-color: #cfcfcf;
+  border-top-color: #000000;
+}
+
+[data-theme="contrast"] .quiz-loader__icon {
+  border-color: #000000;
+}
+
+[data-theme="contrast"] .quiz-loader__icon::before {
+  background: #000000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quiz-loader__ring {
+    display: none;
+    animation: none;
+  }
+  .quiz-loader__icon {
+    display: block;
+  }
+}

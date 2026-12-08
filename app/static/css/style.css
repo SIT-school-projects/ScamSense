@@ -115,6 +115,13 @@ main { flex: 1 0 auto; }
 img, svg, video { max-width: 100%; height: auto; }
 
 h1, h2, h3 { line-height: 1.25; margin: 1.2em 0 0.5em; }
+
+/* Languages (html[lang] is set from the "lang" cookie). System fonts only, no downloads.
+   Tamil letters stack above and below the line, so they need more line spacing. */
+html[lang="zh"] { --font: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", sans-serif; }
+html[lang="ta"] { --font: system-ui, -apple-system, "Tamil Sangam MN", "Nirmala UI", "Noto Sans Tamil", "Segoe UI", sans-serif; }
+html[lang="ta"] body { line-height: 1.7; }
+html[lang="ta"] :is(h1, h2, h3) { line-height: 1.45; }
 h1 { font-size: 1.75rem; }
 h2 { font-size: 1.375rem; }
 h3 { font-size: 1.125rem; }

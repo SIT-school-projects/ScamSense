@@ -17,7 +17,7 @@ from app.limiter import limiter
 from app.main import app
 from scripts.seed_dev_questions import build
 
-TEST_DB_NAME = "scamsense_test"
+TEST_DB_NAME = os.getenv("TEST_DB_NAME", "scamsense_test")  # set per worker to run test runs in parallel
 LOCAL_URL = "postgresql+psycopg2://scamsense:scamsense@localhost:5433/scamsense"
 
 
@@ -88,14 +88,31 @@ def client(Session, monkeypatch):
     app.dependency_overrides.clear()
 
 
-@pytest.fixture()
-def questions(Session):
-    """Seed placeholder backup-bank questions: 8 scam + 5 legit in every enabled category."""
+def seed_questions(Session, langs=("en",), scam=8, legit=5, categories=None) -> None:
+    """Seed placeholder backup-bank questions (scam + legit per enabled category) for each language.
+    Non-English rows get the same shape as English ones with a language tag in the text, so tests
+    can tell them apart; they are saved with Question.lang set."""
     from app.db import Question
 
     with Session() as db:
-        for cat in config.ENABLED_CATEGORIES:
-            for kind, n in (("scam", 8), ("legit", 5)):
-                for i in range(n):
-                    db.add(Question(**build(cat, kind, i), generator_model="backup", status="approved"))
+        for lang in langs:
+            for cat in categories or config.ENABLED_CATEGORIES:
+                for kind, n in (("scam", scam), ("legit", legit)):
+                    for i in range(n):
+                        data = build(cat, kind, i)
+                        if lang != "en":
+                            data["message_text"] = f"[{lang}] " + data["message_text"]
+                        db.add(Question(**data, lang=lang, generator_model="backup", status="approved"))
         db.commit()
+
+
+@pytest.fixture()
+def questions(Session):
+    """Seed placeholder backup-bank questions: 8 scam + 5 legit in every enabled category (English)."""
+    seed_questions(Session)
+
+
+@pytest.fixture()
+def questions_all_langs(Session):
+    """The same bank in English, Chinese, Malay and Tamil (Question.lang set on every row)."""
+    seed_questions(Session, langs=("en", "zh", "ms", "ta"))

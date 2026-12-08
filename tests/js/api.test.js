@@ -1,6 +1,16 @@
 import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { api, errorText, WAIT_TEXT } from "../../app/static/js/lib/api.js";
+import { readFileSync, readdirSync } from "node:fs";
+import { setCatalog } from "../../app/static/js/lib/i18n.js";
+
+// Load the merged English catalog (en.json plus en/*.json), as the server does.
+const LOCALES = new URL("../../app/locales/", import.meta.url);
+const catalog = JSON.parse(readFileSync(new URL("en.json", LOCALES), "utf8"));
+for (const file of readdirSync(new URL("en/", LOCALES))) {
+  if (file.endsWith(".json")) Object.assign(catalog, JSON.parse(readFileSync(new URL(`en/${file}`, LOCALES), "utf8")));
+}
+setCatalog(catalog);
+import { api, errorText, waitText } from "../../app/static/js/lib/api.js";
 
 // --- errorText ---
 
@@ -24,9 +34,20 @@ test("errorText ignores a non-string detail (FastAPI validation array)", () => {
 
 test("errorText gives generic text per status", () => {
   assert.equal(errorText(0, null), "Could not reach the server. Check your connection and try again.");
-  assert.equal(errorText(429, null), WAIT_TEXT);
+  assert.equal(errorText(429, null), waitText());
+  assert.equal(waitText(), "Too many attempts. Please wait a minute and try again.");
   assert.equal(errorText(500, null), "Something went wrong on our side. Please try again.");
   assert.equal(errorText(503, { detail: "" }), "Something went wrong on our side. Please try again.");
+});
+
+test("errorText uses the page language and keeps the server detail", () => {
+  setCatalog({ "api.generic": "出了点问题。请再试一次。" });
+  try {
+    assert.equal(errorText(400, null), "出了点问题。请再试一次。");
+    assert.equal(errorText(400, { detail: "服务器消息" }), "服务器消息");
+  } finally {
+    setCatalog(catalog);
+  }
 });
 
 // --- api() with a stubbed fetch ---

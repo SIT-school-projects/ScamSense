@@ -4,6 +4,8 @@
 // qcard lines.
 import { el } from "./dom.js";
 import { subjectOf } from "../lib/message.js";
+import { initialOf } from "../lib/apps.js";
+import { t } from "../lib/i18n.js";
 
 const KINDS = { sms: "sms", social_media: "dm", email: "email" };
 
@@ -13,11 +15,11 @@ function kindOf(category) {
 
 function senderOf(brand_name) {
   const name = String(brand_name ?? "").trim();
-  return name || "Unknown sender";
+  return name || t("msg.unknown_sender");
 }
 
 function domainLine(official_domain) {
-  return official_domain ? el("p", { class: "domain" }, `Official domain: ${official_domain}`) : null;
+  return official_domain ? el("p", { class: "domain" }, t("question.official_domain", { domain: official_domain })) : null;
 }
 
 function plainLines({ brand_name, official_domain, message_text }) {
@@ -51,7 +53,7 @@ export function messageView(q = {}, category) {
       el(
         "div",
         { class: "msg__bar" },
-        el("span", { class: "msg__avatar", "aria-hidden": "true" }, sender.charAt(0).toUpperCase()),
+        el("span", { class: "msg__avatar", "aria-hidden": "true" }, initialOf(sender)),
         el("span", { class: "msg__sender" }, sender),
       ),
       el("p", { class: "msg__bubble message" }, text),
@@ -62,8 +64,8 @@ export function messageView(q = {}, category) {
   if (kind === "email") {
     const { subject, body } = subjectOf(text);
     const from = official_domain
-      ? `From: ${senderOf(brand_name)} <${official_domain}>`
-      : `From: ${senderOf(brand_name)}`;
+      ? t("msg.from_address", { name: senderOf(brand_name), address: official_domain })
+      : t("msg.from_name", { name: senderOf(brand_name) });
     return el(
       "div",
       { class: "msg msg--email" },
@@ -71,7 +73,7 @@ export function messageView(q = {}, category) {
         "div",
         { class: "msg__header" },
         el("p", { class: "msg__from" }, from),
-        subject !== null ? el("p", { class: "msg__subject" }, `Subject: ${subject}`) : null,
+        subject !== null ? el("p", { class: "msg__subject" }, t("msg.subject_line", { subject })) : null,
       ),
       domainLine(official_domain),
       el("p", { class: "msg__body message" }, body),

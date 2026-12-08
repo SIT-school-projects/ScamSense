@@ -1,9 +1,21 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { APP_KINDS, appKind, handleOf, initialOf, paragraphsOf } from "../../app/static/js/lib/apps.js";
+import { readFileSync, readdirSync } from "node:fs";
+import { APP_KINDS, appKind, handleOf, initialOf, optionText, parseOption, paragraphsOf } from "../../app/static/js/lib/apps.js";
+import { setCatalog } from "../../app/static/js/lib/i18n.js";
 import { forAll, string, oneOf, int, arrayOf } from "./prop.js";
 
 const KEYS = ["sms", "social_media", "email"];
+
+// Merged catalog of one language: app/locales/<lang>.json plus app/locales/<lang>/*.json.
+function catalogOf(lang) {
+  const root = new URL("../../app/locales/", import.meta.url);
+  const merged = JSON.parse(readFileSync(new URL(`${lang}.json`, root), "utf8"));
+  for (const file of readdirSync(new URL(`${lang}/`, root)).filter((f) => f.endsWith(".json")).sort()) {
+    Object.assign(merged, JSON.parse(readFileSync(new URL(`${lang}/${file}`, root), "utf8")));
+  }
+  return merged;
+}
 
 // --- examples ---
 
@@ -37,6 +49,32 @@ test("paragraphsOf splits on blank lines", () => {
   assert.deepEqual(paragraphsOf("a\n\n b \n  \nc\nd"), ["a", "b", "c\nd"]);
   assert.deepEqual(paragraphsOf(""), []);
   assert.deepEqual(paragraphsOf(null), []);
+});
+
+test("initialOf keeps a whole Chinese or Tamil letter", () => {
+  assert.equal(initialOf("银行"), "银");
+  assert.equal(initialOf("கொ வங்கி"), "கொ");
+});
+
+test("parseOption reads the English structural prefix", () => {
+  assert.deepEqual(parseOption("Scam: asks for OTP"), { verdict: "scam", reason: "asks for OTP" });
+  assert.deepEqual(parseOption("Legitimate: 来自官方网站"), { verdict: "legit", reason: "来自官方网站" });
+  assert.deepEqual(parseOption("Something else"), { verdict: null, reason: "Something else" });
+  assert.deepEqual(parseOption(null), { verdict: null, reason: "" });
+});
+
+test("optionText shows the prefix as a translated label in every language", () => {
+  const expected = { en: "Scam", zh: "骗局", ms: "Penipuan", ta: "மோசடி" };
+  for (const lang of Object.keys(expected)) {
+    setCatalog(catalogOf(lang));
+    const text = optionText("Scam: reason here");
+    assert.ok(text.startsWith(expected[lang]), `${lang}: ${text}`);
+    assert.ok(text.endsWith("reason here"));
+    assert.ok(!text.includes("Scam:") || lang === "en");
+  }
+  setCatalog(catalogOf("en"));
+  assert.equal(optionText("Legitimate: ok"), "Legitimate: ok");
+  assert.equal(optionText("plain text"), "plain text");
 });
 
 // --- properties ---

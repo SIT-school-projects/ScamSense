@@ -1,8 +1,8 @@
 // Training_Page: lesson, examples and the mini-question drawn as conversations
-// in the App_Shell for the category's app (Requirements 4.1–4.11).
+// in the App_Shell for the category's app (Requirements 4.1â€“4.11).
 import { api, errorText } from "../lib/api.js";
 import { loginUrl } from "../lib/nav.js";
-import { appKind, paragraphsOf } from "../lib/apps.js";
+import { appKind, optionText, paragraphsOf } from "../lib/apps.js";
 import { subjectOf } from "../lib/message.js";
 import { displayName } from "../main.js";
 import { el, clear, announce, showError } from "../ui/dom.js";
@@ -12,15 +12,10 @@ const main = document.getElementById("main");
 const root = document.getElementById("training-root");
 const category = (main && main.dataset.category) || "";
 const name = displayName(category);
+const COACH = t("trainingpage.coach", { brand: t("brand.name") });
+const PROMPT = t("trainingpage.prompt");
 const opts = { onUnauthorized: () => location.assign(loginUrl(location.pathname)) };
 
-const COACH = "ScamSense Coach";
-const PROMPT = "Is this a scam or legitimate? Pick the best answer.";
-const DESCRIPTIONS = {
-  coach: "Training account · explains how these scams work",
-  examples: "Real-style messages, labelled for you",
-  quiz: "Checks your understanding",
-};
 
 function isRetryable(status) {
   return status === 0 || status >= 500;
@@ -31,19 +26,19 @@ function completedBlock() {
   return el(
     "div",
     { class: "actions" },
-    el("span", { class: "status status--ok" }, "Training completed"),
-    el("a", { href: `/test/${encodeURIComponent(category)}` }, `Take the ${name} test`),
+    el("span", { class: "status status--ok" }, t("trainingpage.completed")),
+    el("a", { href: `/test/${encodeURIComponent(category)}` }, t("trainingpage.take_test", { name })),
   );
 }
 
 function exampleSender(example) {
   const s = String((example && example.brand_name) ?? "").trim();
-  return s || "Example sender";
+  return s || t("trainingpage.example_sender");
 }
 
 // Scam/Legitimate text badge followed by the `why` text.
 function verdictNote(example) {
-  const verdict = example.verdict === "legit" ? "Legitimate" : example.verdict === "scam" ? "Scam" : "";
+  const verdict = example.verdict === "legit" ? t("option.legit") : example.verdict === "scam" ? t("option.scam") : "";
   const kind = example.verdict === "legit" ? "status--ok" : "status--bad";
   return el(
     "p",
@@ -68,11 +63,11 @@ function fillQuiz(thread, mini, completed) {
   const options = Array.isArray(mini.options) ? mini.options : [];
 
   function buildForm() {
-    const submit = el("button", { type: "submit", disabled: true }, "Send answer");
+    const submit = el("button", { type: "submit", disabled: true }, t("trainingpage.send_answer"));
     const form = el(
       "form",
       { class: "stack", novalidate: true },
-      replyCards({ name: "mini", legend: "Choose your reply", options }),
+      replyCards({ name: "mini", legend: t("option.choose_reply"), options }),
       el("div", { class: "actions" }, submit),
     );
     const radios = () => Array.from(form.querySelectorAll('input[name="mini"]'));
@@ -110,15 +105,15 @@ function fillQuiz(thread, mini, completed) {
         return;
       }
 
-      thread.outgoing(options[index] ?? "");
+      thread.outgoing(optionText(options[index] ?? ""));
       const explanation = data && data.explanation ? data.explanation : "";
       if (data && data.correct === true) {
-        thread.note([el("p", {}, el("strong", {}, "Correct!")), el("p", {}, explanation), completedBlock()]);
-        announce(`Correct! ${explanation} Training completed.`);
+        thread.note([el("p", {}, el("strong", {}, t("trainingpage.correct"))), el("p", {}, explanation), completedBlock()]);
+        announce(t("trainingpage.announce_correct", { explanation }));
         thread.compose(null);
       } else {
-        thread.note([el("p", {}, el("strong", {}, "Not quite.")), el("p", {}, explanation)]);
-        announce(`Not quite. ${explanation}`);
+        thread.note([el("p", {}, el("strong", {}, t("trainingpage.not_quite"))), el("p", {}, explanation)]);
+        announce(t("trainingpage.announce_not_quite", { explanation }));
         const next = buildForm();
         thread.compose(next);
         const first = next.querySelector('input[name="mini"]');
@@ -142,8 +137,8 @@ function renderChat(shell, data) {
 
   const coach = shell.addConversation({
     id: "coach",
-    name: "Coach",
-    description: DESCRIPTIONS.coach,
+    name: t("trainingpage.coach_name"),
+    description: t("trainingpage.desc_coach"),
     preview: lesson.length ? String(lesson[0].heading ?? "") : "",
   });
   for (const section of lesson) {
@@ -153,8 +148,8 @@ function renderChat(shell, data) {
 
   const exampleThread = shell.addConversation({
     id: "examples",
-    name: "Examples",
-    description: DESCRIPTIONS.examples,
+    name: t("trainingpage.examples_name"),
+    description: t("trainingpage.desc_examples"),
     preview: examples.length ? exampleSender(examples[0]) : "",
     unread: examples.length,
   });
@@ -162,9 +157,9 @@ function renderChat(shell, data) {
 
   const quiz = shell.addConversation({
     id: "quiz",
-    name: "Quiz",
-    description: DESCRIPTIONS.quiz,
-    preview: data.completed === true ? "Training completed" : PROMPT,
+    name: t("trainingpage.quiz_name"),
+    description: t("trainingpage.desc_quiz"),
+    preview: data.completed === true ? t("trainingpage.completed") : PROMPT,
     unread: quizUnread(data),
   });
   fillQuiz(quiz, data.mini_question, data.completed === true);
@@ -202,7 +197,7 @@ function renderMail(shell, data) {
     const thread = shell.addConversation({
       id,
       name: exampleSender(example),
-      subject: subject || "Example message",
+      subject: subject || t("trainingpage.example_message"),
       preview: String(body ?? "").trim().split("\n")[0] || "",
       unread: 1,
     });
@@ -212,9 +207,9 @@ function renderMail(shell, data) {
 
   const quiz = shell.addConversation({
     id: "quiz",
-    name: "Quiz",
-    subject: "Check your understanding",
-    preview: data.completed === true ? "Training completed" : PROMPT,
+    name: t("trainingpage.quiz_name"),
+    subject: t("trainingpage.check_understanding"),
+    preview: data.completed === true ? t("trainingpage.completed") : PROMPT,
     unread: 1,
   });
   fillQuiz(quiz, data.mini_question, data.completed === true);

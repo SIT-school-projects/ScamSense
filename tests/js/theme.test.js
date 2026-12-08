@@ -1,5 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { setCatalog } from "../../app/static/js/lib/i18n.js";
 import { THEMES, THEME_LABELS, nextTheme } from "../../app/static/js/lib/theme.js";
 import { forAll, oneOf, string } from "./prop.js";
 
@@ -19,6 +21,7 @@ test("nextTheme treats unknown values as system and returns light", () => {
 });
 
 test("THEME_LABELS has a label for every theme", () => {
+  setCatalog(JSON.parse(readFileSync(new URL("../../app/locales/en.json", import.meta.url), "utf8")));
   assert.deepEqual(Object.keys(THEME_LABELS).sort(), [...THEMES].sort());
   assert.equal(THEME_LABELS.contrast, "High contrast");
 });

@@ -1,0 +1,625 @@
+[
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "parcel_fee",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "SwiftParcel：您的包裹被扣留。请在2小时内到 swiftparcel-fee.example 支付$2，否则包裹将被退回。",
+    "options": [
+      "Scam: 真正的快递公司从来不会用短信通知包裹的事。",
+      "Scam: 这个链接不是 swiftparcel.example，而且催您马上付款。",
+      "Legitimate: 快递公司常常用短信收取小额费用，所以付款是正常的。",
+      "Legitimate: 费用只有$2，金额太小，不可能是骗局。"
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "相似的假链接",
+      "催促付款"
+    ],
+    "explanation": "这个链接不是 SwiftParcel 的真正网站，而且信息催您马上付款。请改用官方应用程序或网站查看您的包裹。",
+    "lang": "zh"
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "bank_alert",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "Harbor Bank：您的账户有异常登录。请立刻到 harborbank-secure.example 验证，否则账户今天将被锁定。",
+    "options": [
+      "Scam: 银行从来不会给客户发任何短信。",
+      "Legitimate: 银行会提醒您有异常登录，所以您应该尽快验证。",
+      "Legitimate: 它用了银行的真名，所以一定是银行发的。",
+      "Scam: 这个链接不是 harborbank.example，而且威胁要锁定您的账户。"
+    ],
+    "correct_index": 3,
+    "red_flags": [
+      "相似的假链接",
+      "威胁锁定账户"
+    ],
+    "explanation": "这个链接是银行网址的假冒版本，威胁的话是为了吓唬您。请自己打开银行的应用程序查看。",
+    "lang": "zh"
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "govt_fine_refund",
+    "difficulty": "easy",
+    "brand_name": "National e-Services Portal",
+    "official_domain": "eservices-portal.example",
+    "message_text": "e-Services：您有$180的退税。请今天内到 eservices-refund.example/claim 领取",
+    "options": [
+      "Scam: 这个链接不是 eservices-portal.example，而且催您今天就领取。",
+      "Scam: 政府服务从来不会退钱给任何人。",
+      "Legitimate: 退款是好消息，所以点击链接没有风险。",
+      "Legitimate: 金额很精确，证明信息来自真正的网站。"
+    ],
+    "correct_index": 0,
+    "red_flags": [
+      "相似的假链接",
+      "限期"
+    ],
+    "explanation": "不是官方网站的退款链接，是骗取您资料的把戏。请自己输入官方网址。",
+    "lang": "zh"
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "job_offer",
+    "difficulty": "easy",
+    "brand_name": "Northgate Logistics",
+    "official_domain": "northgatelogistics.example",
+    "message_text": "Northgate Logistics：在家每天赚$300！不需要经验。回复 YES 并支付$50入门费即可开始。",
+    "options": [
+      "Scam: 真正的公司从来不让人在家工作。",
+      "Legitimate: 它提到一家听起来真实的公司，所以这份工作是真的。",
+      "Scam: 它承诺轻松高薪，还要您先付费。",
+      "Legitimate: 回复 YES 是申请工作的正常方法。"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "好得不真实的薪水",
+      "先付费用"
+    ],
+    "explanation": "真正的工作是公司付钱给您，不会要您先付钱。没有经验却能轻松赚大钱，是警告信号。",
+    "lang": "zh"
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "telco_bill",
+    "difficulty": "easy",
+    "brand_name": "NovaTel",
+    "official_domain": "novatel.example",
+    "message_text": "NovaTel：您的账单已逾期。请马上到 novatel-billing.example 支付$38，否则您的线路将在1小时后被切断。",
+    "options": [
+      "Scam: 电信公司从来不会提醒客户还没付账单。",
+      "Scam: 这个链接不是 novatel.example，而且威胁1小时后切断您的线路。",
+      "Legitimate: 电信公司真的会因为欠费切断线路，所以快点付款比较明智。",
+      "Legitimate: 账单金额看起来正常，所以这条信息是安全的。"
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "相似的假链接",
+      "威胁"
+    ],
+    "explanation": "付款链接不是 NovaTel 的真正网站，1小时的威胁是为了逼您着急。请在官方应用程序查看账单。",
+    "lang": "zh"
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "prize_draw",
+    "difficulty": "easy",
+    "brand_name": "QuickBox",
+    "official_domain": "quickbox.example",
+    "message_text": "QuickBox：恭喜！您在幸运抽奖中赢得$500礼券。请到 quickbox-prize.example 输入您的银行卡资料来领取。",
+    "options": [
+      "Scam: 公司从来不会为客户举办幸运抽奖。",
+      "Legitimate: 赢得礼券是好消息，所以您应该快点领取。",
+      "Legitimate: 它礼貌地恭喜您，骗子从来不会这样做。",
+      "Scam: 它说您中奖了，还要您的银行卡资料才能领奖。"
+    ],
+    "correct_index": 3,
+    "red_flags": [
+      "意外的奖品",
+      "索取银行卡资料"
+    ],
+    "explanation": "真正的奖品不需要您的银行卡资料。这个链接也不是 QuickBox 的真正网站。",
+    "lang": "zh"
+  },
+  {
+    "category": "sms",
+    "kind": "legit",
+    "scam_subtype": "appointment_reminder",
+    "difficulty": "easy",
+    "brand_name": "Maple Savings",
+    "official_domain": "maplesavings.example",
+    "message_text": "Maple Savings：提醒您，三月14日上午10点有分行预约。无需回复。如要更改，请使用 Maple Savings 应用程序。",
+    "options": [
+      "Legitimate: 所有银行的提醒都一定可以信任。",
+      "Scam: 银行从来不会和客户预约见面。",
+      "Legitimate: 它只是提醒您有预约，没有向您要求任何东西。",
+      "Scam: 说“无需回复”是阻止您查证的把戏。"
+    ],
+    "correct_index": 2,
+    "red_flags": [],
+    "explanation": "它没有链接，不要钱也不要资料，还叫您使用官方应用程序。这是一条正常的提醒。",
+    "lang": "zh"
+  },
+  {
+    "category": "sms",
+    "kind": "legit",
+    "scam_subtype": "requested_otp",
+    "difficulty": "easy",
+    "brand_name": "Lion Trust Bank",
+    "official_domain": "liontrustbank.example",
+    "message_text": "Lion Trust Bank：您的一次性密码是 482915。5分钟后失效。切勿把这个密码告诉任何人，包括银行职员。",
+    "options": [
+      "Legitimate: 一次性密码短信不可能是假的，所以一定安全。",
+      "Legitimate: 它给的是您要求的密码，并提醒您不要告诉别人。",
+      "Scam: 银行从来不会用短信发送一次性密码。",
+      "Scam: 5分钟的时限是催促您的把戏。"
+    ],
+    "correct_index": 1,
+    "red_flags": [],
+    "explanation": "这是您要求的密码，而且它提醒您千万不要告诉别人。请自己保管好这个密码。",
+    "lang": "zh"
+  },
+  {
+    "category": "sms",
+    "kind": "legit",
+    "scam_subtype": "delivery_notice",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "SwiftParcel：您的包裹明天上午9点至下午1点之间送到。请到 swiftparcel.example/track 追踪。无需付款。",
+    "options": [
+      "Legitimate: 每一条写明送货时间的信息都是真的。",
+      "Scam: 快递公司从来不会用短信发追踪链接。",
+      "Scam: 写明送货时间段是用来催促您的。",
+      "Legitimate: 链接在 swiftparcel.example 上，而且没有要求付款。"
+    ],
+    "correct_index": 3,
+    "red_flags": [],
+    "explanation": "链接和官方网站一致，也没有要求您做任何事。这是一条正常的送货通知。",
+    "lang": "zh"
+  },
+  {
+    "category": "sms",
+    "kind": "legit",
+    "scam_subtype": "delivery_notice",
+    "difficulty": "easy",
+    "brand_name": "QuickBox",
+    "official_domain": "quickbox.example",
+    "message_text": "QuickBox：您的订单已送到您家门口。谢谢惠顾！有问题吗？请访问 quickbox.example/help",
+    "options": [
+      "Legitimate: 它只是说您的订单到了，而且链接在 quickbox.example 上。",
+      "Legitimate: 感谢您购物，证明它一定是 QuickBox 发的。",
+      "Scam: 有帮助链接的送货信息一定是假的。",
+      "Scam: 它没有写您的名字，所以一定是骗局。"
+    ],
+    "correct_index": 0,
+    "red_flags": [],
+    "explanation": "它只是通知您订单已送到，链接也和 QuickBox 的真正网站一致。没有要求您做任何事。",
+    "lang": "zh"
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "is_this_you_video",
+    "difficulty": "easy",
+    "brand_name": "FriendSphere",
+    "official_domain": "friendsphere.example",
+    "message_text": "嘿，这个视频里的人是你吗？？😮 friendsphere-video.example/watch（需要登录才能观看）",
+    "options": [
+      "Scam: 这个链接不是 friendsphere.example，而且要您登录。",
+      "Scam: 朋友从来不会在社交媒体上互相发视频。",
+      "Legitimate: 它来自朋友的账户，所以链接是安全的。",
+      "Legitimate: 观看视频需要登录，所以这是正常的。"
+    ],
+    "correct_index": 0,
+    "red_flags": [
+      "相似的假链接",
+      "要您登录"
+    ],
+    "explanation": "这个假的登录页面会偷走您的密码。您朋友的账户可能被黑客入侵了。请用别的方法联系他们。",
+    "lang": "zh"
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "friend_money_request",
+    "difficulty": "easy",
+    "brand_name": "Chirply",
+    "official_domain": "chirply.example",
+    "message_text": "Chirply 来自您朋友 Mei 的信息：我被困在国外，钱包也丢了！请买一张$100的礼品卡，把密码发给我。不要打电话，我的手机坏了。",
+    "options": [
+      "Scam: 朋友从来不会在 Chirply 上互相发信息。",
+      "Legitimate: 它来自您朋友的账户，所以一定真的是 Mei。",
+      "Scam: 它要礼品卡密码，还不让您打电话查证。",
+      "Legitimate: 钱包会丢，所以尽快帮忙才是善良。"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "索取礼品卡",
+      "不让您查证"
+    ],
+    "explanation": "骗子盗用账户后，会向朋友要礼品卡。在做任何事之前，请先用 Mei 平时的号码打电话给她。",
+    "lang": "zh"
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "fake_giveaway",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "BazaarHub 赠品活动！🎁 分享这个帖子并到 bazaarhub-gifts.example 支付$5运费，就能得到免费手机！",
+    "options": [
+      "Scam: 商店从来不会在社交媒体上办赠品活动。",
+      "Legitimate: 为了免费手机，$5是很小的代价。",
+      "Legitimate: 帖子用了 BazaarHub 的名字和礼物表情符号。",
+      "Scam: 免费奖品还要收费，而且付款的链接不是 bazaarhub.example。"
+    ],
+    "correct_index": 3,
+    "red_flags": [
+      "先付钱才能得奖",
+      "相似的假链接"
+    ],
+    "explanation": "真正的免费礼物不会要您付钱。这个链接也不是 BazaarHub 的真正网站。",
+    "lang": "zh"
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "fake_support",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "Harbor Bank 客服在此👋 我们看到您的投诉。请在这个聊天里把您的银行卡号码和密码（PIN）发给我们，我们才能处理。",
+    "options": [
+      "Scam: 银行从来不会在社交媒体上回复投诉。",
+      "Scam: 真正的客服绝不会要您的银行卡号码和密码（PIN）。",
+      "Legitimate: 它回复了您的投诉，所以一定是银行。",
+      "Legitimate: 友善的挥手表情符号说明这是真正的客服团队。"
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "索取密码（PIN）"
+    ],
+    "explanation": "没有真正的银行会要您的密码（PIN）。假客服账户会留意投诉，然后主动给人发信息。",
+    "lang": "zh"
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "fake_login_page",
+    "difficulty": "easy",
+    "brand_name": "Chirply",
+    "official_domain": "chirply.example",
+    "message_text": "Chirply 安全中心：您的账户今天将被关闭。请到 chirply-verify.example 登录以保留账户。",
+    "options": [
+      "Scam: Chirply 从来不会给用户发任何信息。",
+      "Scam: 这个链接不是 chirply.example，而且威胁要关闭您的账户。",
+      "Legitimate: 安全团队在有问题时会提醒您。",
+      "Legitimate: 它给您保留账户的办法，所以很有帮助。"
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "相似的假链接",
+      "威胁"
+    ],
+    "explanation": "这个登录链接是 Chirply 网址的假冒版本。请自己打开 Chirply 应用程序查看您的账户。",
+    "lang": "zh"
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "account_takeover_phish",
+    "difficulty": "easy",
+    "brand_name": "FriendSphere",
+    "official_domain": "friendsphere.example",
+    "message_text": "您的朋友 Ali：请帮我在比赛中投票！请在这里用您的 FriendSphere 账户登录：friendsphere-vote.example",
+    "options": [
+      "Scam: 人们从来不会请朋友在网上为比赛投票。",
+      "Legitimate: Ali 是您的朋友，所以他发的链接一定安全。",
+      "Scam: 它要您在不是 friendsphere.example 的网站登录。",
+      "Legitimate: 为朋友投票无害又快捷。"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "相似的假链接",
+      "要您登录"
+    ],
+    "explanation": "假的“帮我投票”页面会偷走您的登录资料，然后用您的账户给您的朋友发信息。请用别的方法向 Ali 查证。",
+    "lang": "zh"
+  },
+  {
+    "category": "social_media",
+    "kind": "legit",
+    "scam_subtype": "official_announcement",
+    "difficulty": "easy",
+    "brand_name": "Chirply",
+    "official_domain": "chirply.example",
+    "message_text": "Chirply：我们新增了深色模式！请到“设置”，再点“显示”来开启。详情请见 chirply.example/news",
+    "options": [
+      "Legitimate: 它分享新闻，没有要求任何东西，链接也在 chirply.example 上。",
+      "Legitimate: 所有介绍新功能的帖子都可以信任。",
+      "Scam: 应用程序从来不会发布新功能的帖子。",
+      "Scam: 叫您打开“设置”是偷走账户的把戏。"
+    ],
+    "correct_index": 0,
+    "red_flags": [],
+    "explanation": "它只是分享新闻，链接和 Chirply 的真正网站一致，也没有要求任何东西。",
+    "lang": "zh"
+  },
+  {
+    "category": "social_media",
+    "kind": "legit",
+    "scam_subtype": "security_tip_post",
+    "difficulty": "easy",
+    "brand_name": "FriendSphere",
+    "official_domain": "friendsphere.example",
+    "message_text": "FriendSphere 小贴士：请在“设置”里开启两步验证登录，让您的账户更安全。我们绝不会在信息里向您要密码。",
+    "options": [
+      "Legitimate: 提到安全的帖子一定来自真正的应用程序。",
+      "Scam: 安全小贴士是让您信任骗子的把戏。",
+      "Scam: 叫您更改设置，表示有黑客在背后。",
+      "Legitimate: 它给的是安全小贴士，没有要求您任何东西。"
+    ],
+    "correct_index": 3,
+    "red_flags": [],
+    "explanation": "这是一个有用的小贴士，没有链接，也没有索取您的资料。",
+    "lang": "zh"
+  },
+  {
+    "category": "social_media",
+    "kind": "legit",
+    "scam_subtype": "promo_post_no_login",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "BazaarHub：年终大促销十二月1日开始，最高减价30%。请在 BazaarHub 应用程序或 bazaarhub.example 选购。无需注册。",
+    "options": [
+      "Legitimate: 有大折扣的促销帖子一定是真的。",
+      "Legitimate: 它介绍促销活动，链接在 bazaarhub.example，也不要任何资料。",
+      "Scam: 商店从来不会在社交媒体上宣布促销。",
+      "Scam: 30%的折扣好得不真实。"
+    ],
+    "correct_index": 1,
+    "red_flags": [],
+    "explanation": "它引导您去官方应用程序或网站，也没有要求任何东西。这是一个正常的促销帖子。",
+    "lang": "zh"
+  },
+  {
+    "category": "social_media",
+    "kind": "legit",
+    "scam_subtype": "official_announcement",
+    "difficulty": "easy",
+    "brand_name": "Horizon Mobile",
+    "official_domain": "horizonmobile.example",
+    "message_text": "Horizon Mobile：我们的应用程序将在四月5日凌晨1点至3点停机更新。无需任何操作。感谢您的耐心。",
+    "options": [
+      "Legitimate: 结尾礼貌地道谢，证明它是真的。",
+      "Scam: 公司从来不会告诉客户应用程序要更新。",
+      "Legitimate: 它通知更新消息，没有链接，也没有要求。",
+      "Scam: 说“无需任何操作”是让您放松警惕的把戏。"
+    ],
+    "correct_index": 2,
+    "red_flags": [],
+    "explanation": "它只是通知您更新的事。没有链接，您也不需要做任何事。",
+    "lang": "zh"
+  },
+  {
+    "category": "email",
+    "kind": "scam",
+    "scam_subtype": "fake_invoice",
+    "difficulty": "easy",
+    "brand_name": "Northgate Logistics",
+    "official_domain": "northgatelogistics.example",
+    "message_text": "From: accounts@northgate-billing.example\nSubject: 未付发票\n\n您好，您的发票 #4471（$820）已逾期。请今天到 northgate-billing.example/pay 付款，以免被收滞纳金。",
+    "options": [
+      "Scam: 公司从来不会用电子邮件发送发票。",
+      "Scam: 发件人和链接都不是 northgatelogistics.example，而且催您马上付款。",
+      "Legitimate: 它有发票号码，所以一定是真的。",
+      "Legitimate: 收滞纳金是正常的，所以今天付款比较明智。"
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "相似的假发件人",
+      "催促付款"
+    ],
+    "explanation": "这封电子邮件和链接用的是公司网址的假冒版本。请用您早已知道的联络方式向公司查证发票。",
+    "lang": "zh"
+  },
+  {
+    "category": "email",
+    "kind": "scam",
+    "scam_subtype": "verify_account",
+    "difficulty": "easy",
+    "brand_name": "Maple Savings",
+    "official_domain": "maplesavings.example",
+    "message_text": "From: alerts@maple-savings-help.example\nSubject: 请验证您的账户\n\n亲爱的客户，我们需要核对您的资料。请在24小时内点击 maple-savings-help.example/verify 并输入您的密码。",
+    "options": [
+      "Scam: 银行从来不会就任何事情给客户发电子邮件。",
+      "Legitimate: 银行偶尔会核对资料，所以这是正常的。",
+      "Legitimate: 给您24小时，说明它没有催促您。",
+      "Scam: 这个链接不是 maplesavings.example，而且要您输入密码。"
+    ],
+    "correct_index": 3,
+    "red_flags": [
+      "相似的假链接",
+      "索取密码"
+    ],
+    "explanation": "银行绝不会用电子邮件要您的密码，而且这个链接不是银行的真正网站。",
+    "lang": "zh"
+  },
+  {
+    "category": "email",
+    "kind": "scam",
+    "scam_subtype": "fake_prize",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "From: rewards@bazaarhub-winner.example\nSubject: 您中奖了！\n\n恭喜！您赢得$1,000的 BazaarHub 礼券。请回复您的全名、地址和银行账号来领取。",
+    "options": [
+      "Scam: 它说您赢得大奖，还要您的银行账号。",
+      "Scam: 商店从来不会送礼券给客户。",
+      "Legitimate: 它为礼券用了 BazaarHub 的名字，所以是真的。",
+      "Legitimate: 他们需要您的地址才能把礼券寄给您。"
+    ],
+    "correct_index": 0,
+    "red_flags": [
+      "意外的奖品",
+      "索取银行资料"
+    ],
+    "explanation": "真正的奖品不需要您的银行账号。发件人也不是 BazaarHub 的真正地址。",
+    "lang": "zh"
+  },
+  {
+    "category": "email",
+    "kind": "scam",
+    "scam_subtype": "boss_impersonation",
+    "difficulty": "easy",
+    "brand_name": "Northgate Logistics",
+    "official_domain": "northgatelogistics.example",
+    "message_text": "From: David Lim <david.lim.ceo@northgate-ceo.example>\nSubject: 紧急帮忙\n\n您好，我正在开会。请买5张面值$100的礼品卡，然后用电子邮件把密码发给我。我以后会还您钱。",
+    "options": [
+      "Scam: 老板开会时从来不会给员工发电子邮件。",
+      "Legitimate: 它来自您的老板，所以您应该快点照做。",
+      "Scam: 它要礼品卡密码，而且发件地址不是 northgatelogistics.example。",
+      "Legitimate: 他答应会还钱，所以您不会亏钱。"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "索取礼品卡",
+      "相似的假发件人"
+    ],
+    "explanation": "骗子假扮老板，要您买礼品卡。请先当面或打电话向老板确认。",
+    "lang": "zh"
+  },
+  {
+    "category": "email",
+    "kind": "scam",
+    "scam_subtype": "unexpected_attachment",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "From: notice@swiftparcel-docs.example\nSubject: 派送失败\n\n我们无法派送您的包裹。请打开附件的压缩文件，并打印里面的标签来领取包裹。",
+    "options": [
+      "Scam: 快递公司从来不会告诉您派送失败。",
+      "Scam: 发件人不是 swiftparcel.example，而且要您打开压缩文件。",
+      "Legitimate: 打印标签是包裹的正常步骤。",
+      "Legitimate: 压缩文件只是比较小的文件，所以是安全的。"
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "意外的附件",
+      "相似的假发件人"
+    ],
+    "explanation": "意外收到的附件可能藏有有害软件。发件人不是 SwiftParcel 的真正地址，所以不要打开。",
+    "lang": "zh"
+  },
+  {
+    "category": "email",
+    "kind": "scam",
+    "scam_subtype": "lookalike_sender",
+    "difficulty": "easy",
+    "brand_name": "Lion Trust Bank",
+    "official_domain": "liontrustbank.example",
+    "message_text": "From: service@liontrustbnak.example\nSubject: 新增收款人\n\n您的账户新增了一位收款人。如果不是您本人操作，请到 liontrustbnak.example 登录取消。",
+    "options": [
+      "Scam: 银行从来不会告诉您新增了收款人。",
+      "Legitimate: 它让您取消收款人，说明银行很关心您。",
+      "Legitimate: 银行名字拼得差不多对，已经够接近了。",
+      "Scam: “liontrustbnak”把两个字母调换了，所以不是 liontrustbank.example。"
+    ],
+    "correct_index": 3,
+    "red_flags": [
+      "相似的假发件人",
+      "相似的假链接"
+    ],
+    "explanation": "请仔细看：“bnak”不是“bank”。请自己打开银行的应用程序，不要用这个链接。",
+    "lang": "zh"
+  },
+  {
+    "category": "email",
+    "kind": "legit",
+    "scam_subtype": "monthly_statement",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "From: statements@harborbank.example\nSubject: 您的三月结单已备妥\n\n您好 Tan Wei，您的三月结单已备妥。请打开 Harbor Bank 应用程序查看。我们绝不会用电子邮件向您要密码（PIN）。",
+    "options": [
+      "Legitimate: 它来自 harborbank.example，并叫您自己使用应用程序。",
+      "Legitimate: 每一封写着您名字的电子邮件都是真的。",
+      "Scam: 银行从来不会发结单的电子邮件。",
+      "Scam: 叫您使用应用程序是偷走您登录资料的把戏。"
+    ],
+    "correct_index": 0,
+    "red_flags": [],
+    "explanation": "发件人和银行的真正网站一致，没有链接，也没有要求任何东西。",
+    "lang": "zh"
+  },
+  {
+    "category": "email",
+    "kind": "legit",
+    "scam_subtype": "order_confirmation",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "From: orders@bazaarhub.example\nSubject: 订单 #20931 已确认\n\n谢谢您订购1个水瓶（$12）。3天后送到。请到 bazaarhub.example/orders 追踪。",
+    "options": [
+      "Legitimate: 所有有订单号码的订单电子邮件都是真的。",
+      "Scam: 商店从来不会发订单电子邮件。",
+      "Legitimate: 它和 bazaarhub.example 一致，也没有要求付款或资料。",
+      "Scam: 电子邮件里的追踪链接一定是假的。"
+    ],
+    "correct_index": 2,
+    "red_flags": [],
+    "explanation": "发件人和链接都和 BazaarHub 的真正网站一致，而且只是确认您自己下的订单。",
+    "lang": "zh"
+  },
+  {
+    "category": "email",
+    "kind": "legit",
+    "scam_subtype": "requested_password_reset",
+    "difficulty": "easy",
+    "brand_name": "Chirply",
+    "official_domain": "chirply.example",
+    "message_text": "From: no-reply@chirply.example\nSubject: 重设您的密码\n\n您要求重设密码。请在1小时内使用这个链接：chirply.example/reset。如果不是您要求的，请忽略这封电子邮件。",
+    "options": [
+      "Legitimate: 任何重设密码的电子邮件都可以放心点击。",
+      "Legitimate: 这是您自己要求的，而且链接在 chirply.example 上。",
+      "Scam: 1小时的时限一定表示这是骗局。",
+      "Scam: 应用程序从来不会让您用电子邮件重设密码。"
+    ],
+    "correct_index": 1,
+    "red_flags": [],
+    "explanation": "这是您自己要求的重设，链接和 Chirply 的真正网站一致。如果不是您要求的，直接忽略就好。",
+    "lang": "zh"
+  },
+  {
+    "category": "email",
+    "kind": "legit",
+    "scam_subtype": "hr_announcement",
+    "difficulty": "easy",
+    "brand_name": "Northgate Logistics",
+    "official_domain": "northgatelogistics.example",
+    "message_text": "From: hr@northgatelogistics.example\nSubject: 十二月25日办公室休息\n\n各位同事好，办公室将在十二月25日因圣诞节休息。祝大家假期愉快！",
+    "options": [
+      "Legitimate: 它来自 northgatelogistics.example，只是分享消息。",
+      "Legitimate: 关于假期的电子邮件一定是真的。",
+      "Scam: 人力资源部从来不会一次给所有员工发电子邮件。",
+      "Scam: 它没有链接，所以一定在隐瞒什么。"
+    ],
+    "correct_index": 0,
+    "red_flags": [],
+    "explanation": "发件人和公司的真正地址一致，只是分享消息，没有要求您做任何事。",
+    "lang": "zh"
+  }
+]

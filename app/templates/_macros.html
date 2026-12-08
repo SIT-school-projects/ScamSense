@@ -3,7 +3,7 @@
 {% macro question_card(brand, domain, message) -%}
 <article class="qcard">
   <p class="qcard__brand">{{ brand }}</p>
-  <p class="domain">Official domain: {{ domain }}</p>
+  <p class="domain">{{ t("question.official_domain", domain=domain) }}</p>
   <p class="message">{{ message }}</p>
 </article>
 {%- endmacro %}

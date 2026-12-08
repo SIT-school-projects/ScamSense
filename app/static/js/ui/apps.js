@@ -5,8 +5,9 @@
 // of text goes in through el(), never as an HTML string.
 import { el, clear, announce } from "./dom.js";
 import { messageView } from "./message.js";
-import { APP_KINDS, handleOf, initialOf } from "../lib/apps.js";
+import { APP_KINDS, handleOf, initialOf, optionText } from "../lib/apps.js";
 import { subjectOf } from "../lib/message.js";
+import { t } from "../lib/i18n.js";
 
 let shellCounter = 0;
 let radioCounter = 0;
@@ -30,11 +31,11 @@ function textOf(content) {
 
 function senderOf(name) {
   const s = String(name ?? "").trim();
-  return s || "Unknown sender";
+  return s || t("msg.unknown_sender");
 }
 
 function domainLine(domain) {
-  return domain ? el("p", { class: "domain" }, `Official domain: ${domain}`) : null;
+  return domain ? el("p", { class: "domain" }, t("question.official_domain", { domain })) : null;
 }
 
 // Bubble body for messages/social: the text plus an optional domain line.
@@ -52,17 +53,17 @@ function messageBody(content, domain) {
  */
 export function replyCards({ name, legend, options, disabled = false, chosen = null, correct = null } = {}) {
   const group = name || `reply-${++radioCounter}`;
-  const fieldset = el("fieldset", { class: "reply-cards" }, el("legend", {}, legend || "Choose your reply"));
+  const fieldset = el("fieldset", { class: "reply-cards" }, el("legend", {}, legend || t("option.choose_reply")));
   (Array.isArray(options) ? options : []).forEach((text, index) => {
     const classes = ["reply-card"];
     const tags = [];
     if (correct !== null && index === correct) {
       classes.push("option--correct");
-      tags.push(el("span", { class: "option__tag" }, "✓ Correct answer"));
+      tags.push(el("span", { class: "option__tag" }, t("option.correct_tag")));
     }
     if (chosen !== null && index === chosen) {
       classes.push("option--chosen");
-      tags.push(el("span", { class: "option__tag" }, "Your answer"));
+      tags.push(el("span", { class: "option__tag" }, t("option.your_answer_tag")));
     }
     const input = el("input", {
       type: "radio",
@@ -71,7 +72,7 @@ export function replyCards({ name, legend, options, disabled = false, chosen = n
       disabled: Boolean(disabled),
       checked: chosen !== null && index === chosen,
     });
-    fieldset.appendChild(el("label", { class: classes }, input, el("span", {}, text), tags));
+    fieldset.appendChild(el("label", { class: classes }, input, el("span", {}, optionText(text)), tags));
   });
   return fieldset;
 }
@@ -92,7 +93,7 @@ export function createShell({ kind, title } = {}) {
   const root = el(
     "div",
     { class: ["app", `app--${appKindName}`], "data-view": plain ? null : "list" },
-    plain ? null : el("nav", { class: "app__list", "aria-label": title || "Conversations" }, list),
+    plain ? null : el("nav", { class: "app__list", "aria-label": title || t("msg.conversations") }, list),
     pane,
   );
 
@@ -117,10 +118,10 @@ export function createShell({ kind, title } = {}) {
       const ok = answered === "correct";
       conv.badge.classList.add(ok ? "app__badge--ok" : "app__badge--bad");
       conv.badge.appendChild(document.createTextNode(ok ? "✓" : "✗"));
-      hidden = `, answered ${answered}`;
+      hidden = ok ? t("msg.state_correct") : t("msg.state_incorrect");
     } else if (unread > 0) {
       if (!mail) conv.badge.appendChild(document.createTextNode(String(unread)));
-      hidden = `, ${unread} unread`;
+      hidden = t("msg.state_unread", { n: unread });
     }
     conv.dot.hidden = !(mail && unread > 0 && !answered);
     conv.button.classList.toggle("app__conv--unread", unread > 0);
@@ -146,7 +147,7 @@ export function createShell({ kind, title } = {}) {
             {
               type: "button",
               class: "app__back",
-              "aria-label": "Back to conversations",
+              "aria-label": t("msg.back_to_list"),
               on: { click: back },
             },
             el("span", { "aria-hidden": "true" }, "‹"),
@@ -218,12 +219,12 @@ export function createShell({ kind, title } = {}) {
             el(
               "dl",
               {},
-              el("dt", {}, "From"),
+              el("dt", {}, t("msg.from")),
               el("dd", {}, fromText),
-              el("dt", {}, "To"),
-              el("dd", {}, "you"),
-              el("dt", {}, "Subject"),
-              el("dd", {}, subject || conv.subject || "(no subject)"),
+              el("dt", {}, t("msg.to")),
+              el("dd", {}, t("msg.to_you")),
+              el("dt", {}, t("msg.subject")),
+              el("dd", {}, subject || conv.subject || t("msg.no_subject")),
             ),
             domainLine(domain),
             el("div", { class: "mail__body" }, opts.strong ? el("strong", {}, body) : body),
@@ -244,9 +245,9 @@ export function createShell({ kind, title } = {}) {
       outgoing(content) {
         let node;
         if (mail) {
-          node = el("blockquote", { class: "mail__reply" }, el("p", {}, el("strong", {}, "You")), el("div", {}, content));
+          node = el("blockquote", { class: "mail__reply" }, el("p", {}, el("strong", {}, t("msg.you"))), el("div", {}, content));
         } else if (plain) {
-          node = el("p", { class: "qcard__answer" }, "Your answer: ", content);
+          node = el("p", { class: "qcard__answer" }, t("option.your_answer_line", { text: textOf(content) }));
         } else {
           node = el("div", { class: ["bubble", "bubble--out"] }, content);
         }
@@ -323,7 +324,7 @@ export function createShell({ kind, title } = {}) {
     addConversation({ id, name, avatar, description, preview, subject, unread = 0 } = {}) {
       const key = String(id);
       if (convs.has(key)) throw new Error(`createShell: duplicate conversation "${key}"`);
-      const displayName = String(name ?? "").trim() || "Unknown sender";
+      const displayName = String(name ?? "").trim() || t("msg.unknown_sender");
       const conv = {
         id: key,
         domId: key.replace(/[^A-Za-z0-9_-]/g, "_"),
@@ -374,7 +375,7 @@ export function createShell({ kind, title } = {}) {
         setText(conv.subjectEl, conv.subject);
       }
       if (name !== undefined) {
-        conv.name = String(name ?? "").trim() || "Unknown sender";
+        conv.name = String(name ?? "").trim() || t("msg.unknown_sender");
         conv.avatar = initialOf(conv.name);
         const { heading, avatar, info, profile } = conv.thread.parts;
         setText(conv.nameEl, conv.name);

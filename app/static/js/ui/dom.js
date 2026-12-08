@@ -1,6 +1,8 @@
 // Safe DOM helpers. Every piece of text is inserted as a text node or via
 // textContent. There is deliberately no way to pass an HTML string.
 
+import { t } from "../lib/i18n.js";
+
 // Properties set directly on the element rather than via setAttribute.
 const PROPS = new Set(["value", "checked", "disabled"]);
 
@@ -75,7 +77,7 @@ export function showError(container, text, retry) {
     { class: "error-box", role: "alert" },
     el("p", {}, text),
     typeof retry === "function"
-      ? el("button", { type: "button", on: { click: () => retry() } }, "Try again")
+      ? el("button", { type: "button", on: { click: () => retry() } }, t("common.try_again"))
       : null,
   );
   clear(container);

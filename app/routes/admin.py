@@ -170,7 +170,8 @@ def admin_generate(
         raise HTTPException(422, "difficulty must be easy, medium or hard")
 
     # Pass the stored messages so the near-duplicate rule works here too, as it does in generate_pool.
-    texts_q = select(Question.message_text)
+    # This page always generates English, so compare only with English questions.
+    texts_q = select(Question.message_text).where(Question.lang == "en")
     if body.category is not None:
         texts_q = texts_q.where(Question.category == body.category)
     trace = pipeline.run_pipeline(

@@ -1,14 +1,16 @@
 // Display theme cycle for the browser toolbar. Pure module: no DOM access, so it can run in Node tests.
 
+import { t } from "./i18n.js";
+
 /** Theme keys in cycle order. Must match THEMES in app/routes/pages.py. */
 export const THEMES = ["system", "light", "dark", "contrast"];
 
-/** Display labels. Must match the labels in THEMES in app/routes/pages.py. */
+/** Display labels in the page language (getters, read each time). */
 export const THEME_LABELS = {
-  system: "System",
-  light: "Light",
-  dark: "Dark",
-  contrast: "High contrast",
+  get system() { return t("theme.system"); },
+  get light() { return t("theme.light"); },
+  get dark() { return t("theme.dark"); },
+  get contrast() { return t("theme.contrast"); },
 };
 
 /**

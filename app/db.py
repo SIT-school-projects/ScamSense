@@ -76,6 +76,7 @@ class Question(Base):
     checker_agrees: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
     # 'approved' (pool) | 'rejected' | 'flagged' | 'live' (made for one learner's test, never reused)
     status: Mapped[str] = mapped_column(String(10), default="approved", index=True)
+    lang: Mapped[str] = mapped_column(String(8), default="en", server_default="en", index=True)  # en|zh|ms|ta
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
@@ -101,6 +102,7 @@ class TestAttempt(Base):
     answers: Mapped[list | None] = mapped_column(JSON, nullable=True)
     score: Mapped[int | None] = mapped_column(Integer, nullable=True)
     total: Mapped[int] = mapped_column(Integer)
+    lang: Mapped[str] = mapped_column(String(8), default="en", server_default="en")  # language of this test
     passed: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
@@ -162,3 +164,6 @@ def init_db() -> None:
     Base.metadata.create_all(engine)
     with engine.begin() as conn:  # create_all never alters an existing table
         conn.execute(text("ALTER TABLE test_attempts ADD COLUMN IF NOT EXISTS kinds JSON"))
+        conn.execute(text("ALTER TABLE questions ADD COLUMN IF NOT EXISTS lang VARCHAR(8) NOT NULL DEFAULT 'en'"))
+        conn.execute(text("ALTER TABLE test_attempts ADD COLUMN IF NOT EXISTS lang VARCHAR(8) NOT NULL DEFAULT 'en'"))
+        conn.execute(text("CREATE INDEX IF NOT EXISTS ix_questions_lang ON questions (lang)"))

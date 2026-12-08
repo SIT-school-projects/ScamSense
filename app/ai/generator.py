@@ -3,7 +3,7 @@ import json
 import random
 
 from app import config
-from app.ai import prompts
+from app.ai import prompts, validators
 from app.ai.llm import complete
 
 BRANDS = {
@@ -116,7 +116,8 @@ class GenerationError(RuntimeError):
         self.raw = raw
 
 
-def build_recipe(category: str | None = None, difficulty: str | None = None, kind: str | None = None) -> dict:
+def build_recipe(category: str | None = None, difficulty: str | None = None, kind: str | None = None,
+                 lang: str = "en") -> dict:
     category = category or random.choice(config.MCQ_CATEGORIES)
     if category not in SUBTYPES:
         raise ValueError(f"No recipes for category {category!r}")
@@ -133,17 +134,45 @@ def build_recipe(category: str | None = None, difficulty: str | None = None, kin
         "official_domain": official_domain,
         "red_flags": random.sample(traits, random.randint(1, 2)),  # 1-2 per question (8 Dec)
         "persona": random.choice(PERSONAS),
+        "lang": lang,
     }
+
+
+_VERDICT_PREFIX = {"scam": validators.SCAM_PREFIX, "legit": validators.LEGIT_PREFIX,
+                   "legitimate": validators.LEGIT_PREFIX}
+
+
+def normalize_options(options):
+    """Turn the model's [{"verdict": "scam"|"legit", "reason": "..."}] into the stored strings
+    "Scam: <reason>" / "Legitimate: <reason>". Plain strings (the old format) pass through, and
+    anything else is left for the validators to reject. The prefix is structural and stays English."""
+    if not isinstance(options, list):
+        return options
+    out = []
+    for opt in options:
+        if isinstance(opt, dict):
+            prefix = _VERDICT_PREFIX.get(str(opt.get("verdict", "")).strip().lower())
+            reason = opt.get("reason")
+            if prefix is None or not isinstance(reason, str):
+                out.append(opt)  # not a string, so "every option must be a string" fails it
+            else:
+                out.append(prefix + reason.strip())
+        else:
+            out.append(opt)
+    return out
 
 
 def generate(recipe: dict) -> dict:
     """Call the generator model; return the full Question JSON (section 6). Raises GenerationError."""
+    lang = recipe.get("lang") or "en"
     user = prompts.GENERATOR_USER.format(
         category=recipe["category"], kind=recipe["kind"], subtype=recipe["scam_subtype"],
         subtype_description=SUBTYPE_DESCRIPTIONS[recipe["scam_subtype"]],
         difficulty=recipe["difficulty"], brand_name=recipe["brand_name"],
         official_domain=recipe["official_domain"], flags=", ".join(recipe["red_flags"]),
-        persona=recipe["persona"], length_hint=prompts.LENGTH_HINTS[recipe["category"]],
+        persona=recipe["persona"],
+        length_hint=prompts.length_hint(recipe["category"], validators.profile(lang)["length_factor"]),
+        option_limit=validators.profile(lang)["option_limit"], language_block=prompts.language_block(lang),
     )
     raw = complete(prompts.GENERATOR_SYSTEM, user, config.LLM_MODEL_GENERATE)
     try:
@@ -153,12 +182,16 @@ def generate(recipe: dict) -> dict:
     if not isinstance(body, dict):
         raise GenerationError("generator returned JSON that is not an object", raw)
 
+    if "options" in body:
+        body["options"] = normalize_options(body["options"])
+
     # The recipe owns these fields; the model only writes the content.
     return {
         "category": recipe["category"],
         "kind": recipe["kind"],
         "scam_subtype": recipe["scam_subtype"],
         "difficulty": recipe["difficulty"],
+        "lang": lang,
         **body,
         "generator_model": config.LLM_MODEL_GENERATE,
     }

@@ -1,7 +1,8 @@
-"""Load data/backup_questions.json into the questions table as approved questions.
+﻿"""Load data/backup_questions.json into the questions table as approved questions.
 
 Run:  python -m scripts.seed_backup
-Safe to re-run: a question already stored (same category + message_text) is skipped.
+Loads the English file and data/backup_questions.<lang>.json for zh, ms and ta (items get Question.lang).
+Safe to re-run: a question already stored (same lang + category + message_text) is skipped.
 Each item uses the Question JSON shape from SPEC.md section 6.
 """
 import json
@@ -11,7 +12,9 @@ from sqlalchemy import select
 
 from app.db import Question, get_session_factory, init_db
 
-BACKUP_FILE = Path(__file__).resolve().parent.parent / "data" / "backup_questions.json"
+DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+BACKUP_FILE = DATA_DIR / "backup_questions.json"
+LANG_FILES = {"en": BACKUP_FILE, **{lang: DATA_DIR / f"backup_questions.{lang}.json" for lang in ("zh", "ms", "ta")}}
 REQUIRED = ("category", "kind", "brand_name", "official_domain", "message_text", "options", "correct_index", "explanation")
 
 
@@ -27,43 +30,63 @@ def check(item: dict) -> str | None:
     return None
 
 
-def main() -> None:
-    items = json.loads(BACKUP_FILE.read_text(encoding="utf-8"))
-    init_db()
+def load_items() -> list[dict]:
+    """Every backup item with its language set ("en" for the English file)."""
+    items = []
+    for lang, path in LANG_FILES.items():
+        if not path.exists():
+            continue
+        for item in json.loads(path.read_text(encoding="utf-8")):
+            items.append({**item, "lang": lang})
+    return items
+
+
+def seed(db, items: list[dict]) -> tuple[int, int]:
+    """Add the items not stored yet. Returns (added, skipped). The caller commits."""
     added = skipped = 0
+    for item in items:
+        problem = check(item)
+        if problem:
+            print(f"Skipping an item: {problem}")
+            skipped += 1
+            continue
+        exists = db.scalar(
+            select(Question.id).where(
+                Question.lang == item["lang"],
+                Question.category == item["category"],
+                Question.message_text == item["message_text"],
+            )
+        )
+        if exists:
+            skipped += 1
+            continue
+        db.add(
+            Question(
+                lang=item["lang"],
+                category=item["category"],
+                kind=item["kind"],
+                scam_subtype=item.get("scam_subtype"),
+                brand_name=item["brand_name"],
+                official_domain=item["official_domain"],
+                message_text=item["message_text"],
+                options=item["options"],
+                correct_index=item["correct_index"],
+                red_flags=item.get("red_flags", []),
+                explanation=item["explanation"],
+                difficulty=item.get("difficulty", "medium"),
+                generator_model="backup",
+                status="approved",
+            )
+        )
+        added += 1
+    return added, skipped
+
+
+def main() -> None:
+    items = load_items()
+    init_db()
     with get_session_factory()() as db:
-        for item in items:
-            problem = check(item)
-            if problem:
-                print(f"Skipping an item: {problem}")
-                skipped += 1
-                continue
-            exists = db.scalar(
-                select(Question.id).where(
-                    Question.category == item["category"], Question.message_text == item["message_text"]
-                )
-            )
-            if exists:
-                skipped += 1
-                continue
-            db.add(
-                Question(
-                    category=item["category"],
-                    kind=item["kind"],
-                    scam_subtype=item.get("scam_subtype"),
-                    brand_name=item["brand_name"],
-                    official_domain=item["official_domain"],
-                    message_text=item["message_text"],
-                    options=item["options"],
-                    correct_index=item["correct_index"],
-                    red_flags=item.get("red_flags", []),
-                    explanation=item["explanation"],
-                    difficulty=item.get("difficulty", "medium"),
-                    generator_model="backup",
-                    status="approved",
-                )
-            )
-            added += 1
+        added, skipped = seed(db, items)
         db.commit()
     print(f"Added {added}, skipped {skipped}.")
 

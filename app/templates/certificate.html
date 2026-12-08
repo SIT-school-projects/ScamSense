@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Certificate · ScamSense{% endblock %}
+{% block title %}{{ t("nav.certificate") }} · {{ t("brand.name") }}{% endblock %}
 {% block page_id %}certificate{% endblock %}
 {% block content %}
-<h1 id="certificate-heading">Your certificate</h1>
-<p>This certificate is proof of training completion. It shows that you finished every training module and passed each category's test.</p>
+<h2 id="certificate-heading" class="visually-hidden">{{ t("cert.h1") }}</h2>
+<p>{{ t("cert.intro") }}</p>
 <div id="certificate" class="stack">
-  <p class="muted">Loading your certificate…</p>
+  <p class="muted">{{ t("cert.loading") }}</p>
 </div>
 {% endblock %}
 {% block scripts %}{{ super() }}

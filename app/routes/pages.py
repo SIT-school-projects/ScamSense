@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 from app.auth import optional_user as current_user_optional
 from app.config import CALL_CATEGORY, ENABLED_CATEGORIES, VERIFY_RATE_LIMIT
 from app.db import get_db
+from app.i18n import LANGS, jinja_client_catalog, jinja_t, lang_of, page_lang, translate
 from app.limiter import limiter
 from app.routes.certificates import verify_data
 
@@ -82,6 +83,11 @@ def theme_of(request: Request | None) -> str:
 
 templates.env.globals["theme_of"] = theme_of
 templates.env.globals["THEMES"] = THEMES
+templates.env.globals["lang_of"] = lang_of
+templates.env.globals["LANGS"] = LANGS
+templates.env.globals["t"] = jinja_t
+templates.env.globals["page_lang"] = page_lang
+templates.env.globals["client_catalog"] = jinja_client_catalog
 
 router = APIRouter()
 
@@ -101,10 +107,23 @@ def home_for(user) -> str:
     return "/admin" if role_of(user) == "admin" else "/dashboard"
 
 
+DEVICE_BY_CATEGORY = {"sms": "tablet", "social_media": "tablet"}
+
+
+def device_for(category: str | None) -> str:
+    return DEVICE_BY_CATEGORY.get(category or "", "browser")
+
+
 def render(request: Request, template: str, user, status_code: int = 200, **ctx) -> HTMLResponse:
+    lang = ctx.get("force_lang") or lang_of(request)
     context = {
+        "layout": "plain",
+        "device": "browser",
+        "page_title": "",
+        "nav_active": "",
         "user": user,
-        "category_names": CATEGORY_NAMES,
+        # Translated for the page language; page scripts also read these (base.html #category-names).
+        "category_names": {k: translate(lang, f"category.{k}") or v for k, v in CATEGORY_NAMES.items()},
         "enabled_categories": list(ENABLED_CATEGORIES),
         "call_category": CALL_CATEGORY,  # the phone call simulator; not a question category
         **ctx,
@@ -140,13 +159,15 @@ def require_admin(request: Request, user) -> RedirectResponse | None:
 
 @router.get("/", response_class=HTMLResponse)
 def index(request: Request, user=CurrentUser):
-    return render(request, "index.html", user)
+    if user is None:
+        return redirect("/login")
+    return redirect(home_for(user))
 
 
 def _guest_page(request: Request, user, template: str):
     if user is not None:
         return redirect(home_for(user))
-    return render(request, template, user)
+    return render(request, template, user, layout="auth")
 
 
 @router.get("/register", response_class=HTMLResponse)
@@ -171,7 +192,9 @@ def verify_page(request: Request, code: str, user=CurrentUser, db: Session = Dep
     if result.get("status") not in ("VALID", "EXPIRED"):
         result = {"status": "NOT FOUND"}
     status_code = 404 if result.get("status") == "NOT FOUND" else 200
-    return render(request, "verify.html", user, status_code=status_code, code=code, result=result)
+    # Always English, to match the English-only certificate PDF (team decision).
+    return render(request, "verify.html", user, status_code=status_code, code=code, result=result,
+                  force_lang="en")
 
 
 # --- Learner pages ---------------------------------------------------------
@@ -179,12 +202,16 @@ def verify_page(request: Request, code: str, user=CurrentUser, db: Session = Dep
 
 @router.get("/dashboard", response_class=HTMLResponse)
 def dashboard_page(request: Request, user=CurrentUser):
-    return require_user(request, user) or render(request, "dashboard.html", user)
+    return require_user(request, user) or render(
+        request, "dashboard.html", user, layout="dash", page_title=translate(lang_of(request), "nav.dashboard"), nav_active="dashboard"
+    )
 
 
 @router.get("/certificate", response_class=HTMLResponse)
 def certificate_page(request: Request, user=CurrentUser):
-    return require_user(request, user) or render(request, "certificate.html", user)
+    return require_user(request, user) or render(
+        request, "certificate.html", user, layout="dash", page_title=translate(lang_of(request), "nav.certificate"), nav_active="certificate"
+    )
 
 
 def _category_page(request: Request, user, category: str, template: str):
@@ -195,7 +222,9 @@ def _category_page(request: Request, user, category: str, template: str):
     if category not in ENABLED_CATEGORIES:
         return render(request, "404.html", user, status_code=404)
     # Training and test pages are drawn inside the browser frame.
-    return render(request, template, user, category=category, browser=True)
+    return render(
+        request, template, user, category=category, browser=True, device=device_for(category)
+    )
 
 
 @router.get("/training/{category}", response_class=HTMLResponse)
@@ -220,9 +249,18 @@ def result_page(request: Request, attempt_id: int, user=CurrentUser):
 
 @router.get("/admin", response_class=HTMLResponse)
 def admin_page(request: Request, user=CurrentUser):
-    return require_admin(request, user) or render(request, "admin.html", user)
+    return require_admin(request, user) or render(
+        request, "admin.html", user, layout="dash", page_title="Admin", nav_active="admin"
+    )
 
 
 @router.get("/admin/generate", response_class=HTMLResponse)
 def admin_generate_page(request: Request, user=CurrentUser):
-    return require_admin(request, user) or render(request, "admin_generate.html", user)
+    return require_admin(request, user) or render(
+        request,
+        "admin_generate.html",
+        user,
+        layout="dash",
+        page_title="Generate live",
+        nav_active="generate",
+    )

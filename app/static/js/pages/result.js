@@ -2,14 +2,15 @@
 // read-only Conversation per question) with report forms (Requirements 11.1–11.13,
 // app-designs Requirement 6).
 import { api, errorText } from "../lib/api.js";
+import { t } from "../lib/i18n.js";
 import { appKind } from "../lib/apps.js";
 import { loginUrl } from "../lib/nav.js";
 import { allPassed, resultView } from "../lib/views.js";
 import { el, clear, announce, showError } from "../ui/dom.js";
 import { createShell } from "../ui/apps.js";
+import { applyDevice } from "../ui/device.js";
 import { displayName } from "../main.js";
 
-const REPORT_SENT_TEXT = "Thanks, your report was sent.";
 const REASON_MAX = 500;
 
 const main = document.getElementById("main");
@@ -26,7 +27,7 @@ function messageWithDashboardLink(text) {
       "div",
       { class: "notice", role: "alert" },
       el("p", {}, text),
-      el("p", {}, el("a", { href: "/dashboard" }, "Back to dashboard")),
+      el("p", {}, el("a", { href: "/dashboard" }, t("common.back_to_dashboard"))),
     ),
   );
   announce(text);
@@ -42,7 +43,7 @@ function reportForm(item, index) {
     rows: "3",
     "aria-describedby": messageId,
   });
-  const send = el("button", { type: "submit", disabled: true }, "Send");
+  const send = el("button", { type: "submit", disabled: true }, t("resultpage.send"));
   const message = el("p", { id: messageId, class: "form-message", "aria-live": "polite" });
   let sent = false;
 
@@ -56,7 +57,7 @@ function reportForm(item, index) {
     el(
       "div",
       { class: "field" },
-      el("label", { for: textareaId }, "What is wrong with this question?"),
+      el("label", { for: textareaId }, t("resultpage.report_label")),
       textarea,
     ),
     el("div", { class: "actions" }, send),
@@ -79,8 +80,9 @@ function reportForm(item, index) {
       sent = true;
       textarea.disabled = true;
       send.disabled = true;
-      message.textContent = REPORT_SENT_TEXT;
-      announce(REPORT_SENT_TEXT);
+      const sentText = t("resultpage.report_sent");
+      message.textContent = sentText;
+      announce(sentText);
       return;
     }
     // 4xx shows the API's detail; network/5xx shows generic text. The form stays usable.
@@ -93,7 +95,7 @@ function reportForm(item, index) {
   return el(
     "details",
     { class: "report" },
-    el("summary", {}, "Report this question"),
+    el("summary", {}, t("resultpage.report_summary")),
     form,
   );
 }
@@ -108,14 +110,14 @@ function addReviewConversation(shell, item, view, index) {
   const id = `r${index}`;
   const correct = view.correct;
   const domain = item.official_domain || "";
-  const sender = String(item.brand_name ?? "").trim() || "Unknown sender";
+  const sender = String(item.brand_name ?? "").trim() || t("resultpage.unknown_sender");
   const flags = Array.isArray(item.red_flags) ? item.red_flags : [];
 
   const thread = shell.addConversation({
     id,
     name: sender,
-    description: domain ? `Official domain: ${domain}` : "",
-    preview: `Question ${index + 1} · ${view.label}`,
+    description: domain ? t("question.official_domain", { domain }) : "",
+    preview: `${t("resultpage.question_n", { n: index + 1 })} · ${view.label}`,
   });
   shell.setState(id, { answered: correct ? "correct" : "incorrect" });
 
@@ -123,7 +125,7 @@ function addReviewConversation(shell, item, view, index) {
     from: sender,
     address: domain ? `noreply@${domain}` : undefined,
   });
-  thread.outgoing(optionText(item, item.chosen) ?? "No answer");
+  thread.outgoing(optionText(item, item.chosen) ?? t("resultpage.no_answer"));
   thread.note(
     el(
       "div",
@@ -132,13 +134,13 @@ function addReviewConversation(shell, item, view, index) {
         "p",
         {},
         el("span", { class: ["status", correct ? "status--ok" : "status--bad"] }, view.label),
-        ` · Question ${index + 1}`,
+        ` · ${t("resultpage.question_n", { n: index + 1 })}`,
       ),
-      el("p", {}, el("strong", {}, "Correct answer: "), optionText(item, item.correct_index) ?? ""),
-      el("p", {}, el("strong", {}, "Why: "), item.explanation ?? ""),
+      el("p", {}, el("strong", {}, t("resultpage.correct_answer")), optionText(item, item.correct_index) ?? ""),
+      el("p", {}, el("strong", {}, t("resultpage.why")), item.explanation ?? ""),
       flags.length > 0
         ? [
-            el("h3", {}, "Red flags"),
+            el("h3", {}, t("resultpage.red_flags")),
             el("ul", {}, flags.map((flag) => el("li", {}, flag))),
           ]
         : null,
@@ -150,19 +152,19 @@ function addReviewConversation(shell, item, view, index) {
 function render(result, everyPassed) {
   const view = resultView(result, everyPassed);
   const name = displayName(result.category);
-  const headingText = `${name} test result`;
+  const headingText = t("resultpage.heading", { name });
   if (heading) heading.textContent = headingText;
-  document.title = `${headingText} · ScamSense`;
+  document.title = t("resultpage.doc_title", { heading: headingText, brand: t("brand.name") });
 
   const links = [];
   if (view.retake) {
-    links.push(el("a", { class: "button", href: `/test/${encodeURIComponent(result.category)}` }, "Retake test"));
+    links.push(el("a", { class: "button", href: `/test/${encodeURIComponent(result.category)}` }, t("resultpage.retake")));
   }
   if (view.dashboardLink) {
-    links.push(el("a", { class: "button button--secondary", href: "/dashboard#testing" }, "Back to dashboard"));
+    links.push(el("a", { class: "button button--secondary", href: "/dashboard#testing" }, t("common.back_to_dashboard")));
   }
   if (view.certificateLink) {
-    links.push(el("a", { class: "button", href: "/certificate" }, "Get your certificate"));
+    links.push(el("a", { class: "button", href: "/certificate" }, t("resultpage.get_cert")));
   }
 
   const review = Array.isArray(result.review) ? result.review : [];
@@ -172,37 +174,37 @@ function render(result, everyPassed) {
     el(
       "section",
       { class: "stack", "aria-labelledby": "score-heading" },
-      el("h2", { id: "score-heading" }, "Your score"),
+      el("h2", { id: "score-heading" }, t("resultpage.score_h")),
       el(
         "p",
         { class: "score" },
         el("strong", {}, view.scoreText),
         " ",
-        el("span", { class: ["status", view.label === "PASSED" ? "status--ok" : "status--bad"] }, view.label),
+        el("span", { class: ["status", view.passed ? "status--ok" : "status--bad"] }, view.label),
       ),
-      el("p", { class: "muted" }, `Pass mark: ${result.pass_mark} out of ${result.total} correct.`),
+      el("p", { class: "muted" }, t("resultpage.pass_mark", { mark: result.pass_mark, total: result.total })),
       links.length > 0 ? el("div", { class: "actions" }, links) : null,
     ),
   );
-  const shell = createShell({ kind: appKind(result.category), title: `${name} review` });
+  const shell = createShell({ kind: appKind(result.category), title: t("resultpage.review_title", { name }) });
   review.forEach((item, i) => addReviewConversation(shell, item, view.items[i], i));
   if (review.length > 0) shell.open("r0");
   root.appendChild(
     el(
       "section",
       { class: "stack", "aria-labelledby": "review-heading" },
-      el("h2", { id: "review-heading" }, "Review"),
-      review.length > 0 ? shell.root : el("p", { class: "muted" }, "No questions to review."),
+      el("h2", { id: "review-heading" }, t("resultpage.review_h")),
+      review.length > 0 ? shell.root : el("p", { class: "muted" }, t("resultpage.no_review")),
     ),
   );
 
-  announce(`${headingText}: ${view.scoreText}, ${view.label}`);
+  announce(t("resultpage.announce", { heading: headingText, score: view.scoreText, label: view.label }));
 }
 
 async function load() {
   if (!root) return;
   clear(root);
-  root.appendChild(el("p", { class: "muted" }, "Loading your result…"));
+  root.appendChild(el("p", { class: "muted" }, t("result.loading")));
   const { ok, status, data } = await api(
     "GET",
     `/api/tests/${encodeURIComponent(attemptId)}/result`,
@@ -216,16 +218,17 @@ async function load() {
       const progress = await api("GET", "/api/progress", undefined, { onUnauthorized });
       everyPassed = progress.ok && allPassed(progress.data);
     }
+    applyDevice(data.category);
     render(data, everyPassed);
     return;
   }
   if (status === 401) return; // redirecting to login
   if (status === 409) {
-    messageWithDashboardLink("This test is not finished yet");
+    messageWithDashboardLink(t("resultpage.not_finished"));
     return;
   }
   if (status === 403 || status === 404) {
-    messageWithDashboardLink("Result not found");
+    messageWithDashboardLink(t("resultpage.not_found"));
     return;
   }
   if (status >= 400 && status < 500) {

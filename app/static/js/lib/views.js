@@ -1,14 +1,14 @@
 // Pure view logic for page scripts. No DOM access, so Node can import it.
 // Field names follow the API as built by B (spec.md section 7).
 
-const NO_ATTEMPTS = "No attempts yet";
+import { t } from "./i18n.js";
 
 function entries(progress) {
   return (progress && Array.isArray(progress.categories)) ? progress.categories : [];
 }
 
 function scoreText(p) {
-  if (p.best_score === null || p.best_score === undefined) return "Not attempted";
+  if (p.best_score === null || p.best_score === undefined) return t("dash.not_attempted");
   return `${p.best_score} / ${p.total ?? 5}`;
 }
 
@@ -18,6 +18,7 @@ export function dashboardRows(progress) {
     category: p.category,
     trainingDone: Boolean(p.training_done),
     locked: !p.training_done,
+    attempted: p.best_score !== null && p.best_score !== undefined,
     bestScoreText: scoreText(p),
     passed: Boolean(p.passed),
   }));
@@ -54,26 +55,27 @@ export function resultView(result, everyPassed = false) {
   const review = Array.isArray(result.review) ? result.review : [];
   return {
     scoreText: `${result.score} / ${result.total}`,
-    label: passed ? "PASSED" : "FAILED",
+    passed,
+    label: passed ? t("resultpage.passed") : t("resultpage.failed"),
     retake: !passed,
     dashboardLink: passed,
     certificateLink: passed && Boolean(everyPassed),
     items: review.map((i) => ({
       correct: Boolean(i.correct),
-      label: i.correct ? "Correct" : "Incorrect",
+      label: i.correct ? t("resultpage.correct") : t("resultpage.incorrect"),
     })),
   };
 }
 
 // Requirements 14.4, 14.5
 export function percent(rate) {
-  if (rate === null || rate === undefined) return NO_ATTEMPTS;
+  if (rate === null || rate === undefined) return t("common.no_attempts");
   return `${Math.round(rate * 100)}%`;
 }
 
 // Share of `count` out of `total` as a percentage; "No learners yet" when total is 0.
 export function ratio(count, total) {
-  if (!total) return "No learners yet";
+  if (!total) return t("common.no_learners");
   return percent(count / total);
 }
 
@@ -159,6 +161,6 @@ export function sortLearners(learners, key = "name", dir = "asc") {
 }
 
 // Requirement 14.5
-export function orBlank(value, text = NO_ATTEMPTS) {
+export function orBlank(value, text = t("common.no_attempts")) {
   return value === null || value === undefined ? text : value;
 }

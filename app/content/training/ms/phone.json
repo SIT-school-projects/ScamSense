@@ -1,0 +1,69 @@
+{
+  "category": "phone",
+  "title": "Penipuan panggilan telefon",
+  "lesson": [
+    {
+      "heading": "Apakah ia",
+      "body": "Panggilan penipuan ialah apabila seseorang menelefon anda dan berpura-pura daripada bank, polis, pejabat kerajaan, syarikat telefon atau syarikat penghantaran. Mereka mahu wang, kata laluan atau kod anda, atau kawalan ke atas telefon anda.\n\nNama atau nombor pada skrin anda boleh dipalsukan. Panggilan yang menunjukkan \"Harbor Bank\" mungkin bukan Harbor Bank langsung."
+    },
+    {
+      "heading": "Bagaimana ia berlaku",
+      "body": "Pemanggil memberitahu anda ada masalah: akaun anda sedang digodam, anda dikaitkan dengan jenayah, anda ada denda yang belum dibayar, atau bungkusan anda ditahan.\n\nKemudian mereka membuat anda takut atau tergesa-gesa, supaya anda bertindak sebelum berfikir. Akhirnya mereka meminta anda melakukan sesuatu: membacakan kod, memindahkan wang anda ke \"akaun selamat\", membayar dengan kad hadiah, atau memasang aplikasi supaya mereka boleh \"membantu\"."
+    },
+    {
+      "heading": "Tanda amaran",
+      "body": "Mereka meminta kata laluan sekali guna (OTP), PIN, kata laluan atau nombor kad anda.\n\nMereka meminta anda memindahkan wang ke \"akaun selamat\", atau membayar dengan kad hadiah.\n\nMereka meminta anda memasang aplikasi atau membenarkan mereka mengawal telefon atau komputer anda.\n\nMereka mengugut anda (tangkapan, akaun ditutup, talian diputuskan) atau berkata anda mesti bertindak sekarang juga.\n\nMereka menyuruh anda jangan meletakkan telefon, atau jangan memberitahu keluarga anda."
+    },
+    {
+      "heading": "Apa yang perlu dilakukan",
+      "body": "Jangan beri sebarang kod, nombor atau kata laluan. Bank sebenar, polis atau pejabat kerajaan tidak akan meminta OTP anda atau menyuruh anda memindahkan wang ke akaun selamat.\n\nLetakkan telefon. Kemudian telefon sendiri organisasi itu, menggunakan nombor di belakang kad anda, di laman web rasmi mereka, atau dalam aplikasi rasmi mereka. Jangan guna nombor yang diberikan oleh pemanggil.\n\nJika anda tidak pasti, berbincanglah dengan orang yang anda percayai sebelum melakukan apa-apa."
+    },
+    {
+      "heading": "Bunyi panggilan sebenar",
+      "body": "Pemanggil sebenar mungkin bertanya soalan ya atau tidak yang mudah, seperti \"Adakah anda yang membuat pembelian ini?\" Mereka tidak meminta kod rahsia atau wang, tidak mendesak atau mengugut anda, dan mereka gembira jika anda meletakkan telefon dan menelefon semula pada nombor rasmi."
+    }
+  ],
+  "examples": [
+    {
+      "verdict": "scam",
+      "brand_name": "Lion Trust Bank",
+      "official_domain": "liontrustbank.example",
+      "message_text": "Caller: Helo, ini Lion Trust Bank. Seseorang cuba mengambil wang daripada akaun anda sekarang! Saya sudah hantar satu kod ke telefon anda. Bacakan kepada saya cepat supaya saya boleh menghalang mereka.",
+      "why": "Bank sebenar tidak pernah meminta kod sekali guna anda. Desakan itu ada supaya anda tidak sempat berfikir. Letakkan telefon dan telefon nombor pada kad anda."
+    },
+    {
+      "verdict": "scam",
+      "brand_name": "National e-Services Portal",
+      "official_domain": "eservices-portal.example",
+      "message_text": "Caller: Ini polis. Akaun bank anda digunakan dalam satu jenayah. Untuk mengelakkan tangkapan, pindahkan semua simpanan anda ke akaun selamat ini hari ini. Jangan beritahu sesiapa.",
+      "why": "Polis tidak pernah menyuruh anda memindahkan wang ke \"akaun selamat\" dan tidak pernah menyuruh anda merahsiakannya. Ini helah menakutkan."
+    },
+    {
+      "verdict": "scam",
+      "brand_name": "Horizon Mobile",
+      "official_domain": "horizonmobile.example",
+      "message_text": "Caller: Hai, ini Horizon Mobile. Telefon anda ada virus. Sila pasang aplikasi HelpDesk supaya saya boleh membaikinya untuk anda.",
+      "why": "Aplikasi yang membenarkan orang yang tidak dikenali mengawal telefon anda memberi mereka akses kepada aplikasi bank dan mesej anda. Letakkan telefon."
+    },
+    {
+      "verdict": "legit",
+      "brand_name": "Maple Savings",
+      "official_domain": "maplesavings.example",
+      "message_text": "Caller: Helo, ini Maple Savings. Kami nampak pembelian dalam talian $25 hari ini. Adakah itu anda? Jika anda tidak pasti, anda boleh meletakkan telefon dan menelefon nombor di belakang kad anda.",
+      "why": "Ia hanya bertanya soalan ya atau tidak, tidak meminta kod atau wang, dan menjemput anda menelefon semula pada nombor rasmi."
+    }
+  ],
+  "mini_question": {
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "Panggilan telefon daripada \"Harbor Bank\": \"Akaun anda dalam bahaya. Untuk melindungi wang anda, pindahkan ke akaun selamat ini sekarang. Kekal dalam talian dan jangan telefon sesiapa lagi.\"",
+    "options": [
+      "Legitimate: bank menelefon pelanggan apabila akaun dalam bahaya, jadi anda patut bertindak cepat.",
+      "Scam: ia meminta anda memindahkan wang ke \"akaun selamat\" dan menghalang anda daripada menyemak dengan sesiapa.",
+      "Legitimate: ID pemanggil menunjukkan Harbor Bank, jadi ia pasti benar-benar bank.",
+      "Scam: bank tidak pernah menelefon pelanggan mereka atas apa-apa sebab."
+    ],
+    "correct_index": 1,
+    "explanation": "Bank sebenar tidak pernah menyuruh anda memindahkan wang ke \"akaun selamat\". Letakkan telefon dan telefon nombor di belakang kad anda. ID pemanggil boleh dipalsukan."
+  }
+}

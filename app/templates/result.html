@@ -1,13 +1,13 @@
 {% extends "base.html" %}
-{% block title %}Test result · ScamSense{% endblock %}
+{% block title %}{{ t("result.title") }} · {{ t("brand.name") }}{% endblock %}
 {% block page_id %}result{% endblock %}
 {% block main_attrs %}data-attempt-id="{{ attempt_id }}"{% endblock %}
 {% block content %}
-<h1 id="result-heading">Test result</h1>
+<h1 id="result-heading">{{ t("result.title") }}</h1>
 <div id="result-root" class="stack">
-  <p class="muted">Loading your result…</p>
+  <p class="muted">{{ t("result.loading") }}</p>
 </div>
-<noscript><p class="notice">This page needs JavaScript to show your result.</p></noscript>
+<noscript><p class="notice">{{ t("result.noscript") }}</p></noscript>
 {% endblock %}
 {% block scripts %}
 {{ super() }}

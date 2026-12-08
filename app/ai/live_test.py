@@ -26,6 +26,7 @@ from app.db import Question, TestAttempt, UserQuestionSeen, utcnow
 log = logging.getLogger(__name__)
 
 SLOT_TIMEOUT_SECONDS = 20   # then the slot is filled from the backup bank (8 Dec, was 60)
+SLOT_TIMEOUT_BY_LANG = {"ta": 35}  # Tamil output is longer and slower; other languages use the default
 MAX_PASSES = 4              # failed pipeline passes per slot before falling back
 GRACE_SECONDS = 10          # extra time before a page request fills a still-empty slot itself
 BACKUP_MODEL = "backup"     # generator_model of data/backup_questions.json rows (scripts/seed_backup.py)
@@ -35,6 +36,10 @@ _executor = ThreadPoolExecutor(max_workers=25, thread_name_prefix="live-test")
 
 def live_enabled() -> bool:
     return bool(config.LLM_API_KEYS)
+
+
+def slot_timeout(lang: str | None) -> int:
+    return SLOT_TIMEOUT_BY_LANG.get(lang or "en", SLOT_TIMEOUT_SECONDS)
 
 
 def plan_kinds() -> list[str]:
@@ -56,16 +61,18 @@ def _spawn(fn, *args) -> None:
 
 def _fill_slot(session_factory: sessionmaker, attempt_id: int, slot: int, kind: str) -> None:
     try:
-        deadline = time.monotonic() + SLOT_TIMEOUT_SECONDS
+        deadline = None
         for _ in range(MAX_PASSES):
-            if time.monotonic() >= deadline:
+            if deadline is not None and time.monotonic() >= deadline:
                 break
             with session_factory() as db:
                 attempt = db.get(TestAttempt, attempt_id)
                 if attempt is None or attempt.question_ids[slot] is not None:
                     return  # abandoned, or already filled
-                category, siblings = attempt.category, _sibling_texts(db, attempt)
-            trace = pipeline.run_pipeline(category=category, kind=kind, existing_texts=siblings)
+                category, lang, siblings = attempt.category, attempt.lang or "en", _sibling_texts(db, attempt)
+            if deadline is None:
+                deadline = time.monotonic() + slot_timeout(lang)
+            trace = pipeline.run_pipeline(category=category, kind=kind, existing_texts=siblings, lang=lang)
             if trace["approved"] and _save_live(session_factory, attempt_id, slot, trace):
                 return
         with session_factory() as db:
@@ -77,6 +84,10 @@ def _fill_slot(session_factory: sessionmaker, attempt_id: int, slot: int, kind: 
 def _sibling_texts(db: Session, attempt: TestAttempt) -> list[str]:
     ids = [i for i in attempt.question_ids if i is not None]
     return list(db.scalars(select(Question.message_text).where(Question.id.in_(ids)))) if ids else []
+
+
+def _lang_of_attempt(attempt: TestAttempt) -> str:
+    return attempt.lang or "en"
 
 
 def _locked_attempt(db: Session, attempt_id: int) -> TestAttempt | None:
@@ -92,7 +103,8 @@ def _save_live(session_factory: sessionmaker, attempt_id: int, slot: int, trace:
             db.rollback()
             return True  # nothing left to do for this slot
         # Siblings generated at the same time can't see each other during generation.
-        if validators.validate(q, trace["recipe"], _sibling_texts(db, attempt)):
+        recipe = {**trace["recipe"], "lang": _lang_of_attempt(attempt)}
+        if validators.validate(q, recipe, _sibling_texts(db, attempt)):
             db.rollback()
             return False
         row = Question(
@@ -102,6 +114,7 @@ def _save_live(session_factory: sessionmaker, attempt_id: int, slot: int, trace:
             red_flags=q.get("red_flags", []), explanation=q.get("explanation", ""),
             difficulty=q.get("difficulty", "medium"), generator_model=trace["generator_model"],
             checker_model=c["model"], checker_agrees=c["agrees"], status="live",
+            lang=_lang_of_attempt(attempt),
         )
         db.add(row)
         db.flush()
@@ -116,17 +129,18 @@ def _set_slot(attempt: TestAttempt, slot: int, question_id: int) -> None:
     attempt.question_ids = ids  # reassign so SQLAlchemy sees the JSON change
 
 
-def _fallback_filter(category: str, kind: str):
-    """Fallback questions: the hand-written backup bank, if not flagged by reports."""
-    return (Question.category == category, Question.kind == kind,
+def _fallback_filter(category: str, kind: str, lang: str = "en"):
+    """Fallback questions: the hand-written backup bank in the attempt's language (never another
+    language), if not flagged by reports."""
+    return (Question.category == category, Question.kind == kind, Question.lang == lang,
             Question.status == "approved", Question.generator_model == BACKUP_MODEL)
 
 
-def pool_has_enough(db: Session, category: str) -> bool:
-    """True if the backup bank alone can fill a test (3 scam + 2 legit)."""
+def pool_has_enough(db: Session, category: str, lang: str = "en") -> bool:
+    """True if the backup bank in this language alone can fill a test (3 scam + 2 legit)."""
     need = {"scam": config.SCAM_PER_TEST, "legit": config.LEGIT_PER_TEST}
     for kind, n in need.items():
-        found = db.scalars(select(Question.id).where(*_fallback_filter(category, kind)).limit(n))
+        found = db.scalars(select(Question.id).where(*_fallback_filter(category, kind, lang)).limit(n))
         if len(list(found)) < n:
             return False
     return True
@@ -145,7 +159,7 @@ def fill_from_pool(db: Session, attempt_id: int, slots: list[int]) -> None:
             continue
         kind = attempt.kinds[slot]
         taken = {i for i in attempt.question_ids if i is not None}
-        pool = [q for q in db.scalars(select(Question).where(*_fallback_filter(attempt.category, kind)))
+        pool = [q for q in db.scalars(select(Question).where(*_fallback_filter(attempt.category, kind, attempt.lang or "en")))
                 if q.id not in taken]
         random.shuffle(pool)
         pool.sort(key=lambda q: q.id in seen)
@@ -155,7 +169,7 @@ def fill_from_pool(db: Session, attempt_id: int, slots: list[int]) -> None:
 
 
 def is_overdue(attempt: TestAttempt) -> bool:
-    limit = timedelta(seconds=SLOT_TIMEOUT_SECONDS + GRACE_SECONDS)
+    limit = timedelta(seconds=slot_timeout(attempt.lang) + GRACE_SECONDS)
     return utcnow() - attempt.started_at > limit
 
 

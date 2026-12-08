@@ -1,42 +1,59 @@
 {% extends "base.html" %}
-{% block title %}Register · ScamSense{% endblock %}
+{% block title %}{{ t("register.title") }} · {{ t("brand.name") }}{% endblock %}
 {% block page_id %}register{% endblock %}
 {% block content %}
-<h1>Create your account</h1>
-<p class="muted">Already have an account? <a href="/login">Log in</a>.</p>
+<section class="auth-card">
+  <h1>{{ t("register.h1") }}</h1>
+  <p class="muted">{{ t("register.have_account") }} <a href="/login">{{ t("nav.login") }}</a>.</p>
 
-<form id="register-form" class="stack" novalidate>
-  <div class="field">
-    <label for="name">Name</label>
-    <input id="name" name="name" type="text" required autocomplete="name" aria-describedby="name-error">
-    <p class="field-error" id="name-error"></p>
-  </div>
+  <form id="register-form" class="stack" novalidate>
+    <div class="field">
+      <label for="name">{{ t("form.name") }}</label>
+      <div class="input-wrap">
+        <svg class="input-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="name" name="name" type="text" required autocomplete="name" aria-describedby="name-error">
+      </div>
+      <p class="field-error" id="name-error"></p>
+    </div>
 
-  <div class="field">
-    <label for="email">Email</label>
-    <input id="email" name="email" type="email" required autocomplete="email" aria-describedby="email-error">
-    <p class="field-error" id="email-error"></p>
-  </div>
+    <div class="field">
+      <label for="email">{{ t("form.email") }}</label>
+      <div class="input-wrap">
+        <svg class="input-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 7l9 6 9-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <input id="email" name="email" type="email" required autocomplete="email" aria-describedby="email-error">
+      </div>
+      <p class="field-error" id="email-error"></p>
+    </div>
 
-  <div class="field">
-    <label for="password">Password</label>
-    <input id="password" name="password" type="password" required minlength="8" autocomplete="new-password" aria-describedby="password-hint password-error">
-    <p class="muted" id="password-hint">At least 8 characters.</p>
-    <p class="field-error" id="password-error"></p>
-  </div>
+    <div class="field">
+      <label for="password">{{ t("form.password") }}</label>
+      <div class="input-wrap">
+        <svg class="input-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="password" name="password" type="password" required minlength="8" autocomplete="new-password" aria-describedby="password-hint password-error">
+        <button type="button" class="pw-toggle" data-toggle-password aria-pressed="false" aria-label="{{ t('form.show_password') }}">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </button>
+      </div>
+      <p class="muted" id="password-hint">{{ t("register.password_hint") }}</p>
+      <p class="field-error" id="password-error"></p>
+    </div>
 
-  <div class="field">
-    <label for="org_code">Organisation code (optional)</label>
-    <input id="org_code" name="org_code" type="text" autocomplete="off" aria-describedby="org_code-hint org_code-error">
-    <p class="muted" id="org_code-hint">Enter the code from your organisation, if you have one.</p>
-    <p class="field-error" id="org_code-error"></p>
-  </div>
+    <div class="field">
+      <label for="org_code">{{ t("register.org_code") }}</label>
+      <div class="input-wrap">
+        <svg class="input-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 10h5a1 1 0 0 1 1 1v10M3 21h18M8 8h2M8 12h2M8 16h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <input id="org_code" name="org_code" type="text" autocomplete="off" aria-describedby="org_code-hint org_code-error">
+      </div>
+      <p class="muted" id="org_code-hint">{{ t("register.org_code_hint") }}</p>
+      <p class="field-error" id="org_code-error"></p>
+    </div>
 
-  <p class="form-message"></p>
+    <p class="form-message"></p>
 
-  <div class="actions">
-    <button type="submit">Create account</button>
-  </div>
-</form>
+    <div class="actions">
+      <button type="submit" class="auth-submit">{{ t("register.submit") }}</button>
+    </div>
+  </form>
+</section>
 {% endblock %}
 {% block scripts %}{{ super() }}<script type="module" src="/static/js/pages/register.js"></script>{% endblock %}

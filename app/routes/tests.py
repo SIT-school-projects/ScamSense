@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from app import config, progress
 from app.ai import live_test
 from app.auth import current_user
+from app.i18n import lang_of
 from app.db import (
     Question,
     QuestionReport,
@@ -97,7 +98,8 @@ def start_test(
     if not progress.training_done(db, user.id, category, since):
         raise HTTPException(403, "Complete the training for this category first")
     live = live_test.live_enabled()
-    if not live and not live_test.pool_has_enough(db, category):
+    lang = lang_of(request)
+    if not live and not live_test.pool_has_enough(db, category, lang):
         raise HTTPException(503, "Not enough questions for this category yet")
 
     # One active attempt per user per category: starting a new one abandons (deletes) the old unfinished one.
@@ -110,7 +112,7 @@ def start_test(
     )
     kinds = live_test.plan_kinds()
     attempt = TestAttempt(
-        user_id=user.id, category=category, kinds=kinds,
+        user_id=user.id, category=category, kinds=kinds, lang=lang,
         question_ids=[None] * len(kinds), answers=[None] * len(kinds), total=len(kinds),
     )
     db.add(attempt)
@@ -121,6 +123,18 @@ def start_test(
     else:
         live_test.fill_from_pool(db, attempt.id, list(range(len(kinds))))
     return {"attempt_id": attempt.id, "category": category, "total": attempt.total}
+
+
+@router.get("/api/tests/{attempt_id}/status")
+def attempt_status(attempt_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """How many question slots are filled. No question or answer data."""
+    attempt = _own_attempt(db, attempt_id, user)
+    live_test.fill_overdue(db, attempt)
+    ready = sum(1 for q in attempt.question_ids if q is not None)
+    all_ready = ready == attempt.total
+    if not all_ready and (not live_test.live_enabled() or live_test.is_overdue(attempt)):
+        raise HTTPException(503, "Could not prepare this test. Please start the test again.")
+    return {"total": attempt.total, "ready": ready, "all_ready": all_ready}
 
 
 @router.get("/api/tests/{attempt_id}/questions/{n}")

@@ -1,0 +1,136 @@
+/* device.css: styles for the ui-refresh device layer.
+   Tablet frame for <div class="browser" data-device="tablet">. The browser
+   frame itself stays in style.css. base.html always renders the tablet-only
+   spans (camera, app title, home indicator); they are hidden for "browser".
+
+   Contrast (WCAG): app-bar title is --text on --surface and the status bar
+   is --muted on --surface, the pairs style.css already holds at 4.5:1 or
+   higher in light, dark and contrast themes. The camera dot and home pill
+   are decoration (aria-hidden) and carry no text. */
+
+:root, [data-theme="system"], [data-theme="light"], [data-theme="dark"] {
+  --bezel: light-dark(#2f2a4a, #1b1b22);
+}
+[data-theme="contrast"] { --bezel: #000000; }
+
+/* ---------- Shared: status bar (both devices) and tablet-only spans ---------- */
+.browser__status {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.browser[data-device="browser"] .browser__camera,
+.browser[data-device="browser"] .browser__apptitle,
+.browser[data-device="browser"] .browser__home,
+.browser__apptitle ~ .browser__apptitle,   /* markup repeats these; show one */
+.browser__home ~ .browser__home {
+  display: none;
+}
+
+/* ---------- Tablet ---------- */
+.browser[data-device="tablet"] {
+  position: relative;
+  max-width: 960px;
+  background: var(--bg);
+  border: 18px solid var(--bezel);
+  border-radius: 36px;
+  overflow: visible;   /* camera and home pill sit on the bezel, outside the screen */
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+.browser[data-device="tablet"]:has(.container.wide) { max-width: 960px; }
+
+.browser[data-device="tablet"] .browser__tabs,
+.browser[data-device="tablet"] .browser__address {
+  display: none;
+}
+
+/* Screen corners: the bezel's inner radius is 36px - 18px = 18px. */
+.browser[data-device="tablet"] .browser__toolbar { border-radius: 18px 18px 0 0; }
+.browser[data-device="tablet"] .browser__status { border-radius: 0 0 18px 18px; }
+
+.browser[data-device="tablet"] .browser__camera {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: #05050a;
+  box-shadow: inset 0 0 0 2px #3a3a52;
+}
+.browser[data-device="tablet"] .browser__home {
+  position: absolute;
+  bottom: -12px;
+  left: 50%;
+  width: 120px;
+  height: 5px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+/* Slim app bar: Exit and Back at the left, centred title, theme at the right.
+   .browser__controls dissolves so its buttons order alongside the title. */
+.browser[data-device="tablet"] .browser__toolbar { justify-content: flex-start; padding: 0.3rem 0.6rem; }
+.browser[data-device="tablet"] .browser__controls { display: contents; }
+.browser[data-device="tablet"] #browser-exit { order: 1; }
+.browser[data-device="tablet"] #browser-back { order: 2; }
+.browser[data-device="tablet"] .browser__apptitle {
+  order: 3;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.browser[data-device="tablet"] #theme-cycle { order: 4; }
+.browser[data-device="tablet"] .browser__loading { order: 5; }
+
+/* ---------- Contrast theme: plain black 4px bezel, no decoration ---------- */
+[data-theme="contrast"] .browser[data-device="tablet"] {
+  border-width: 4px;
+  border-radius: 24px;
+  box-shadow: none;
+}
+[data-theme="contrast"] .browser[data-device="tablet"] .browser__camera,
+[data-theme="contrast"] .browser[data-device="tablet"] .browser__home { display: none; }
+[data-theme="contrast"] .browser[data-device="tablet"] .browser__toolbar { border-radius: 20px 20px 0 0; }
+[data-theme="contrast"] .browser[data-device="tablet"] .browser__status { border-radius: 0 0 20px 20px; border-top: 2px solid #000000; }
+[data-theme="contrast"] .browser__status { border-top: 2px solid #000000; }
+
+/* ---------- Narrow screens: tablet fills the viewport, no bezel ---------- */
+@media (max-width: 600px) {
+  body.has-browser:has(.browser[data-device="tablet"]) { padding: 0; }
+  .browser[data-device="tablet"] {
+    max-width: none;
+    min-height: 100vh;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: clip;
+  }
+  .browser[data-device="tablet"] .browser__camera,
+  .browser[data-device="tablet"] .browser__home { display: none; }
+  .browser[data-device="tablet"] .browser__toolbar,
+  .browser[data-device="tablet"] .browser__status { border-radius: 0; }
+}
+
+/* ---------- Reduced motion: no transitions on the frame ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .browser[data-device="tablet"],
+  .browser[data-device="tablet"] * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

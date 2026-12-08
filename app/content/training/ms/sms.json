@@ -1,0 +1,75 @@
+{
+  "category": "sms",
+  "title": "Penipuan SMS",
+  "lesson": [
+    {
+      "heading": "Apakah penipuan SMS?",
+      "body": "Penipuan SMS ialah mesej teks daripada orang yang berpura-pura menjadi bank, syarikat penghantaran, syarikat telefon atau pejabat kerajaan.\n\nPenghantar mahu anda klik pautan, bayar wang atau kongsi kod rahsia. Mesej itu mungkin nampak betul, tetapi syarikat itu tidak menghantarnya."
+    },
+    {
+      "heading": "Bagaimana ia berlaku?",
+      "body": "Penipu menghantar mesej yang sama kepada beribu-ribu telefon dan menunggu seseorang membalas.\n\nPautan dalam mesej itu membawa anda ke laman web palsu yang nampak seperti yang asli. Jika anda menaip kata laluan, nombor kad atau kod sekali guna (OTP), penipu akan melihatnya dan menggunakannya untuk mengambil wang anda."
+    },
+    {
+      "heading": "Tanda amaran yang perlu diperhatikan",
+      "body": "Berhenti dan fikir jika mesej itu melakukan mana-mana perkara ini:\n- Ia mendesak anda: \"bayar dalam masa 1 jam\", \"hari ini sahaja\".\n- Ia menakutkan anda: akaun anda dikunci, anda terhutang denda, bil anda sudah lewat.\n- Ia meminta anda ketik pautan untuk membayar atau log masuk.\n- Pautan itu tidak sama dengan domain rasmi syarikat. Bank sebenar di harborbank.example tidak akan membawa anda ke harborbank-verify.example.\n- Ia meminta kata laluan atau OTP anda.\n- Orang yang tidak dikenali menulis kepada anda seperti kawan, contohnya \"Hai, adakah ini Michael?\"\n\nAnda tidak perlu mengesan semua tanda. Satu tanda amaran sudah cukup untuk berhenti."
+    },
+    {
+      "heading": "Mesej sebenar nampak bagaimana?",
+      "body": "Mesej sebenar biasanya tenang. Ia tidak mendesak anda dan tidak meminta anda membayar melalui pautan.\n\nMesej OTP sebenar memberi anda kod yang anda minta dan memberitahu anda supaya jangan kongsikannya. Peringatan sebenar memberitahu anda masa dan tempat. Jika ada pautan, pautan itu sama dengan domain rasmi. Walaupun begitu, apabila anda tidak pasti, semaklah sendiri."
+    },
+    {
+      "heading": "Apakah yang perlu saya lakukan?",
+      "body": "1. Jangan ketik pautan dan jangan balas.\n2. Buka aplikasi rasmi syarikat itu, atau taip sendiri alamat laman webnya.\n3. Jangan sekali-kali kongsi OTP atau kata laluan. Syarikat sebenar tidak akan memintanya daripada anda.\n4. Telefon nombor pada kad bank anda atau pada laman web rasmi, bukan nombor dalam mesej.\n5. Padam mesej itu dan beritahu orang yang anda percayai. Memberitahu orang lain turut melindungi mereka."
+    }
+  ],
+  "examples": [
+    {
+      "verdict": "scam",
+      "brand_name": "SwiftParcel",
+      "official_domain": "swiftparcel.example",
+      "message_text": "SwiftParcel: Bungkusan anda SP-48213 ditahan. Bayar yuran penghantaran semula $1.80 dalam masa 12 jam: swiftparcel-redeliver.example/pay",
+      "why": "Pautannya ialah swiftparcel-redeliver.example, bukan swiftparcel.example. Mesej ini juga mendesak anda membayar yuran kecil."
+    },
+    {
+      "verdict": "legit",
+      "brand_name": "Horizon Mobile",
+      "official_domain": "horizonmobile.example",
+      "message_text": "Horizon Mobile: Kod anda ialah 481920. Ia tamat tempoh dalam 5 minit. Jangan kongsi kod ini dengan sesiapa, termasuk kakitangan Horizon Mobile.",
+      "why": "Anda yang meminta kod ini, tiada pautan, dan mesej ini memberitahu anda supaya jangan kongsikannya."
+    },
+    {
+      "verdict": "scam",
+      "brand_name": "Unknown number",
+      "message_text": "Hai, adakah ini Michael? Kita berjumpa di kelas minggu lepas. Maaf jika saya tersalah nombor.",
+      "why": "Orang yang tidak dikenali memulakan sembang mesra. Kemudian, penipu akan meminta anda melabur atau menghantar wang. Jangan balas."
+    },
+    {
+      "verdict": "legit",
+      "brand_name": "Maple Savings",
+      "official_domain": "maplesavings.example",
+      "message_text": "Maple Savings: Peringatan: temu janji anda di cawangan kami ialah esok pada pukul 10:00. Untuk mengubahnya, buka aplikasi Maple Savings.",
+      "why": "Tiada desakan, tiada pautan dan tiada bayaran. Ia membawa anda ke aplikasi rasmi."
+    },
+    {
+      "verdict": "scam",
+      "brand_name": "National e-Services Portal",
+      "official_domain": "eservices-portal.example",
+      "message_text": "National e-Services Portal: Anda ada denda yang belum dibayar. Bayar hari ini untuk mengelakkan caj tambahan: eservices-portal-pay.example/fine",
+      "why": "Pautan ini menyerupai eservices-portal.example. Denda, tarikh akhir dan pautan untuk membayar ialah tiga tanda amaran sekali gus."
+    }
+  ],
+  "mini_question": {
+    "brand_name": "QuickBox",
+    "official_domain": "quickbox.example",
+    "message_text": "QuickBox: Kami tidak dapat menghantar bungkusan anda. Sahkan alamat anda dan bayar yuran $2.00 dalam masa 6 jam: quickbox-delivery.example/confirm",
+    "options": [
+      "Scam: syarikat penghantaran tidak pernah menghantar mesej teks, jadi mana-mana teks tentang bungkusan adalah palsu",
+      "Legitimate: ia menyebut yuran kecil dan had masa, begitulah cara kurier sebenar mengutip bayaran",
+      "Scam: pautan quickbox-delivery.example tidak sama dengan quickbox.example, dan mesej ini mendesak anda membayar dalam 6 jam",
+      "Legitimate: ia pendek dan tiada kesalahan ejaan, jadi ia nampak profesional"
+    ],
+    "correct_index": 2,
+    "explanation": "Periksa pautannya, bukan nama sahaja. Laman web sebenar ialah quickbox.example, dan pautan ini menyerupainya. Syarikat sebenar juga tidak akan mendesak anda membayar melalui pautan."
+  }
+}
