@@ -131,7 +131,7 @@ def build_recipe(category: str | None = None, difficulty: str | None = None, kin
         "difficulty": difficulty or random.choice(DIFFICULTIES),
         "brand_name": brand_name,
         "official_domain": official_domain,
-        "red_flags": random.sample(traits, random.randint(2, 3)),
+        "red_flags": random.sample(traits, random.randint(1, 2)),  # 1-2 per question (8 Dec)
         "persona": random.choice(PERSONAS),
     }
 
