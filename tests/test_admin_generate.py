@@ -93,8 +93,7 @@ def test_checker_disagreement_is_not_saved(admin_client, Session, monkeypatch):
     monkeypatch.setattr("app.ai.generator.complete", fake_generator)
     monkeypatch.setattr("app.ai.checker.complete", make_checker(False))
     r = admin_client.post("/api/admin/generate", json={"category": "sms", "save": True})
-    assert r.status_code == 200 and r.json()["saved_question_id"] is None and "Not saved" in r.json()["save_note"]
-    assert r.json()["checker"]["agrees"] is False  # the trace is still returned so the page can show why
+    assert r.status_code == 409  # spec section 7: save of an unapproved question is refused
     with Session() as db:
         assert db.scalars(select(Question)).all() == []
 
@@ -107,8 +106,7 @@ def test_llm_outage_returns_trace_not_500(admin_client, monkeypatch):
     r = admin_client.post("/api/admin/generate", json={"category": "sms"})
     assert r.status_code == 200
     assert r.json()["approved"] is False and r.json()["question"] is None
-    r = admin_client.post("/api/admin/generate", json={"category": "sms", "save": True})
-    assert r.status_code == 200 and r.json()["saved_question_id"] is None
+    assert admin_client.post("/api/admin/generate", json={"category": "sms", "save": True}).status_code == 409
 
 
 def test_stored_questions_feed_the_duplicate_rule(admin_client, monkeypatch):
@@ -116,6 +114,5 @@ def test_stored_questions_feed_the_duplicate_rule(admin_client, monkeypatch):
     monkeypatch.setattr("app.ai.generator.complete", fake_generator)
     monkeypatch.setattr("app.ai.checker.complete", make_checker(True))
     assert admin_client.post("/api/admin/generate", json={"category": "sms", "save": True}).status_code == 200
-    results = [admin_client.post("/api/admin/generate", json={"category": "sms", "save": True}).json() for _ in range(15)]
-    refused = [r for r in results if r["saved_question_id"] is None]
-    assert refused and refused[0]["validation"]["passed"] is False  # stopped by the near-duplicate rule
+    codes = [admin_client.post("/api/admin/generate", json={"category": "sms", "save": True}).status_code for _ in range(15)]
+    assert 409 in codes  # refused by the near-duplicate rule once a similar question is stored

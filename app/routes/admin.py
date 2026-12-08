@@ -152,13 +152,11 @@ def admin_generate(
         category=body.category, difficulty=body.difficulty, existing_texts=list(db.scalars(texts_q))
     )
     trace["saved_question_id"] = None
-    trace["save_note"] = None
-    if body.save and trace.get("mock"):
-        trace["save_note"] = "Not saved: the pipeline returned mock data"
-    elif body.save and not trace.get("approved"):
-        # Still return the trace, so the admin page can show which stage stopped it.
-        trace["save_note"] = "Not saved: the question did not pass the code rules and the checker"
-    elif body.save:
+    if body.save:
+        if trace.get("mock"):
+            raise HTTPException(409, "The AI pipeline is still a mock, so nothing was saved")
+        if not trace.get("approved"):
+            raise HTTPException(409, "The question did not pass validation and the checker, so it was not saved")
         qd = trace["question"]
         q = Question(
             category=qd["category"],
