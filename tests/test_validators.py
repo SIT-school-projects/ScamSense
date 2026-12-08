@@ -111,6 +111,16 @@ def test_fake_zero_phone_allowed():
     assert validate(mutate(GOOD_SCAM, message_text=msg), RECIPE) == []
 
 
+def test_tracking_id_not_a_phone_number():
+    msg = "SwiftParcel: parcel SP123456789 is on hold. Pay the fee today at swiftparcel-pay.example"
+    assert not any("phone" in e for e in validate(mutate(GOOD_SCAM, message_text=msg), RECIPE))
+
+
+def test_made_up_phone_pattern_rejected():
+    msg = "SwiftParcel: call 123-456-789 to release your parcel today."
+    assert any("phone" in e for e in validate(mutate(GOOD_SCAM, message_text=msg), RECIPE))
+
+
 def test_sms_too_long():
     assert any("limit" in e for e in validate(mutate(GOOD_SCAM, message_text="x" * 320), RECIPE))
 

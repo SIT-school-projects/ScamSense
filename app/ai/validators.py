@@ -28,8 +28,9 @@ MIN_PHONE_DIGITS = 8         # digit runs this long are treated as phone numbers
 
 # Domain-like tokens: "swiftparcel.example", "https://a.b.example/pay", "x@bank.example"
 _DOMAIN_RE = re.compile(r"(?<![\w.-])(?:https?://)?((?:[a-z0-9-]+\.)+[a-z]{2,})(?![\w-])", re.I)
-# Digit runs allowing spaces, dashes and a leading +, e.g. "+65 9123 4567"
-_PHONE_RE = re.compile(r"\+?\d[\d\s-]{6,}\d")
+# Digit runs allowing spaces, dashes and a leading +, e.g. "+65 9123 4567".
+# Runs joined to letters (tracking/reference IDs like "SP123456789") are not phone numbers.
+_PHONE_RE = re.compile(r"(?<![A-Za-z0-9])\+?\d[\d\s-]{6,}\d(?![A-Za-z0-9])")
 
 
 def run_rules(question: dict, recipe: dict, existing_texts: list[str] | None = None) -> list[dict]:
