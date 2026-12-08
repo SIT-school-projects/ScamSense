@@ -4,8 +4,9 @@ When a learner starts a test, `plan_kinds()` picks 3 scam + 2 legit slots and `s
 runs one background thread per slot. Each thread runs the pipeline (recipe -> generator ->
 validators -> checker) until its slot has an approved question, which is saved with
 status 'live' (never shown to anyone else). A slot with no approved question after
-SLOT_TIMEOUT_SECONDS or MAX_PASSES failed passes takes an approved pool question instead
-(`fill_from_pool`). Without any LLM key the routes fill every slot from the pool at once.
+SLOT_TIMEOUT_SECONDS or MAX_PASSES failed passes takes a question from the hand-written
+backup bank instead (`fill_from_pool`; decided 8 Dec: backup bank only, not the AI pool).
+Without any LLM key the routes fill every slot from the backup bank at once.
 
 Slots are written under a row lock on the attempt, because 5 threads update the same row.
 """
@@ -24,10 +25,10 @@ from app.db import Question, TestAttempt, UserQuestionSeen, utcnow
 
 log = logging.getLogger(__name__)
 
-SLOT_TIMEOUT_SECONDS = 60   # then the slot is filled from the pool
+SLOT_TIMEOUT_SECONDS = 20   # then the slot is filled from the backup bank (8 Dec, was 60)
 MAX_PASSES = 4              # failed pipeline passes per slot before falling back
-GRACE_SECONDS = 15          # extra time before a page request fills a still-empty slot itself
-BACKUP_MODELS = ("backup",)
+GRACE_SECONDS = 10          # extra time before a page request fills a still-empty slot itself
+BACKUP_MODEL = "backup"     # generator_model of data/backup_questions.json rows (scripts/seed_backup.py)
 
 _executor = ThreadPoolExecutor(max_workers=25, thread_name_prefix="live-test")
 
@@ -115,23 +116,25 @@ def _set_slot(attempt: TestAttempt, slot: int, question_id: int) -> None:
     attempt.question_ids = ids  # reassign so SQLAlchemy sees the JSON change
 
 
+def _fallback_filter(category: str, kind: str):
+    """Fallback questions: the hand-written backup bank, if not flagged by reports."""
+    return (Question.category == category, Question.kind == kind,
+            Question.status == "approved", Question.generator_model == BACKUP_MODEL)
+
+
 def pool_has_enough(db: Session, category: str) -> bool:
-    """True if the approved pool alone can fill a test (3 scam + 2 legit)."""
+    """True if the backup bank alone can fill a test (3 scam + 2 legit)."""
     need = {"scam": config.SCAM_PER_TEST, "legit": config.LEGIT_PER_TEST}
     for kind, n in need.items():
-        found = db.scalars(select(Question.id).where(
-            Question.category == category, Question.kind == kind, Question.status == "approved").limit(n))
+        found = db.scalars(select(Question.id).where(*_fallback_filter(category, kind)).limit(n))
         if len(list(found)) < n:
             return False
     return True
 
 
 def fill_from_pool(db: Session, attempt_id: int, slots: list[int]) -> None:
-    """Fill the given empty slots with approved pool questions of the planned kind.
-
-    Order: unseen AI questions, unseen backup questions, then seen ones. A slot stays
-    empty only if the pool has nothing of that kind left.
-    """
+    """Fill the given empty slots with backup-bank questions of the planned kind, unseen
+    ones first. A slot stays empty only if the bank has nothing of that kind left."""
     attempt = _locked_attempt(db, attempt_id)
     if attempt is None:
         db.rollback()
@@ -142,11 +145,10 @@ def fill_from_pool(db: Session, attempt_id: int, slots: list[int]) -> None:
             continue
         kind = attempt.kinds[slot]
         taken = {i for i in attempt.question_ids if i is not None}
-        pool = [q for q in db.scalars(select(Question).where(
-            Question.category == attempt.category, Question.kind == kind, Question.status == "approved"))
-            if q.id not in taken]
+        pool = [q for q in db.scalars(select(Question).where(*_fallback_filter(attempt.category, kind)))
+                if q.id not in taken]
         random.shuffle(pool)
-        pool.sort(key=lambda q: (q.id in seen, q.generator_model in BACKUP_MODELS))
+        pool.sort(key=lambda q: q.id in seen)
         if pool:
             _set_slot(attempt, slot, pool[0].id)
     db.commit()

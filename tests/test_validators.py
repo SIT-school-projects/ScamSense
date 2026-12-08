@@ -126,6 +126,16 @@ def test_email_address_name_not_a_domain():
     assert not any("m.tan" in e for e in validate(mutate(GOOD_SCAM, message_text=msg), RECIPE))
 
 
+def test_dotted_email_name_not_a_domain():
+    msg = "From: David Lim <david.lim.ceo@swiftparcel-hr.example> Please pay today."
+    assert not any("david" in e for e in validate(mutate(GOOD_SCAM, message_text=msg), RECIPE))
+
+
+def test_domain_at_end_of_sentence_still_checked():
+    msg = "SwiftParcel: pay the fee at swiftparcel.co."
+    assert any("swiftparcel.co" in e for e in validate(mutate(GOOD_SCAM, message_text=msg), RECIPE))
+
+
 def test_written_name_not_a_domain():
     msg = "Hi, this is Mr.Tan from finance. Regards, M.Tan. Pay at swiftparcel-pay.example"
     assert validate(mutate(GOOD_SCAM, message_text=msg), RECIPE) == []
