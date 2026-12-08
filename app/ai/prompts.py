@@ -4,7 +4,7 @@ Templates use str.format(); literal JSON braces are doubled.
 """
 
 LENGTH_HINTS = {
-    "sms": "under 320 characters",
+    "sms": "under 280 characters",
     "email": "under 1200 characters, include a sender line and subject",
     "social_media": "a short post or direct message",
     "links": "a short message containing a link",
@@ -14,6 +14,8 @@ LENGTH_HINTS = {
 GENERATOR_SYSTEM = """You write training questions for a scam-awareness course for adults in Singapore.
 All content is FICTIONAL. Never use real company names, real people, real phone
 numbers or real working URLs. Use only the brand and official domain provided.
+Never invent a phone number (not even an obvious one like 123-456-789). If the
+message needs one, write exactly +65 0000 0000.
 Links must use the domain suffix .example. Output ONLY valid JSON, no markdown,
 no commentary."""
 
@@ -33,6 +35,7 @@ Rules:
 - The learner will be shown "Official domain: {official_domain}" alongside the message.
 - Money amounts must be in Singapore dollars (e.g. "$5" or "SGD 5"), never another currency.
 - If you mention a date, give only the day and month (e.g. "15 Mar"), never a year.
+- Any phone number must be written exactly as +65 0000 0000 (see above).
 - If kind=legit, the message must be genuinely normal: no urgency, no payment
   link, no request for passwords/OTP. Any link MUST belong to {official_domain}.
   Its correct option starts with "Legitimate: " and gives a real reason.
