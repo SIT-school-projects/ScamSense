@@ -409,3 +409,14 @@ def test_verify_has_no_theme_picker_or_scripts(client, monkeypatch, result):
     html = get_verify(client, monkeypatch, result)
     assert 'id="theme-select"' not in html
     assert "<script" not in html.lower()
+
+
+# --- app-designs Req 7.1: page hooks the scripts rely on stay in place -------
+
+
+def test_app_design_page_hooks(client):
+    login_as(LEARNER)
+    test_html = client.get("/test/sms").text
+    for present in ('id="test-app"', 'id="test-start"', 'id="start-test"', 'id="test-questions"'):
+        assert present in test_html
+    assert 'id="training-root"' in client.get("/training/sms").text

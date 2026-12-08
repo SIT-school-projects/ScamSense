@@ -1108,3 +1108,391 @@ html:active-view-transition-type(theme)::view-transition-group(*) { animation-du
   .feedback { padding: 0.9rem 1rem; }
   .feedback__banner { font-size: 1.125rem; }
 }
+
+/* =====================================================================
+   app-designs: App shell layout
+   ui/apps.js createShell() draws training, test and result content as a
+   generic app for the category (no logos, no real brand names):
+     div.app.app--messages|--social|--mail [data-view="list"|"thread"]
+       nav.app__list > ul > li > button.app__conv[aria-current]
+         span.app__avatar (aria-hidden), span.app__name,
+         span.app__subject (mail), span.app__preview,
+         span.app__badge (--ok | --bad for answered), span.app__dot (mail
+         unread); .app__conv--unread makes the row bold
+       div.app__pane > section.app__thread[role=region] (one per
+         conversation; all but the open one carry [hidden])
+         header.app__header: button.app__back, span.app__avatar,
+           h2.app__title (tabindex=-1), p.app__info (@handle, social)
+         div.app__profile (social): .app__avatar--large, name, handle, desc
+         div.app__messages: div.bubble.bubble--in|--out (--strong = bold)
+           mail: article.mail > dl (From/To/Subject) + div.mail__body,
+                 blockquote.mail__reply
+         div.app__status (wait text, skeletons, errors)
+         div.app__compose > form > fieldset.reply-cards > label.reply-card
+     div.app--plain: no list, one thread of today's qcards.
+   Layout: the shell is an inline-size container. Below 768px
+   (Narrow_Layout) it shows the list OR the thread, picked by data-view
+   (default list); the back button is shown only there. From 768px
+   (Wide_Layout) the list (280px) sits left of the thread.
+   Colours: neutral surfaces use the theme variables; app-specific colours
+   come from the "App colours" section through --in-bg, --in-fg,
+   --out-bg, --out-fg, --row-bg, --pane-bg and --dot, each with a neutral
+   fallback here. Motion: bubbles and replies rise in; removed under
+   prefers-reduced-motion (also by the global rule above).
+   ===================================================================== */
+.app {
+  container: app / inline-size;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-height: 28rem;
+  margin: 0 0 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--pane-bg, var(--bg));
+  color: var(--text);
+  overflow: hidden;
+}
+.app [hidden] { display: none !important; }
+
+/* Narrow_Layout (default): one pane at a time. */
+.app__list, .app__pane { flex: 1 1 100%; min-width: 0; }
+.app:not(.app--plain):not([data-view="thread"]) > .app__pane { display: none; }
+.app[data-view="thread"] > .app__list { display: none; }
+
+/* ---------- Conversation_List ---------- */
+.app__list {
+  background: var(--row-bg, var(--surface));
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+}
+.app__list ul { list-style: none; margin: 0; padding: 0; }
+.app__list li { margin: 0; }
+
+.app__conv {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    "avatar name    badge"
+    "avatar subject badge"
+    "avatar preview badge";
+  align-items: center;
+  column-gap: 0.75rem;
+  width: 100%;
+  min-height: 64px;
+  padding: 0.65rem 1rem;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  font-weight: 400;
+  text-align: left;
+}
+.app__conv:hover { background: var(--chrome-hover); color: var(--text); border-color: var(--border); }
+.app__conv[aria-current="true"] { background: var(--selected-bg); box-shadow: inset 4px 0 0 var(--accent); }
+.app__conv:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.app__conv > .app__avatar { grid-area: avatar; }
+.app__name { grid-area: name; font-weight: 600; overflow-wrap: anywhere; }
+.app__subject { grid-area: subject; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app__preview {
+  grid-area: preview;
+  color: var(--muted);
+  font-size: 0.9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app__badge, .app__dot { grid-area: badge; justify-self: end; }
+.app__badge {
+  min-width: 1.5rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.4;
+}
+.app__badge:empty { display: none; }
+.app__badge--ok { background: var(--ok-bg); color: var(--ok-fg); }
+.app__badge--bad { background: var(--bad-bg); color: var(--bad-fg); }
+.app__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--dot, var(--accent));
+}
+.app__conv--unread .app__name,
+.app__conv--unread .app__subject { font-weight: 700; }
+
+.app__avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+  line-height: 1;
+}
+.app__avatar--large { width: 4.5rem; height: 4.5rem; font-size: 1.75rem; }
+
+/* ---------- Thread ---------- */
+.app__pane { display: flex; flex-direction: column; background: var(--pane-bg, var(--bg)); }
+.app__thread { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+
+.app__header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 1rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.app__title { margin: 0; font-size: 1.1rem; overflow-wrap: anywhere; }
+.app__title:focus { outline: none; }
+.app__title:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.app__info { margin: 0 0 0 auto; color: var(--muted); font-size: 0.9rem; overflow-wrap: anywhere; }
+
+.app__back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.5rem;
+  color: var(--accent);
+  background: transparent;
+  border-color: transparent;
+}
+.app__back:hover { color: var(--accent-dark); background: var(--chrome-hover); border-color: transparent; }
+
+.app__profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 1.25rem 1rem 1rem;
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+  animation: rise 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.app__profile > * { margin: 0; overflow-wrap: anywhere; }
+.app__profile .app__avatar { margin-bottom: 0.5rem; }
+
+.app__messages {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex: 1 1 auto;
+  padding: 1rem;
+  overflow-y: auto;
+}
+.app__status:not(:empty) { padding: 0 1rem 1rem; }
+.app__status > :last-child { margin-bottom: 0; }
+
+/* Bubbles (messages and social). */
+.bubble {
+  width: fit-content;
+  max-width: 75%;
+  padding: 0.6rem 0.9rem;
+  border: 2px solid transparent;
+  border-radius: 18px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  animation: rise 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.bubble > :first-child { margin-top: 0; }
+.bubble > :last-child { margin-bottom: 0; }
+.bubble--in {
+  align-self: flex-start;
+  border-bottom-left-radius: 4px;
+  background: var(--in-bg, var(--surface));
+  color: var(--in-fg, var(--text));
+}
+.bubble--out {
+  align-self: flex-end;
+  border-bottom-right-radius: 4px;
+  background: var(--out-bg, var(--accent));
+  color: var(--out-fg, var(--on-accent));
+}
+.bubble--strong { font-weight: 700; }
+.bubble .domain { margin: 0.4rem 0 0; font-size: 0.9rem; color: inherit; opacity: 0.85; }
+.bubble .status { margin: 0 0 0.4rem; }
+.bubble .feedback { margin: 0; padding: 0; background: none; border: 0; animation: none; white-space: normal; }
+
+/* Mail reading pane and quoted replies. */
+.mail { animation: rise 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.mail dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.75rem;
+  margin: 0 0 1rem;
+  padding: 0 0 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+.mail dt { color: var(--muted); font-weight: 600; }
+.mail dd { margin: 0; overflow-wrap: anywhere; }
+.mail__body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.mail__body > :first-child { margin-top: 0; }
+.mail__reply {
+  margin: 0.75rem 0 0;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-left: 4px solid var(--border);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--surface);
+  color: var(--text);
+  white-space: normal;
+  animation: rise 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.mail__reply > :first-child { margin-top: 0; }
+.mail__reply > :last-child { margin-bottom: 0; }
+
+/* ---------- Compose_Area and Reply_Cards ---------- */
+.app__compose:not(:empty) {
+  padding: 0.75rem 1rem 1rem;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+.app__compose form > :last-child { margin-bottom: 0; }
+
+.reply-cards { margin: 0 0 0.75rem; padding: 0; border: 0; min-width: 0; }
+.reply-cards legend { margin-bottom: 0.5rem; padding: 0; font-weight: 600; }
+.reply-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 56px;
+  margin: 0 0 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--control-border);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.reply-card:hover { background: var(--selected-bg); }
+.reply-card input { flex: 0 0 auto; margin: 0; width: 1.2rem; height: 1.2rem; }
+.reply-card:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--selected-bg);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.reply-card:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.reply-card:has(input:disabled) { cursor: default; }
+.reply-card:has(input:disabled):hover { background: var(--bg); }
+
+/* ---------- plain kind: today's qcard rendering, no app frame ---------- */
+.app--plain { display: block; min-height: 0; border: 0; border-radius: 0; background: none; overflow: visible; }
+.app--plain .app__pane, .app--plain .app__thread { display: block; background: none; }
+.app--plain .app__messages { display: block; padding: 0; overflow: visible; }
+
+/* Wide_Layout: list (about 280px) left of the thread; no back button. */
+@container app (min-width: 768px) {
+  .app__list { flex: 0 0 280px; }
+  .app__pane { flex: 1 1 auto; }
+  .app:not(.app--plain):not([data-view="thread"]) > .app__pane { display: flex; }
+  .app[data-view="thread"] > .app__list { display: block; }
+  .app__back { display: none; }
+}
+
+[data-theme="contrast"] .app,
+[data-theme="contrast"] .app__conv,
+[data-theme="contrast"] .app__list,
+[data-theme="contrast"] .app__header,
+[data-theme="contrast"] .app__compose:not(:empty),
+[data-theme="contrast"] .app__profile,
+[data-theme="contrast"] .mail dl { border-width: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble, .mail, .mail__reply, .app__profile { animation: none; }
+  .reply-card, .app__conv { transition: none; }
+}
+
+@media (max-width: 600px) {
+  .bubble { max-width: 85%; }
+  .app__messages { padding: 0.75rem; }
+  .app__compose:not(:empty) { padding: 0.75rem; }
+}
+
+/* =====================================================================
+   app-designs: App colours
+   Scoped variables read by the "App shell layout" section above. Each
+   colour is a light-dark(<light>, <dark>) pair, so it follows
+   html[data-theme] through color-scheme (see "Themes"). Ratios are WCAG
+   contrast ratios of the text colour on that background (light / dark);
+   every text pair is at least 4.5:1. --text is #1a1a1a / #e8eaed and
+   --muted is #555555 / #a9b0bb (Palette).
+   Generic looks only: no logos, no real brand names.
+   ===================================================================== */
+
+/* Messages app: grey incoming bubbles left, blue outgoing bubbles right. */
+.app--messages {
+  --in-bg: light-dark(#e9e9eb, #26252a);  /* --text 14.4:1 / 12.6:1; --muted 6.2:1 / 7.0:1 */
+  --in-fg: var(--text);
+  --out-bg: light-dark(#0060df, #0060df); /* #fff 5.6:1 in both modes */
+  --out-fg: #ffffff;
+}
+
+/* Social DM app: grey incoming bubbles, purple-to-blue gradient outgoing.
+   light-dark() takes colours only, so the gradient is the same in both
+   modes; white text is 6.0:1 on #8a2be2 and 5.6:1 on #0060df, and the
+   blend between them is darker than either end. --out-bg-solid is the
+   flat fallback colour under the gradient. */
+.app--social {
+  --in-bg: light-dark(#efefef, #2a2a2e);  /* --text 15.1:1 / 11.9:1 */
+  --in-fg: var(--text);
+  --out-bg: linear-gradient(135deg, #8a2be2, #0060df);
+  --out-bg-solid: #0060df;                /* #fff 5.6:1 */
+  --out-fg: #ffffff;
+}
+.app--social .bubble--out { background-color: var(--out-bg-solid); }
+
+/* Mail app: white inbox rows, light reading pane, blue unread dot. */
+.app--mail {
+  --row-bg: light-dark(#ffffff, #1e2127);  /* --text 17.4:1 / 13.4:1; --muted 7.5:1 / 7.4:1 */
+  --pane-bg: light-dark(#f6f8fc, #262a31); /* --text 16.4:1 / 12.0:1; --muted 7.0:1 / 6.6:1 */
+  --dot: light-dark(#0b57d0, #8ab4f8);     /* non-text, 6.4:1 on row / 7.7:1 on row */
+  --in-bg: var(--pane-bg);
+  --in-fg: var(--text);
+  --out-bg: var(--surface);
+  --out-fg: var(--text);
+}
+
+/* High contrast: white surfaces, 2px black borders, black text, no
+   gradients (21:1 everywhere). */
+[data-theme="contrast"] .app {
+  --in-bg: #ffffff;
+  --in-fg: #000000;
+  --out-bg: #ffffff;
+  --out-bg-solid: #ffffff;
+  --out-fg: #000000;
+  --row-bg: #ffffff;
+  --pane-bg: #ffffff;
+  --dot: #000000;
+}
+[data-theme="contrast"] .app .bubble,
+[data-theme="contrast"] .app .mail__reply,
+[data-theme="contrast"] .app .reply-card {
+  background: #ffffff;
+  background-image: none;
+  color: #000000;
+  border: 2px solid #000000;
+}
+[data-theme="contrast"] .app__conv {
+  background: #ffffff;
+  background-image: none;
+  color: #000000;
+  border-bottom: 2px solid #000000;
+}
+[data-theme="contrast"] .app__conv[aria-current="true"] { box-shadow: inset 6px 0 0 #000000; }
+[data-theme="contrast"] .app .bubble .domain { opacity: 1; }
+[data-theme="contrast"] .app__dot { border: 2px solid #000000; }

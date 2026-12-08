@@ -1,9 +1,12 @@
-// Result_Page: score, per-question review and report forms (Requirements 11.1–11.13).
+// Result_Page: score, then the review drawn as the category's app (one
+// read-only Conversation per question) with report forms (Requirements 11.1–11.13,
+// app-designs Requirement 6).
 import { api, errorText } from "../lib/api.js";
+import { appKind } from "../lib/apps.js";
 import { loginUrl } from "../lib/nav.js";
 import { allPassed, resultView } from "../lib/views.js";
 import { el, clear, announce, showError } from "../ui/dom.js";
-import { questionCard } from "../ui/question.js";
+import { createShell } from "../ui/apps.js";
 import { displayName } from "../main.js";
 
 const REPORT_SENT_TEXT = "Thanks, your report was sent.";
@@ -95,35 +98,53 @@ function reportForm(item, index) {
   );
 }
 
-function reviewItem(item, view, index, category) {
+function optionText(item, index) {
+  const options = Array.isArray(item.options) ? item.options : [];
+  return Number.isInteger(index) && index >= 0 && index < options.length ? String(options[index]) : null;
+}
+
+// One read-only Conversation per review item (Requirements 6.2, 6.3).
+function addReviewConversation(shell, item, view, index) {
+  const id = `r${index}`;
   const correct = view.correct;
+  const domain = item.official_domain || "";
+  const sender = String(item.brand_name ?? "").trim() || "Unknown sender";
   const flags = Array.isArray(item.red_flags) ? item.red_flags : [];
-  return el(
-    "section",
-    { class: ["qreview", "stack", correct ? "qcard--correct" : "qcard--incorrect"] },
+
+  const thread = shell.addConversation({
+    id,
+    name: sender,
+    description: domain ? `Official domain: ${domain}` : "",
+    preview: `Question ${index + 1} · ${view.label}`,
+  });
+  shell.setState(id, { answered: correct ? "correct" : "incorrect" });
+
+  thread.incoming(item, {
+    from: sender,
+    address: domain ? `noreply@${domain}` : undefined,
+  });
+  thread.outgoing(optionText(item, item.chosen) ?? "No answer");
+  thread.note(
     el(
-      "h3",
-      {},
-      `Question ${index + 1}: `,
-      el("span", { class: ["status", correct ? "status--ok" : "status--bad"] }, view.label),
+      "div",
+      { class: "feedback stack" },
+      el(
+        "p",
+        {},
+        el("span", { class: ["status", correct ? "status--ok" : "status--bad"] }, view.label),
+        ` · Question ${index + 1}`,
+      ),
+      el("p", {}, el("strong", {}, "Correct answer: "), optionText(item, item.correct_index) ?? ""),
+      el("p", {}, el("strong", {}, "Why: "), item.explanation ?? ""),
+      flags.length > 0
+        ? [
+            el("h3", {}, "Red flags"),
+            el("ul", {}, flags.map((flag) => el("li", {}, flag))),
+          ]
+        : null,
     ),
-    questionCard(item, {
-      name: `review-${index}`,
-      selectable: false,
-      highlightIndex: item.correct_index,
-      chosenIndex: item.chosen,
-      legend: `Question ${index + 1}`,
-      category,
-    }),
-    el("p", {}, el("strong", {}, "Why: "), item.explanation ?? ""),
-    flags.length > 0
-      ? [
-          el("h4", {}, "Red flags"),
-          el("ul", {}, flags.map((flag) => el("li", {}, flag))),
-        ]
-      : null,
-    reportForm(item, index),
   );
+  thread.compose(reportForm(item, index));
 }
 
 function render(result, everyPassed) {
@@ -163,12 +184,15 @@ function render(result, everyPassed) {
       links.length > 0 ? el("div", { class: "actions" }, links) : null,
     ),
   );
+  const shell = createShell({ kind: appKind(result.category), title: `${name} review` });
+  review.forEach((item, i) => addReviewConversation(shell, item, view.items[i], i));
+  if (review.length > 0) shell.open("r0");
   root.appendChild(
     el(
       "section",
       { class: "stack", "aria-labelledby": "review-heading" },
       el("h2", { id: "review-heading" }, "Review"),
-      review.map((item, i) => reviewItem(item, view.items[i], i, result.category)),
+      review.length > 0 ? shell.root : el("p", { class: "muted" }, "No questions to review."),
     ),
   );
 

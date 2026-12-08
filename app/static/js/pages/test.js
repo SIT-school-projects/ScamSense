@@ -1,19 +1,26 @@
-// Test_Page (live tests, spec.md sections 3, 4 and 7, changed 8 Dec).
+// Test_Page (live tests, spec.md sections 3, 4 and 7, changed 8 Dec; app shell
+// from the app-designs spec, Requirement 5).
 // "Start test" creates an attempt; the AI writes the 5 questions in the background.
 // The page fetches one question at a time (polling while it is being written),
 // the learner answers it, sees feedback, then moves to the next. After the 5th
 // answer it links to the result page. An attempt only starts when the learner
 // presses "Start test", never on load.
+// Everything is drawn inside an App_Shell for the category's app kind: a
+// "ScamSense" conversation holds the start information, then each question
+// arrives as its own conversation. #test-questions holds only the progress line.
 import { api, errorText } from "../lib/api.js";
+import { appKind } from "../lib/apps.js";
+import { subjectOf } from "../lib/message.js";
 import { loginUrl } from "../lib/nav.js";
+import { createShell, replyCards } from "../ui/apps.js";
 import { announce, clear, el, showError } from "../ui/dom.js";
 import { messageSkeleton } from "../ui/message.js";
-import { questionCard } from "../ui/question.js";
 
 const LOCKED_TEXT = "Complete training to unlock this test";
 const UNAVAILABLE_TEXT = "This test is not available right now. Please try again later.";
 const POLL_MS = 1500;
 const GIVE_UP_MS = 150000; // the server falls back to checked pool questions well before this
+const START_ID = "start";
 
 const main = document.getElementById("main");
 const category = main ? main.dataset.category || "" : "";
@@ -21,9 +28,12 @@ const startSection = document.getElementById("test-start");
 const startButton = document.getElementById("start-test");
 const startMessage = document.getElementById("start-message");
 const questionsSection = document.getElementById("test-questions");
+const appMount = document.getElementById("test-app");
 
 const onUnauthorized = () => location.assign(loginUrl(location.pathname));
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+let shell = null;
 
 function guard(event) {
   event.preventDefault();
@@ -33,6 +43,21 @@ function guard(event) {
 function showStartMessage(...children) {
   clear(startMessage);
   startMessage.appendChild(el("div", { class: "notice", role: "alert" }, ...children));
+}
+
+// One-line preview for the conversation list.
+function previewOf(text) {
+  const line = String(text ?? "").replace(/\s+/g, " ").trim();
+  return line.length > 80 ? `${line.slice(0, 79)}…` : line;
+}
+
+// Mount the shell with a "ScamSense" conversation that holds the start section.
+function mountShell() {
+  shell = createShell({ kind: appKind(category), title: "Test conversations" });
+  const thread = shell.addConversation({ id: START_ID, name: "ScamSense", preview: "Before you start" });
+  thread.messages.appendChild(startSection);
+  appMount.appendChild(shell.root);
+  shell.open(START_ID);
 }
 
 async function start() {
@@ -71,6 +96,7 @@ function runAttempt(attemptId, total) {
   let score = 0;
 
   startSection.hidden = true;
+  shell.remove(START_ID);
   questionsSection.hidden = false;
   window.addEventListener("beforeunload", guard);
 
@@ -94,13 +120,35 @@ function runAttempt(attemptId, total) {
     );
   }
 
+  function showProgress(n, answered = n) {
+    clear(questionsSection);
+    questionsSection.appendChild(progressLine(n, answered));
+  }
+
+  const convId = (n) => `q${n}`;
+
+  // The conversation for question n: a placeholder until the question arrives.
+  // A retry reuses (and empties) the existing one.
+  function questionThread(n) {
+    const id = convId(n);
+    let thread;
+    try {
+      thread = shell.thread(id);
+      thread.clear();
+    } catch {
+      thread = shell.addConversation({ id, name: `Question ${n + 1}`, preview: "Preparing your question…" });
+    }
+    return thread;
+  }
+
   // Fetch question n, waiting while the AI writes and checks it.
   async function load(n) {
-    clear(questionsSection);
+    showProgress(n);
+    const thread = questionThread(n);
+    shell.open(convId(n), { focus: true });
     const waitText = el("p", { "aria-live": "polite" }, "Preparing your question…");
-    questionsSection.appendChild(progressLine(n));
-    questionsSection.appendChild(messageSkeleton(category));
-    questionsSection.appendChild(
+    thread.status.appendChild(messageSkeleton(category));
+    thread.status.appendChild(
       el(
         "div",
         { class: "notice" },
@@ -127,28 +175,45 @@ function runAttempt(attemptId, total) {
       }
       // 404 (attempt replaced elsewhere), 409, 503 or 5xx
       const text = status === 404 ? "This test was replaced by a newer one. Please start again." : errorText(status, data);
-      showError(questionsSection, text, status >= 500 && status !== 503 ? () => load(n) : null);
-      if (status === 404 || status === 503) addRestart();
+      showError(thread.status, text, status >= 500 && status !== 503 ? () => load(n) : null);
+      if (status === 404 || status === 503) addRestart(thread);
       return;
     }
-    showError(questionsSection, "This is taking longer than expected.", () => load(n));
+    showError(thread.status, "This is taking longer than expected.", () => load(n));
   }
 
-  function addRestart() {
+  function addRestart(thread) {
     window.removeEventListener("beforeunload", guard);
-    questionsSection.appendChild(
+    thread.status.appendChild(
       el("div", { class: "actions" }, el("a", { class: "button", href: location.pathname }, "Start again")),
     );
   }
 
   function showQuestion(n, q) {
+    const id = convId(n);
+    const thread = shell.thread(id);
+    const options = Array.isArray(q.options) ? q.options : [];
+    const name = String(q.brand_name ?? "").trim() || "Unknown sender";
+    const domain = q.official_domain ? String(q.official_domain) : "";
+    const { subject, body } = subjectOf(q.message_text);
+
+    clear(thread.status);
+    shell.setState(id, {
+      name,
+      subject: subject || "",
+      description: domain ? `Official domain: ${domain}` : "",
+      preview: previewOf(body),
+    });
+    thread.incoming(q, { from: name, address: domain ? `noreply@${domain}` : null });
+
     let choice = null;
     let sending = false;
     const check = el("button", { type: "button", disabled: true }, "Check answer");
     const message = el("div", { class: "form-message" });
-    const card = questionCard(q, { name: `q-${q.id}`, selectable: true, legend: `Question ${n + 1} of ${total}`, category });
+    const cards = replyCards({ name: `q-${q.id}`, legend: "Choose your reply", options });
+    const radios = () => cards.querySelectorAll('input[type="radio"]');
 
-    card.addEventListener("change", (event) => {
+    cards.addEventListener("change", (event) => {
       const input = event.target;
       if (!(input instanceof HTMLInputElement) || input.type !== "radio") return;
       choice = Number(input.value);
@@ -159,7 +224,7 @@ function runAttempt(attemptId, total) {
       if (sending || choice === null) return;
       sending = true;
       check.disabled = true;
-      for (const input of card.querySelectorAll('input[type="radio"]')) input.disabled = true;
+      for (const input of radios()) input.disabled = true;
       clear(message);
       const { ok, status, data } = await api("POST", `${base}/answer`, { n, choice }, { onUnauthorized });
       if (ok && data) {
@@ -168,7 +233,7 @@ function runAttempt(attemptId, total) {
       }
       if (status === 401) return;
       sending = false;
-      for (const input of card.querySelectorAll('input[type="radio"]')) input.disabled = false;
+      for (const input of radios()) input.disabled = false;
       check.disabled = choice === null;
       const text = errorText(status, data);
       if (status === 0 || status >= 500) showError(message, text, send);
@@ -179,65 +244,76 @@ function runAttempt(attemptId, total) {
     }
     check.addEventListener("click", send);
 
-    clear(questionsSection);
-    questionsSection.appendChild(progressLine(n));
-    questionsSection.appendChild(card);
-    questionsSection.appendChild(message);
-    questionsSection.appendChild(el("div", { class: "actions" }, check));
-    const first = card.querySelector('input[type="radio"]');
+    thread.compose(el("div", { class: "stack" }, cards, message, el("div", { class: "actions" }, check)));
+    shell.open(id);
+    const first = cards.querySelector('input[type="radio"]');
     if (first) first.focus();
     announce(`Question ${n + 1} of ${total}`);
   }
 
   function showFeedback(n, q, result) {
     if (result.correct) score += 1;
+    const id = convId(n);
+    const thread = shell.thread(id);
+    const options = Array.isArray(q.options) ? q.options : [];
     const flags = Array.isArray(result.red_flags) ? result.red_flags : [];
     const last = Boolean(result.finished);
+    const label = result.correct ? "Correct" : "Incorrect";
+    const chosenText = options[result.chosen] ?? "";
+    const correctText = options[result.correct_index] ?? "";
+
     const next = last
       ? el("a", { class: "button", href: `/result/${encodeURIComponent(attemptId)}` }, "See your result")
       : el("button", { type: "button" }, "Next question");
+    const nextRow = el("div", { class: "actions" }, next);
     if (last) {
       window.removeEventListener("beforeunload", guard);
     } else {
-      next.addEventListener("click", () => load(n + 1));
+      // One use only: the button leaves this (now read-only) conversation.
+      next.addEventListener("click", () => {
+        nextRow.remove();
+        load(n + 1);
+      });
     }
-    const label = result.correct ? "Correct" : "Incorrect";
 
-    clear(questionsSection);
-    questionsSection.appendChild(progressLine(n, n + 1));
-    questionsSection.appendChild(
-      questionCard(q, {
-        name: `review-${n}`,
-        selectable: false,
-        highlightIndex: result.correct_index,
-        chosenIndex: result.chosen,
-        legend: `Question ${n + 1}`,
-        category,
-      }),
-    );
-    questionsSection.appendChild(
+    // Only the current conversation accepts an answer.
+    thread.compose(null);
+    showProgress(n, n + 1);
+    thread.outgoing(chosenText);
+    const feedback = el(
+      "section",
+      { class: ["feedback", "stack", result.correct ? "qcard--correct" : "qcard--incorrect"] },
+      // Icon and text both carry the result, so it is not shown by colour only.
       el(
-        "section",
-        { class: ["feedback", "stack", result.correct ? "qcard--correct" : "qcard--incorrect"] },
-        // Icon and text both carry the result, so it is not shown by colour only.
-        el(
-          "h2",
-          { class: ["feedback__banner", result.correct ? "feedback__banner--ok" : "feedback__banner--bad"], tabindex: "-1" },
-          el("span", { class: "feedback__icon", "aria-hidden": "true" }, result.correct ? "✓" : "✗"),
-          " ",
-          el("span", { class: "visually-hidden" }, `Question ${n + 1}: `),
-          label,
-        ),
-        el("p", {}, el("strong", {}, "Why: "), result.explanation ?? ""),
-        flags.length > 0 ? [el("h3", {}, "Red flags"), el("ul", {}, flags.map((f) => el("li", {}, f)))] : null,
-        last
-          ? el("p", { class: "score" }, el("strong", {}, `Final score: ${result.score} / ${total}`), " ",
-              el("span", { class: ["status", result.passed ? "status--ok" : "status--bad"] }, result.passed ? "PASSED" : "FAILED"))
-          : null,
-        el("div", { class: "actions" }, next),
+        "h3",
+        { class: ["feedback__banner", result.correct ? "feedback__banner--ok" : "feedback__banner--bad"], tabindex: "-1" },
+        el("span", { class: "feedback__icon", "aria-hidden": "true" }, result.correct ? "✓" : "✗"),
+        " ",
+        el("span", { class: "visually-hidden" }, `Question ${n + 1}: `),
+        label,
       ),
+      correctText ? el("p", {}, el("strong", {}, "Correct answer: "), correctText) : null,
+      flags.length > 0 ? [el("h4", {}, "Red flags"), el("ul", {}, flags.map((f) => el("li", {}, f)))] : null,
+      el("p", {}, el("strong", {}, "Why: "), result.explanation ?? ""),
+      last
+        ? el("p", { class: "score" }, el("strong", {}, `Final score: ${result.score} / ${total}`), " ",
+            el("span", { class: ["status", result.passed ? "status--ok" : "status--bad"] }, result.passed ? "PASSED" : "FAILED"))
+        : null,
+      nextRow,
     );
-    const heading = questionsSection.querySelector(".feedback__banner");
+    // The feedback arrives as an Incoming reply from "Quiz". Mail shows the
+    // sender in its From line; bubbles get a visible "Quiz" label instead.
+    if (shell.kind === "plain") {
+      thread.note(feedback);
+    } else if (shell.kind === "mail") {
+      const { subject } = subjectOf(q.message_text);
+      thread.incoming(feedback, { from: "Quiz", subject: subject ? `Re: ${subject}` : "Your answer" });
+    } else {
+      feedback.prepend(el("p", { class: "muted" }, el("strong", {}, "Quiz")));
+      thread.incoming(feedback, { from: "Quiz" });
+    }
+    shell.setState(id, { answered: result.correct ? "correct" : "incorrect", preview: label });
+    const heading = feedback.querySelector(".feedback__banner");
     if (heading) heading.focus();
     announce(last ? `${label}. Final score ${result.score} out of ${total}.` : `${label}.`);
   }
@@ -245,6 +321,7 @@ function runAttempt(attemptId, total) {
   load(0);
 }
 
-if (startButton && startMessage && questionsSection && category) {
+if (startSection && startButton && startMessage && questionsSection && appMount && category) {
+  mountShell();
   startButton.addEventListener("click", start);
 }

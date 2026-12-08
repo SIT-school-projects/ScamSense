@@ -1,15 +1,26 @@
-// Training_Page: lesson, examples and the mini-question (Requirements 9.1–9.9).
+// Training_Page: lesson, examples and the mini-question drawn as conversations
+// in the App_Shell for the category's app (Requirements 4.1–4.11).
 import { api, errorText } from "../lib/api.js";
 import { loginUrl } from "../lib/nav.js";
+import { appKind, paragraphsOf } from "../lib/apps.js";
+import { subjectOf } from "../lib/message.js";
 import { displayName } from "../main.js";
 import { el, clear, announce, showError } from "../ui/dom.js";
-import { questionCard } from "../ui/question.js";
+import { createShell, replyCards } from "../ui/apps.js";
 
 const main = document.getElementById("main");
 const root = document.getElementById("training-root");
 const category = (main && main.dataset.category) || "";
 const name = displayName(category);
 const opts = { onUnauthorized: () => location.assign(loginUrl(location.pathname)) };
+
+const COACH = "ScamSense Coach";
+const PROMPT = "Is this a scam or legitimate? Pick the best answer.";
+const DESCRIPTIONS = {
+  coach: "Training account · explains how these scams work",
+  examples: "Real-style messages, labelled for you",
+  quiz: "Checks your understanding",
+};
 
 function isRetryable(status) {
   return status === 0 || status >= 500;
@@ -25,109 +36,200 @@ function completedBlock() {
   );
 }
 
-// Lesson section: {heading, body}. Blank lines in body split paragraphs.
-// Each section is a lesson-card that enters with the rise animation.
-function renderSection(section) {
-  const block = el("section", { class: ["lesson-card", "stack"] }, el("h2", {}, section.heading ?? ""));
-  const paragraphs = String(section.body ?? "").split(/\n\s*\n/).filter((p) => p.trim());
-  for (const para of paragraphs) block.appendChild(el("p", {}, para.trim()));
-  return block;
+function exampleSender(example) {
+  const s = String((example && example.brand_name) ?? "").trim();
+  return s || "Example sender";
 }
 
-// Examples: [{message_text, verdict, why, brand_name?, official_domain?}].
-function renderExamples(examples) {
-  const block = el("section", { class: "stack" }, el("h2", {}, "Examples"));
-  for (const example of examples) {
-    block.appendChild(questionCard(example, { selectable: false, category }));
-    const verdict = example.verdict === "legit" ? "Legitimate" : example.verdict === "scam" ? "Scam" : "";
-    const kind = example.verdict === "legit" ? "status--ok" : "status--bad";
-    block.appendChild(
-      el(
-        "p",
-        {},
-        verdict ? el("span", { class: `status ${kind}` }, verdict) : null,
-        verdict && example.why ? " " : null,
-        example.why ?? "",
-      ),
-    );
-  }
-  return block;
+// Scam/Legitimate text badge followed by the `why` text.
+function verdictNote(example) {
+  const verdict = example.verdict === "legit" ? "Legitimate" : example.verdict === "scam" ? "Scam" : "";
+  const kind = example.verdict === "legit" ? "status--ok" : "status--bad";
+  return el(
+    "p",
+    {},
+    verdict ? el("span", { class: `status ${kind}` }, verdict) : null,
+    verdict && example.why ? " " : null,
+    example.why ?? "",
+  );
 }
 
-function renderMiniQuestion(mini) {
-  const submit = el("button", { type: "submit", disabled: true }, "Submit answer");
-  const feedback = el("div", { class: "training-feedback" });
-  const card = questionCard(mini, {
-    name: "mini",
-    selectable: true,
-    legend: "Is this message a scam or legitimate?",
-    category,
-  });
-  const form = el("form", { class: "stack", novalidate: true }, card, el("div", { class: "actions" }, submit), feedback);
+function addExample(thread, example) {
+  thread.incoming(example, { from: exampleSender(example) });
+  thread.note(verdictNote(example));
+}
 
-  const radios = () => Array.from(form.querySelectorAll('input[name="mini"]'));
-  const selected = () => radios().find((r) => r.checked);
+// Quiz thread: the mini-question, the prompt and the Reply_Cards form.
+function fillQuiz(thread, mini, completed) {
+  if (completed) thread.note(completedBlock());
+  if (!mini) return;
+  thread.incoming(mini, { from: exampleSender(mini) });
+  thread.note(PROMPT);
+  const options = Array.isArray(mini.options) ? mini.options : [];
 
-  form.addEventListener("change", () => {
-    submit.disabled = !selected();
-  });
-
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const choice = selected();
-    if (!choice || submit.disabled) return;
-    submit.disabled = true;
-    clear(feedback);
-
-    const { ok, status, data } = await api(
-      "POST",
-      `/api/training/${encodeURIComponent(category)}/answer`,
-      { choice: Number(choice.value) },
-      opts,
+  function buildForm() {
+    const submit = el("button", { type: "submit", disabled: true }, "Send answer");
+    const form = el(
+      "form",
+      { class: "stack", novalidate: true },
+      replyCards({ name: "mini", legend: "Choose your reply", options }),
+      el("div", { class: "actions" }, submit),
     );
+    const radios = () => Array.from(form.querySelectorAll('input[name="mini"]'));
+    const selected = () => radios().find((r) => r.checked);
 
-    if (!ok) {
-      if (status === 401) return;
-      const text = errorText(status, data);
-      if (isRetryable(status)) {
-        showError(feedback, text, () => form.requestSubmit());
-      } else {
-        feedback.appendChild(el("p", { class: "error-box", role: "alert" }, text));
-        announce(text);
-      }
+    form.addEventListener("change", () => {
       submit.disabled = !selected();
-      return;
-    }
+    });
 
-    const explanation = data && data.explanation ? data.explanation : "";
-    if (data && data.correct === true) {
-      feedback.appendChild(
-        el("div", { class: "success-box stack" }, el("p", {}, el("strong", {}, "Correct!")), el("p", {}, explanation), completedBlock()),
-      );
-      announce(`Correct! ${explanation} Training completed.`);
-      submit.disabled = !selected();
-    } else {
-      feedback.appendChild(
-        el("div", { class: "notice stack" }, el("p", {}, el("strong", {}, "Not quite.")), el("p", {}, explanation)),
-      );
-      announce(`Not quite. ${explanation}`);
-      for (const r of radios()) r.checked = false;
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const choice = selected();
+      if (!choice || submit.disabled) return;
       submit.disabled = true;
-      const first = radios()[0];
-      if (first) first.focus();
-    }
+      clear(thread.status);
+      const index = Number(choice.value);
+
+      const { ok, status, data } = await api(
+        "POST",
+        `/api/training/${encodeURIComponent(category)}/answer`,
+        { choice: index },
+        opts,
+      );
+
+      if (!ok) {
+        if (status === 401) return;
+        const text = errorText(status, data);
+        if (isRetryable(status)) {
+          showError(thread.status, text, () => form.requestSubmit());
+        } else {
+          thread.status.appendChild(el("p", { class: "error-box", role: "alert" }, text));
+          announce(text);
+        }
+        submit.disabled = !selected();
+        return;
+      }
+
+      thread.outgoing(options[index] ?? "");
+      const explanation = data && data.explanation ? data.explanation : "";
+      if (data && data.correct === true) {
+        thread.note([el("p", {}, el("strong", {}, "Correct!")), el("p", {}, explanation), completedBlock()]);
+        announce(`Correct! ${explanation} Training completed.`);
+        thread.compose(null);
+      } else {
+        thread.note([el("p", {}, el("strong", {}, "Not quite.")), el("p", {}, explanation)]);
+        announce(`Not quite. ${explanation}`);
+        const next = buildForm();
+        thread.compose(next);
+        const first = next.querySelector('input[name="mini"]');
+        if (first) first.focus();
+      }
+    });
+    return form;
+  }
+
+  thread.compose(buildForm());
+}
+
+function quizUnread(data) {
+  return (data.mini_question ? 2 : 0) + (data.completed === true ? 1 : 0);
+}
+
+// Messages / Social: Coach, Examples and Quiz conversations; Coach open.
+function renderChat(shell, data) {
+  const lesson = Array.isArray(data.lesson) ? data.lesson : [];
+  const examples = Array.isArray(data.examples) ? data.examples : [];
+
+  const coach = shell.addConversation({
+    id: "coach",
+    name: "Coach",
+    description: DESCRIPTIONS.coach,
+    preview: lesson.length ? String(lesson[0].heading ?? "") : "",
+  });
+  for (const section of lesson) {
+    coach.incoming(String(section.heading ?? ""), { strong: true });
+    for (const para of paragraphsOf(section.body)) coach.incoming(para);
+  }
+
+  const exampleThread = shell.addConversation({
+    id: "examples",
+    name: "Examples",
+    description: DESCRIPTIONS.examples,
+    preview: examples.length ? exampleSender(examples[0]) : "",
+    unread: examples.length,
+  });
+  for (const example of examples) addExample(exampleThread, example);
+
+  const quiz = shell.addConversation({
+    id: "quiz",
+    name: "Quiz",
+    description: DESCRIPTIONS.quiz,
+    preview: data.completed === true ? "Training completed" : PROMPT,
+    unread: quizUnread(data),
+  });
+  fillQuiz(quiz, data.mini_question, data.completed === true);
+
+  shell.open("coach");
+}
+
+// Mail: one email per lesson section, one per example, then the Quiz email.
+function renderMail(shell, data) {
+  const lesson = Array.isArray(data.lesson) ? data.lesson : [];
+  const examples = Array.isArray(data.examples) ? data.examples : [];
+  let firstId = null;
+
+  lesson.forEach((section, i) => {
+    const id = `lesson-${i}`;
+    const heading = String(section.heading ?? "");
+    const paras = paragraphsOf(section.body);
+    const thread = shell.addConversation({
+      id,
+      name: COACH,
+      subject: heading,
+      preview: paras[0] || "",
+      unread: 1,
+    });
+    thread.incoming(
+      paras.map((p) => el("p", {}, p)),
+      { from: COACH, subject: heading },
+    );
+    if (firstId === null) firstId = id;
   });
 
-  return el("section", { class: "stack" }, el("h2", {}, "Check your understanding"), form);
+  examples.forEach((example, i) => {
+    const id = `example-${i}`;
+    const { subject, body } = subjectOf(example.message_text);
+    const thread = shell.addConversation({
+      id,
+      name: exampleSender(example),
+      subject: subject || "Example message",
+      preview: String(body ?? "").trim().split("\n")[0] || "",
+      unread: 1,
+    });
+    addExample(thread, example);
+    if (firstId === null) firstId = id;
+  });
+
+  const quiz = shell.addConversation({
+    id: "quiz",
+    name: "Quiz",
+    subject: "Check your understanding",
+    preview: data.completed === true ? "Training completed" : PROMPT,
+    unread: 1,
+  });
+  fillQuiz(quiz, data.mini_question, data.completed === true);
+
+  shell.open(firstId ?? "quiz");
 }
 
 function render(data) {
   clear(root);
-  root.appendChild(el("h1", {}, data.title || name));
-  if (data.completed === true) root.appendChild(completedBlock());
-  for (const section of data.lesson || []) root.appendChild(renderSection(section));
-  if (Array.isArray(data.examples) && data.examples.length) root.appendChild(renderExamples(data.examples));
-  if (data.mini_question) root.appendChild(renderMiniQuestion(data.mini_question));
+  const title = data.title || name;
+  root.appendChild(el("h1", {}, title));
+  const shell = createShell({ kind: appKind(category), title });
+  if (shell.kind === "mail") renderMail(shell, data);
+  else renderChat(shell, data);
+  root.appendChild(shell.root);
 }
 
 async function load() {
