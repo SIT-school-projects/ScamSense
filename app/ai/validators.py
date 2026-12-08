@@ -20,17 +20,28 @@ REQUIRED_FIELDS = {
     "explanation": str,
 }
 
-# Values agreed 7 Dec (SPEC.md section 8, step 3).
-MAX_MESSAGE_CHARS = {"sms": 320, "email": 1200, "social_media": 600, "links": 320, "phone": 1500}
+# Values agreed 7 Dec (SPEC.md section 8, step 3); sms/email/social_media cut 8 Dec for the
+# under-14 and elderly audience. links/phone are not built yet and keep the 7 Dec values.
+MAX_MESSAGE_CHARS = {"sms": 250, "email": 600, "social_media": 400, "links": 320, "phone": 1500}
+MAX_RED_FLAGS = 2            # each question tests 1-2 things (8 Dec)
 MIN_REASON_CHARS = 15        # characters after the "Scam: " / "Legitimate: " prefix
 DUPLICATE_RATIO = 0.85       # difflib similarity at/above this counts as a near-duplicate
 MIN_PHONE_DIGITS = 8         # digit runs this long are treated as phone numbers
 
-# Domain-like tokens: "swiftparcel.example", "https://a.b.example/pay", "x@bank.example"
-_DOMAIN_RE = re.compile(r"(?<![\w.-])(?:https?://)?((?:[a-z0-9-]+\.)+[a-z]{2,})(?![\w-])", re.I)
+# Domain-like tokens: "swiftparcel.example", "https://a.b.example/pay", "x@bank.example".
+# Not followed by "@", so the name part of an email address ("m.tan@bank.example") is skipped.
+_DOMAIN_RE = re.compile(r"(?<![\w.-])(?:https?://)?((?:[a-z0-9-]+\.)+[a-z]{2,})(?![\w@-])", re.I)
+# A written name with a title or initial, e.g. "Mr.Tan" or "M.Tan" (capitalised surname).
+# "t.me" is still treated as a domain because "me" is lowercase.
+_NAME_RE = re.compile(r"(?:Mr|Mrs|Ms|Mdm|Dr|[A-Za-z])\.[A-Z][a-z]+")
 # Digit runs allowing spaces, dashes and a leading +, e.g. "+65 9123 4567".
 # Runs joined to letters (tracking/reference IDs like "SP123456789") are not phone numbers.
 _PHONE_RE = re.compile(r"(?<![A-Za-z0-9])\+?\d[\d\s-]{6,}\d(?![A-Za-z0-9])")
+# A number labelled as a reference ("Ref: 2023-0456", "Case No. 2023-0456") is not a phone number.
+# "No." alone is not enough ("phone no. 9123 4567" is still a phone number).
+_REFERENCE_LABEL_RE = re.compile(
+    r"\b(?:ref|reference|case|invoice|order|ticket|booking|transaction|policy|account|acct|id)"
+    r"(?:\s*(?:no|number))?\s*[:.#]?\s*$", re.I)
 
 
 def run_rules(question: dict, recipe: dict, existing_texts: list[str] | None = None) -> list[dict]:
@@ -54,6 +65,7 @@ def run_rules(question: dict, recipe: dict, existing_texts: list[str] | None = N
         _result("Links use .example (legit: official domain only)", _check_links(question, kind)),
         _result("No real phone numbers", _check_phone_numbers(question["message_text"])),
         _result("Message length within limit", _check_length(question["message_text"], recipe["category"])),
+        _result("At most 2 red flags", _check_red_flags(question["red_flags"])),
         _result("Not a near-duplicate", _check_duplicate(question["message_text"], existing_texts or [])),
     ]
     return results
@@ -130,7 +142,9 @@ def _check_recipe_match(q: dict, recipe: dict) -> list[str]:
 def _check_links(q: dict, kind: str) -> list[str]:
     errors = []
     official = q["official_domain"].lower()
-    for host in sorted({h.lower() for h in _DOMAIN_RE.findall(q["message_text"])}):
+    text = q["message_text"]
+    hosts = {m.group(1).lower() for m in _DOMAIN_RE.finditer(text) if not _NAME_RE.fullmatch(m.group(0))}
+    for host in sorted(hosts):
         if not host.endswith(".example"):
             errors.append(f"link/domain {host!r} does not use the .example suffix")
         elif kind == "legit" and host != official and not host.endswith("." + official):
@@ -140,7 +154,10 @@ def _check_links(q: dict, kind: str) -> list[str]:
 
 def _check_phone_numbers(text: str) -> list[str]:
     errors = []
-    for match in _PHONE_RE.findall(text):
+    for m in _PHONE_RE.finditer(text):
+        match = m.group(0)
+        if _REFERENCE_LABEL_RE.search(text[max(0, m.start() - 20):m.start()]):
+            continue
         digits = re.sub(r"\D", "", match)
         # Allowed: clearly fake numbers such as "+65 0000 0000" (country code + zeros).
         local = digits[2:] if match.startswith("+") else digits
@@ -155,6 +172,12 @@ def _check_length(text: str, category: str) -> list[str]:
         return [f"unknown category {category!r}"]
     if len(text) >= limit:
         return [f"message is {len(text)} chars; {category} limit is under {limit}"]
+    return []
+
+
+def _check_red_flags(flags: list) -> list[str]:
+    if len(flags) > MAX_RED_FLAGS:
+        return [f"{len(flags)} red flags; a question tests at most {MAX_RED_FLAGS}"]
     return []
 
 

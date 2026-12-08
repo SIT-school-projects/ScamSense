@@ -16,7 +16,7 @@ GOOD_SCAM = {
         "Legitimate: the message cites a specific parcel tracking ID and exact fee",
     ],
     "correct_index": 0,
-    "red_flags": ["artificial urgency", "payment request by link", "lookalike domain"],
+    "red_flags": ["payment request by link", "lookalike domain"],
     "explanation": "Real couriers do not ask for payment via an SMS link, and the URL does not match swiftparcel.example.",
 }
 
@@ -121,8 +121,46 @@ def test_made_up_phone_pattern_rejected():
     assert any("phone" in e for e in validate(mutate(GOOD_SCAM, message_text=msg), RECIPE))
 
 
+def test_email_address_name_not_a_domain():
+    msg = "From: m.tan@swiftparcel-hr.example. Please pay the attached invoice today."
+    assert not any("m.tan" in e for e in validate(mutate(GOOD_SCAM, message_text=msg), RECIPE))
+
+
+def test_written_name_not_a_domain():
+    msg = "Hi, this is Mr.Tan from finance. Regards, M.Tan. Pay at swiftparcel-pay.example"
+    assert validate(mutate(GOOD_SCAM, message_text=msg), RECIPE) == []
+
+
+def test_real_short_domain_still_rejected():
+    msg = "SwiftParcel: chat with us at t.me/swiftparcel to release your parcel."
+    assert any("t.me" in e for e in validate(mutate(GOOD_SCAM, message_text=msg), RECIPE))
+
+
+def test_labelled_reference_number_not_a_phone_number():
+    for label in ("Ref: ", "Case No. ", "Invoice #", "Order number "):
+        msg = f"SwiftParcel: {label}2023-0456 is on hold. Pay at swiftparcel-pay.example"
+        assert validate(mutate(GOOD_SCAM, message_text=msg), RECIPE) == [], label
+
+
+def test_phone_no_label_still_a_phone_number():
+    msg = "SwiftParcel: call our phone no. 9123 4567 to release your parcel."
+    assert any("phone" in e for e in validate(mutate(GOOD_SCAM, message_text=msg), RECIPE))
+
+
 def test_sms_too_long():
-    assert any("limit" in e for e in validate(mutate(GOOD_SCAM, message_text="x" * 320), RECIPE))
+    assert any("limit" in e for e in validate(mutate(GOOD_SCAM, message_text="x" * 250), RECIPE))
+
+
+def test_email_too_long():
+    recipe = {**RECIPE, "category": "email"}
+    assert any("limit" in e for e in validate(mutate(GOOD_SCAM, message_text="x" * 600), recipe))
+    assert validate(mutate(GOOD_SCAM, message_text="x" * 599), recipe) == []
+
+
+def test_more_than_two_red_flags_rejected():
+    flags = ["artificial urgency", "payment request by link", "lookalike domain"]
+    assert any("red flags" in e for e in validate(mutate(GOOD_SCAM, red_flags=flags), RECIPE))
+    assert validate(mutate(GOOD_SCAM, red_flags=flags[:2]), RECIPE) == []
 
 
 def test_near_duplicate_rejected():
