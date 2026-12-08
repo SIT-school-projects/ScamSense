@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 from app import config
 from app.db import Question
 
@@ -11,9 +14,13 @@ def register(client, email="a@example.com", name="Ann", org_code=None, password=
     return r.json()
 
 
+TRAINING_DIR = Path(__file__).resolve().parent.parent / "app" / "content" / "training"
+
+
 def do_training(client, category):
-    # the placeholder training content has correct_index 0
-    r = client.post(f"/api/training/{category}/answer", json={"choice": 0})
+    # the answer key stays server-side, so read it from the content file
+    mq = json.loads((TRAINING_DIR / f"{category}.json").read_text(encoding="utf-8"))["mini_question"]
+    r = client.post(f"/api/training/{category}/answer", json={"choice": mq["correct_index"]})
     assert r.json()["correct"] is True
 
 

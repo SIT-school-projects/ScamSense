@@ -1,31 +1,71 @@
 {
-    "category":  "email",
-    "title":  "Email scams",
-    "placeholder":  "Written by B so the API works end to end. C: replace with the real hand-written content, keeping this shape.",
-    "lesson":  [
-                   {
-                       "body":  "Replace with: what it is, how it works, red flags, what to do.",
-                       "heading":  "Placeholder lesson"
-                   }
-               ],
-    "examples":  [
-                     {
-                         "verdict":  "scam",
-                         "message_text":  "Northgate Logistics: Invoice 4471 is overdue. Open the attached file today to avoid a penalty: northgate-billing.example/invoice",
-                         "why":  "The link does not match the official domain and the message creates urgency."
-                     }
-                 ],
-    "mini_question":  {
-                          "message_text":  "Northgate Logistics: Invoice 4471 is overdue. Open the attached file today to avoid a penalty: northgate-billing.example/invoice",
-                          "brand_name":  "Northgate Logistics",
-                          "official_domain":  "northgatelogistics.example",
-                          "options":  [
-                                          "Scam: the link does not match northgatelogistics.example and a deadline is used to rush you",
-                                          "Scam: legitimate organisations never send any messages",
-                                          "Legitimate: it names the organisation, so it must be real",
-                                          "Legitimate: organisations often ask you to verify through links in messages"
-                                      ],
-                          "correct_index":  0,
-                          "explanation":  "Always compare the link with the official domain and be wary of deadlines."
-                      }
+  "category": "email",
+  "title": "Email scams",
+  "lesson": [
+    {
+      "heading": "What is an email scam?",
+      "body": "A scam email pretends to be from a bank, a shop, a delivery company, a government office or even your boss. This is called phishing.\n\nThe email tries to make you click a link, open a file, pay money or share a password."
+    },
+    {
+      "heading": "How does it work?",
+      "body": "Common tricks include:\n- A fake invoice or bill that says you must pay now.\n- A \"verify your account\" email that sends you to a fake sign-in page.\n- A prize or bonus that asks for your card details.\n- A message that looks like it is from your boss and asks for an urgent transfer or gift cards.\n- An unexpected attachment that can harm your computer.\n\nThe sender's name can be faked, so a trusted name does not prove that an email is real."
+    },
+    {
+      "heading": "Red flags to look for",
+      "body": "- The sender's address does not match the company's official domain. Read the address itself, not just the name next to it.\n- It rushes or threatens you: \"your account will be closed in 24 hours\".\n- It uses a general greeting such as \"Dear customer\".\n- You did not expect the attachment.\n- A link goes somewhere different from what it says. On a computer, hover over it to see where it goes.\n- It asks for a password, card number or secret favour.\n- A boss asks you to keep something secret and buy gift cards."
+    },
+    {
+      "heading": "What should I do?",
+      "body": "1. Do not open the attachment and do not tap the link.\n2. Check the sender's address and compare any link with the company's official domain.\n3. Check by another way: call your boss, or type the company's website yourself.\n4. Report the email to your IT team or mark it as spam or phishing in your email app.\n5. Delete it. If you already entered your password, change it right away and tell someone you trust."
+    }
+  ],
+  "examples": [
+    {
+      "verdict": "scam",
+      "brand_name": "Northgate Logistics",
+      "official_domain": "northgatelogistics.example",
+      "message_text": "Subject: Invoice 4471 is overdue\nHello, your invoice 4471 is overdue. Open the attached file today to avoid a penalty: northgate-billing.example/invoice",
+      "why": "The link is northgate-billing.example, not northgatelogistics.example. The email also uses a deadline, a penalty and an attachment you did not expect."
+    },
+    {
+      "verdict": "legit",
+      "brand_name": "Maple Savings",
+      "official_domain": "maplesavings.example",
+      "message_text": "Subject: Your monthly statement is ready\nHello Ann, your monthly statement is ready. Open the Maple Savings app, or type maplesavings.example into your browser, to view it. We will never ask for your password by email.",
+      "why": "There is no rush, no attachment and no link to tap. It tells you to go to the official app or domain yourself."
+    },
+    {
+      "verdict": "scam",
+      "brand_name": "Ms Lim (your manager)",
+      "message_text": "Subject: Urgent favour\nAre you at your desk? I am in a meeting and cannot call. Please buy five $100 gift cards for a client and send me the codes. Keep this between us.",
+      "why": "Bosses do not ask for gift card codes in secret. Call your manager on a number you already know."
+    },
+    {
+      "verdict": "scam",
+      "brand_name": "BazaarHub",
+      "official_domain": "bazaarhub.example",
+      "message_text": "Subject: You won a $500 voucher!\nCongratulations! Confirm your name and card number to receive your voucher: bazaarhub-rewards.example/claim",
+      "why": "A surprise prize that asks for your card number is a trap. The link is a lookalike of bazaarhub.example."
+    },
+    {
+      "verdict": "legit",
+      "brand_name": "SwiftParcel",
+      "official_domain": "swiftparcel.example",
+      "message_text": "Subject: Your parcel is on its way\nYour parcel SP-77120 will arrive tomorrow. No payment is needed. You can track it any time at swiftparcel.example/track.",
+      "why": "The link matches swiftparcel.example exactly, and the email asks for no payment and no password."
+    }
+  ],
+  "mini_question": {
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "Subject: Verify your account now\nDear customer, we noticed unusual activity. Your account will be closed in 24 hours unless you sign in here: harborbank-secure.example/signin",
+    "options": [
+      "Legitimate: it mentions unusual activity, which is what banks say when they protect customers",
+      "Scam: any email from a bank is fake, because banks only send letters",
+      "Legitimate: it gives a clear deadline so you know how much time you have",
+      "Scam: the link harborbank-secure.example is not harborbank.example, and the 24-hour threat is meant to rush you"
+    ],
+    "correct_index": 3,
+    "explanation": "The real bank site is harborbank.example. A different address, a general greeting and a threat to close your account are classic scam signs. Open the bank's own app or website instead."
+  }
 }

@@ -1,31 +1,76 @@
 {
-    "category":  "social_media",
-    "title":  "Social media scams",
-    "placeholder":  "Written by B so the API works end to end. C: replace with the real hand-written content, keeping this shape.",
-    "lesson":  [
-                   {
-                       "body":  "Replace with: what it is, how it works, red flags, what to do.",
-                       "heading":  "Placeholder lesson"
-                   }
-               ],
-    "examples":  [
-                     {
-                         "verdict":  "scam",
-                         "message_text":  "BazaarHub support: your seller account is suspended. Log in here to appeal: bazaarhub-help.example/appeal",
-                         "why":  "The link does not match the official domain and the message creates urgency."
-                     }
-                 ],
-    "mini_question":  {
-                          "message_text":  "BazaarHub support: your seller account is suspended. Log in here to appeal: bazaarhub-help.example/appeal",
-                          "brand_name":  "BazaarHub",
-                          "official_domain":  "bazaarhub.example",
-                          "options":  [
-                                          "Scam: the link does not match bazaarhub.example and asks you to log in from a DM",
-                                          "Scam: legitimate organisations never send any messages",
-                                          "Legitimate: it names the organisation, so it must be real",
-                                          "Legitimate: organisations often ask you to verify through links in messages"
-                                      ],
-                          "correct_index":  0,
-                          "explanation":  "Always compare the link with the official domain and be wary of deadlines."
-                      }
+  "category": "social_media",
+  "title": "Social media scams",
+  "lesson": [
+    {
+      "heading": "What is a social media scam?",
+      "body": "Scammers use social media apps and direct messages (DMs) to trick people. They pretend to be a friend, a shop, a support team, a prize giver or a job recruiter.\n\nTheir goal is to get your password, your money or your personal details."
+    },
+    {
+      "heading": "How does it work?",
+      "body": "There are a few common tricks:\n- A scammer breaks into your friend's account and messages you as your friend, asking for money or gift card codes.\n- A message says \"Is this you in this video?\" and links to a fake login page. When you log in, the scammer steals your password and messages your friends from your account.\n- A fake \"support\" account messages you first and says your account has a problem.\n- A fake giveaway says you won a prize but must pay a small fee or log in to claim it."
+    },
+    {
+      "heading": "Red flags to look for",
+      "body": "- A friend suddenly asks for money, gift cards or codes, and says it is urgent.\n- A link in a DM asks you to log in again.\n- A \"support\" account messages you first. Real support teams do not ask for your password in a DM.\n- You \"won\" a prize in a contest you never entered, or you must pay first to get it.\n- The account name is almost right, but not quite: a new account, very few followers, or an extra word in the name.\n- The message pressures you to act now."
+    },
+    {
+      "heading": "What should I do?",
+      "body": "1. Do not tap links in DMs that ask you to log in.\n2. If a friend asks for money, check by another way, such as a phone call or meeting in person.\n3. Turn on two-factor authentication (a second step when you log in) for your accounts.\n4. Report the account and block it.\n5. If you already typed your password on a link, change it right away from the official app, log out of other devices and tell your friends not to trust messages from you until you say it is safe."
+    }
+  ],
+  "examples": [
+    {
+      "verdict": "scam",
+      "brand_name": "BazaarHub Support",
+      "official_domain": "bazaarhub.example",
+      "message_text": "BazaarHub support: your seller account is suspended. Log in here to appeal: bazaarhub-help.example/appeal",
+      "why": "The link is bazaarhub-help.example, not bazaarhub.example. It also tells you to log in from a DM and scares you with a suspension."
+    },
+    {
+      "verdict": "scam",
+      "brand_name": "Mia (your friend)",
+      "message_text": "Hey! I am stuck and my card is not working. Can you buy a $50 gift card and send me the code? I will pay you back tonight.",
+      "why": "This is what a hacked account looks like. Call Mia on the phone before you do anything."
+    },
+    {
+      "verdict": "scam",
+      "brand_name": "Unknown account",
+      "message_text": "OMG is this you in this video?? watch here: clip-view.example/watch",
+      "why": "A shocking question and a link to \"watch\" is a trick to get you to a fake login page."
+    },
+    {
+      "verdict": "legit",
+      "brand_name": "BazaarHub",
+      "official_domain": "bazaarhub.example",
+      "message_text": "BazaarHub: Your order #2210 has shipped. You can track it in the BazaarHub app under My Orders.",
+      "why": "There is no rush, no payment and no login link. It sends you to the official app."
+    },
+    {
+      "verdict": "legit",
+      "brand_name": "Mia (your friend)",
+      "message_text": "Are we still meeting at 3pm? I will bring the notes from class. See you at the library!",
+      "why": "It sounds like your friend, asks for no money or password, and has no link. If anything feels odd, you can still check by phone."
+    },
+    {
+      "verdict": "scam",
+      "brand_name": "Horizon Mobile Giveaway",
+      "official_domain": "horizonmobile.example",
+      "message_text": "Horizon Mobile giveaway: You won a new phone! Pay a $3 delivery fee to claim it: horizonmobile-prize.example/claim",
+      "why": "You never entered a contest. Real prizes do not ask you to pay first. The link is a lookalike of horizonmobile.example."
+    }
+  ],
+  "mini_question": {
+    "brand_name": "Lion Trust Bank",
+    "official_domain": "liontrustbank.example",
+    "message_text": "Lion Trust Bank customer care: We saw a strange login on your account. Send your password to us here so we can fix it quickly.",
+    "options": [
+      "Legitimate: the message uses the bank's name and offers help, so it must be from the bank",
+      "Scam: a real bank never asks for your password in a direct message, and the message tries to frighten you into acting fast",
+      "Legitimate: customer care teams message people to fix problems, so this is normal",
+      "Scam: any message from a company on social media is fake, even if it uses the right name"
+    ],
+    "correct_index": 1,
+    "explanation": "A real bank never asks for your password, in a DM or anywhere else. Do not reply. Call the number on your bank card instead."
+  }
 }

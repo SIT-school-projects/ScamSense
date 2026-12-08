@@ -1496,3 +1496,78 @@ html:active-view-transition-type(theme)::view-transition-group(*) { animation-du
 [data-theme="contrast"] .app__conv[aria-current="true"] { box-shadow: inset 6px 0 0 #000000; }
 [data-theme="contrast"] .app .bubble .domain { opacity: 1; }
 [data-theme="contrast"] .app__dot { border: 2px solid #000000; }
+
+/* =====================================================================
+   Wide screens
+   The window, page containers and app shells grow with the viewport
+   instead of staying a narrow column in the middle. Phones and tablets
+   are untouched: every rule below starts at 1024px or wider (or uses
+   container queries that only fire when the shell itself is wide).
+   ===================================================================== */
+
+/* Plain pages: a wider reading column, and two-column layouts where the
+   content naturally splits (landing page, dashboard rows, admin stats). */
+@media (min-width: 1200px) {
+  .container { max-width: 1200px; }
+  .container.wide { max-width: 1800px; }
+  form { max-width: 36rem; }
+}
+
+@media (min-width: 1100px) {
+  main[data-page="index"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 2rem 3rem;
+    align-items: start;
+    padding-top: 1rem;
+  }
+  main[data-page="index"] > section { margin: 0; }
+  main[data-page="index"] > section:first-child h1 { font-size: 2.25rem; margin-top: 0.5rem; }
+  main[data-page="index"] > section:last-child { position: sticky; top: 1.5rem; }
+
+  .cat-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); gap: 0.75rem 1rem; }
+  .cat-list .cat-row { margin: 0; }
+  .stats { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+}
+
+/* The browser window uses most of the screen. */
+@media (min-width: 1100px) {
+  .browser { max-width: min(1600px, 100%); }
+  .browser:has(.container.wide) { max-width: min(1900px, 100%); }
+  /* Inside the window the page fills the viewport width; the app shell
+     is the content, so it should not sit in a 960px column. */
+  .browser__viewport main.container {
+    max-width: none;
+    padding-inline: clamp(1rem, 2.5vw, 3rem);
+  }
+  .app { min-height: clamp(30rem, 72vh, 60rem); }
+}
+
+/* Larger text on big monitors (the high contrast theme sets its own size). */
+@media (min-width: 1600px) {
+  html:not([data-theme="contrast"]) { font-size: 112.5%; }
+}
+@media (min-width: 2200px) {
+  html:not([data-theme="contrast"]) { font-size: 125%; }
+}
+
+/* Inside a wide app shell: roomier list, wider bubbles and email bodies,
+   and a thread that uses the space instead of leaving it blank. */
+@container app (min-width: 1000px) {
+  .app__list { flex: 0 0 clamp(300px, 26cqi, 420px); }
+  .app__messages { padding: 1.5rem clamp(1.5rem, 4cqi, 4rem); gap: 0.65rem; }
+  .bubble { max-width: min(65%, 44rem); }
+  .app__header { padding-inline: clamp(1.5rem, 4cqi, 4rem); }
+  .app__status:not(:empty) { padding-inline: clamp(1.5rem, 4cqi, 4rem); }
+  .app__compose { padding-inline: clamp(1.5rem, 4cqi, 4rem); }
+  .app .reply-cards { max-width: 56rem; }
+  .app .mail { max-width: 62rem; }
+}
+
+@container app (min-width: 1400px) {
+  .app__list { flex-basis: clamp(340px, 24cqi, 460px); }
+  .bubble { max-width: min(60%, 48rem); }
+  .app__messages, .app__header, .app__status:not(:empty), .app__compose {
+    padding-inline: clamp(3rem, 8cqi, 8rem);
+  }
+}

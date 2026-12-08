@@ -1,31 +1,75 @@
 {
-    "category":  "sms",
-    "title":  "SMS scams",
-    "placeholder":  "Written by B so the API works end to end. C: replace with the real hand-written content, keeping this shape.",
-    "lesson":  [
-                   {
-                       "body":  "Replace with: what it is, how it works, red flags, what to do.",
-                       "heading":  "Placeholder lesson"
-                   }
-               ],
-    "examples":  [
-                     {
-                         "verdict":  "scam",
-                         "message_text":  "Harbor Bank: unusual login on your account. Verify within 1 hour or it will be locked: harborbank-verify.example/login",
-                         "why":  "The link does not match the official domain and the message creates urgency."
-                     }
-                 ],
-    "mini_question":  {
-                          "message_text":  "Harbor Bank: unusual login on your account. Verify within 1 hour or it will be locked: harborbank-verify.example/login",
-                          "brand_name":  "Harbor Bank",
-                          "official_domain":  "harborbank.example",
-                          "options":  [
-                                          "Scam: the link does not match harborbank.example and the message pushes you to act within an hour",
-                                          "Scam: legitimate organisations never send any messages",
-                                          "Legitimate: it names the organisation, so it must be real",
-                                          "Legitimate: organisations often ask you to verify through links in messages"
-                                      ],
-                          "correct_index":  0,
-                          "explanation":  "Always compare the link with the official domain and be wary of deadlines."
-                      }
+  "category": "sms",
+  "title": "SMS scams",
+  "lesson": [
+    {
+      "heading": "What is an SMS scam?",
+      "body": "An SMS scam is a text message from someone pretending to be a bank, a delivery company, a phone company or a government office.\n\nThe sender wants you to click a link, pay money or share a secret code. The message can look real, but the company did not send it."
+    },
+    {
+      "heading": "How does it work?",
+      "body": "Scammers send the same message to thousands of phones and wait for someone to reply.\n\nThe link in the message goes to a fake website that looks like the real one. If you type your password, card number or a one-time code (OTP), the scammer sees it and uses it to take your money."
+    },
+    {
+      "heading": "Red flags to look for",
+      "body": "Stop and think if a message does any of these things:\n- It rushes you: \"pay within 1 hour\", \"today only\".\n- It scares you: your account is locked, you owe a fine, your bill is overdue.\n- It asks you to tap a link to pay or log in.\n- The link does not match the company's official domain. A real bank at harborbank.example will not send you to harborbank-verify.example.\n- It asks for your password or an OTP.\n- A stranger writes to you like a friend, for example \"Hi, is this Michael?\"\n\nYou do not need to spot every sign. One red flag is enough to stop."
+    },
+    {
+      "heading": "What a real message looks like",
+      "body": "Real messages are usually calm. They do not rush you and they do not ask you to pay through a link.\n\nA real OTP message gives you a code you asked for and tells you not to share it. A real reminder tells you the time and place. If there is a link, it matches the official domain. Even so, when you are unsure, check for yourself."
+    },
+    {
+      "heading": "What should I do?",
+      "body": "1. Do not tap the link and do not reply.\n2. Open the company's official app, or type its website address yourself.\n3. Never share an OTP or password. A real company will not ask you for one.\n4. Call the number on your bank card or on the official website, not a number in the message.\n5. Delete the message and tell someone you trust. Telling someone helps protect them too."
+    }
+  ],
+  "examples": [
+    {
+      "verdict": "scam",
+      "brand_name": "SwiftParcel",
+      "official_domain": "swiftparcel.example",
+      "message_text": "SwiftParcel: Your parcel SP-48213 is on hold. Pay the $1.80 redelivery fee within 12 hours: swiftparcel-redeliver.example/pay",
+      "why": "The link is swiftparcel-redeliver.example, not swiftparcel.example. The message also rushes you to pay a small fee."
+    },
+    {
+      "verdict": "legit",
+      "brand_name": "Horizon Mobile",
+      "official_domain": "horizonmobile.example",
+      "message_text": "Horizon Mobile: Your code is 481920. It expires in 5 minutes. Never share this code with anyone, even Horizon Mobile staff.",
+      "why": "You asked for this code, there is no link, and it tells you not to share it."
+    },
+    {
+      "verdict": "scam",
+      "brand_name": "Unknown number",
+      "message_text": "Hi, is this Michael? We met at the class last week. Sorry if I have the wrong number.",
+      "why": "A stranger starts a friendly chat. Later, scammers ask you to invest or send money. Do not reply."
+    },
+    {
+      "verdict": "legit",
+      "brand_name": "Maple Savings",
+      "official_domain": "maplesavings.example",
+      "message_text": "Maple Savings: Reminder: your appointment at our branch is tomorrow at 10:00. To change it, open the Maple Savings app.",
+      "why": "There is no rush, no link and no payment. It sends you to the official app."
+    },
+    {
+      "verdict": "scam",
+      "brand_name": "National e-Services Portal",
+      "official_domain": "eservices-portal.example",
+      "message_text": "National e-Services Portal: You have an unpaid fine. Pay today to avoid extra charges: eservices-portal-pay.example/fine",
+      "why": "The link is a lookalike of eservices-portal.example. A fine, a deadline and a link to pay are three red flags together."
+    }
+  ],
+  "mini_question": {
+    "brand_name": "QuickBox",
+    "official_domain": "quickbox.example",
+    "message_text": "QuickBox: We could not deliver your parcel. Confirm your address and pay a $2.00 fee within 6 hours: quickbox-delivery.example/confirm",
+    "options": [
+      "Scam: delivery companies never send text messages, so any text about a parcel is fake",
+      "Legitimate: it mentions a small fee and a time limit, which is how real couriers collect payments",
+      "Scam: the link quickbox-delivery.example does not match quickbox.example, and the message rushes you to pay in 6 hours",
+      "Legitimate: it is short and has no spelling mistakes, so it looks professional"
+    ],
+    "correct_index": 2,
+    "explanation": "Check the link, not just the name. The real site is quickbox.example, and this link is a lookalike. A real company also would not rush you to pay through a link."
+  }
 }
