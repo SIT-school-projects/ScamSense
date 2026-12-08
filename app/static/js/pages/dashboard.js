@@ -2,6 +2,7 @@
 // activity cards. Requirements 4.6, 4.9-4.13, 5.1-5.13. Data: GET /api/me only.
 
 import { api, errorText } from "../lib/api.js";
+import { t, formatDate } from "../lib/i18n.js";
 import { loginUrl } from "../lib/nav.js";
 import { certificateState } from "../lib/views.js";
 import {
@@ -18,8 +19,8 @@ import { activityCard } from "../ui/cards.js";
 import { displayName } from "../main.js";
 
 const TABS = [
-  { id: "training", label: "Training", kind: "training" },
-  { id: "testing", label: "Testing", kind: "test" },
+  { id: "training", label: () => t("dash.tab_training"), kind: "training" },
+  { id: "testing", label: () => t("dash.tab_testing"), kind: "test" },
 ];
 
 const NS = "http://www.w3.org/2000/svg";
@@ -57,26 +58,22 @@ function toLogin() {
   location.assign(loginUrl(location.pathname + location.hash));
 }
 
-function formatDate(value) {
-  const date = new Date(value);
-  if (value === null || value === undefined || Number.isNaN(date.getTime())) {
-    return value === null || value === undefined ? "" : String(value);
-  }
-  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+function dateText(value) {
+  return value === null || value === undefined ? "" : formatDate(value);
 }
 
 function certExpires(me) {
-  return me.certificate ? formatDate(me.certificate.expires_at) : "";
+  return me.certificate ? dateText(me.certificate.expires_at) : "";
 }
 
 function fillSidebarCard(me) {
   if (!sidebarCard) return;
   const state = certificateState(me);
   clear(sidebarCard);
-  sidebarCard.appendChild(el("h2", { class: "sidebar-card__title" }, "Your certificate"));
+  sidebarCard.appendChild(el("h2", { class: "sidebar-card__title" }, t("cert.h1")));
   sidebarCard.appendChild(el("p", { class: "sidebar-card__text" }, certificateCardText(state, certExpires(me))));
   sidebarCard.appendChild(
-    el("a", { class: "sidebar-card__button", href: "/certificate" }, state === "held" ? "View certificate" : "Open certificate"),
+    el("a", { class: "sidebar-card__button", href: "/certificate" }, state === "held" ? t("dashv2.sidebar_view") : t("dashv2.sidebar_open")),
   );
 }
 
@@ -98,21 +95,21 @@ function summaryPanel(me, list) {
     "section",
     { class: "dash-card dash-summary", "aria-labelledby": "summary-title" },
     el("div", { class: "dash-card__head" },
-      el("h2", { id: "summary-title", class: "dash-card__title" }, "Your progress"),
-      el("p", { class: "dash-card__sub" }, "Summary"),
+      el("h2", { id: "summary-title", class: "dash-card__title" }, t("dashv2.summary_title")),
+      el("p", { class: "dash-card__sub" }, t("dashv2.summary_sub")),
     ),
     el(
       "ul",
       { class: "stat-tiles" },
-      statTile("pink", "book", `${s.trainingDone} / ${s.total}`, "Training done", "Categories studied"),
-      statTile("orange", "check", `${s.testsPassed} / ${s.total}`, "Tests passed", `Pass mark ${PASS_MARK}/5`),
-      statTile("green", "repeat", String(s.attempts), "Attempts", "Across all tests"),
+      statTile("pink", "book", `${s.trainingDone} / ${s.total}`, t("dashv2.tile_training"), t("dashv2.tile_training_cap")),
+      statTile("orange", "check", `${s.testsPassed} / ${s.total}`, t("dashv2.tile_tests"), t("dashv2.pass_mark", { mark: PASS_MARK, total: 5 })),
+      statTile("green", "repeat", String(s.attempts), t("dashv2.tile_attempts"), t("dashv2.tile_attempts_cap")),
       statTile(
         "purple",
         "award",
-        held ? `Valid until ${certExpires(me)}` : "Not yet",
-        "Certificate",
-        held ? "Certificate held" : "Pass every category",
+        held ? t("dashv2.valid_until", { date: certExpires(me) }) : t("dashv2.cert_not_yet"),
+        t("dashv2.tile_cert"),
+        held ? t("dashv2.cert_held") : t("dashv2.cert_pass_every"),
       ),
     ),
   );
@@ -132,7 +129,7 @@ function progressCard(list) {
         {
           class: ["progress-bar", `progress-bar--${pct}`],
           role: "progressbar",
-          "aria-label": `${name} progress`,
+          "aria-label": t("dashv2.progress_aria", { name }),
           "aria-valuemin": "0",
           "aria-valuemax": "100",
           "aria-valuenow": String(pct),
@@ -146,8 +143,8 @@ function progressCard(list) {
   return el(
     "section",
     { class: "dash-card", "aria-labelledby": "catprog-title" },
-    el("h2", { id: "catprog-title", class: "dash-card__title" }, "Category progress"),
-    rows.length ? el("ul", { class: "progress-list" }, rows) : el("p", { class: "muted" }, "No categories are available yet."),
+    el("h2", { id: "catprog-title", class: "dash-card__title" }, t("dashv2.progress_title")),
+    rows.length ? el("ul", { class: "progress-list" }, rows) : el("p", { class: "muted" }, t("dash.no_categories")),
   );
 }
 
@@ -156,7 +153,7 @@ function scoresCard(list) {
     const name = displayName(r.category);
     const total = r.total ?? 5;
     const h = barHeightPercent(r.best_score, total);
-    const valueText = h === null ? "Not attempted" : `${r.best_score}/${total}`;
+    const valueText = h === null ? t("dash.not_attempted") : `${r.best_score}/${total}`;
     const bar = el("span", { class: ["score-bar", h !== null && r.best_score >= PASS_MARK && "score-bar--pass"] });
     bar.style.height = `${h ?? 0}%`;
     return el(
@@ -170,16 +167,16 @@ function scoresCard(list) {
   const line = el(
     "span",
     { class: "score-passline" },
-    el("span", { class: "score-passline__label" }, `Pass mark ${PASS_MARK}/5`),
+    el("span", { class: "score-passline__label" }, t("dashv2.pass_mark", { mark: PASS_MARK, total: 5 })),
   );
   line.style.setProperty("--pass-ratio", String(PASS_MARK / 5));
   return el(
     "section",
     { class: "dash-card", "aria-labelledby": "scores-title" },
-    el("h2", { id: "scores-title", class: "dash-card__title" }, "Best scores"),
+    el("h2", { id: "scores-title", class: "dash-card__title" }, t("dashv2.scores_title")),
     cols.length
       ? el("div", { class: "score-chart" }, line, el("ul", { class: "score-cols" }, cols))
-      : el("p", { class: "muted" }, "No categories are available yet."),
+      : el("p", { class: "muted" }, t("dash.no_categories")),
   );
 }
 
@@ -235,7 +232,7 @@ function buildTabs(list) {
           tabindex: "-1",
           on: { click: () => select(tab.id), keydown: onKeydown },
         },
-        tab.label,
+        tab.label(),
       ),
     );
     const panel = el("div", {
@@ -246,17 +243,17 @@ function buildTabs(list) {
     });
     panels.push(panel);
     panelFillers.push(() => {
-      const groups = groupActivities(list, tab.kind);
-      const todo = filterActivities(groups.todo, query);
-      const done = filterActivities(groups.done, query);
+      const groups = groupActivities(list, tab.kind, displayName);
+      const todo = filterActivities(groups.todo, query, displayName);
+      const done = filterActivities(groups.done, query, displayName);
       clear(panel);
       if (!list.length) {
-        panel.appendChild(el("p", { class: "muted" }, "No categories are available yet."));
+        panel.appendChild(el("p", { class: "muted" }, t("dash.no_categories")));
       } else if (!todo.length && !done.length) {
-        panel.appendChild(el("p", { class: "muted dash-empty" }, "No matches"));
+        panel.appendChild(el("p", { class: "muted dash-empty" }, t("dashv2.no_matches")));
       } else {
-        if (todo.length) panel.appendChild(section("To do", todo));
-        if (done.length) panel.appendChild(section("Completed", done));
+        if (todo.length) panel.appendChild(section(t("dashv2.section_todo"), todo));
+        if (done.length) panel.appendChild(section(t("dash.completed"), done));
       }
     });
   });
@@ -269,7 +266,7 @@ function buildTabs(list) {
   return el(
     "section",
     { class: "dash-card dash-activities" },
-    el("div", { role: "tablist", "aria-label": "Dashboard sections" }, tabButtons),
+    el("div", { role: "tablist", "aria-label": t("dash.tabs_label") }, tabButtons),
     panels,
   );
 }
@@ -279,7 +276,7 @@ function render(me) {
   const data = me || {};
   const progress = data.progress;
   const list = progress && Array.isArray(progress.categories) ? progress.categories : [];
-  if (user.name) heading.textContent = `Welcome, ${user.name}`;
+  if (user.name) heading.textContent = t("dash.welcome", { name: user.name });
   fillSidebarCard(data);
   clear(container);
   container.appendChild(summaryPanel(data, list));
@@ -291,13 +288,13 @@ if (searchInput) {
   searchInput.addEventListener("input", () => {
     query = searchInput.value;
     panelFillers.forEach((fill) => fill());
-    if (query.trim() && document.querySelector(".dash-empty")) announce("No matches");
+    if (query.trim() && document.querySelector(".dash-empty")) announce(t("dashv2.no_matches"));
   });
 }
 
 async function load() {
   clear(container);
-  container.appendChild(el("p", { class: "muted" }, "Loading your progress…"));
+  container.appendChild(el("p", { class: "muted" }, t("dashboard.loading")));
   const res = await api("GET", "/api/me", undefined, { onUnauthorized: toLogin });
   if (res.status === 401) return;
   if (!res.ok) {

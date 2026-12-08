@@ -9,14 +9,13 @@
 // "ScamSense" conversation holds the start information, then each question
 // arrives as its own conversation. #test-questions holds only the progress line.
 import { api, errorText } from "../lib/api.js";
-import { appKind } from "../lib/apps.js";
+import { appKind, optionText } from "../lib/apps.js";
+import { t } from "../lib/i18n.js";
 import { subjectOf } from "../lib/message.js";
 import { loginUrl } from "../lib/nav.js";
 import { createShell, replyCards } from "../ui/apps.js";
 import { announce, clear, el, showError } from "../ui/dom.js";
 
-const LOCKED_TEXT = "Complete training to unlock this test";
-const UNAVAILABLE_TEXT = "This test is not available right now. Please try again later.";
 const POLL_MS = 1500;
 const GIVE_UP_MS = 150000; // the server falls back to checked pool questions well before this
 const RETRY_MS = 1000;
@@ -53,8 +52,8 @@ function previewOf(text) {
 
 // Mount the shell with a "ScamSense" conversation that holds the start section.
 function mountShell() {
-  shell = createShell({ kind: appKind(category), title: "Test conversations" });
-  const thread = shell.addConversation({ id: START_ID, name: "ScamSense", preview: "Before you start" });
+  shell = createShell({ kind: appKind(category), title: t("testpage.shell_title") });
+  const thread = shell.addConversation({ id: START_ID, name: t("brand.name"), preview: t("testpage.before_start") });
   thread.messages.appendChild(startSection);
   appMount.appendChild(shell.root);
   shell.open(START_ID);
@@ -74,13 +73,13 @@ async function start() {
 
   if (status === 403) {
     showStartMessage(
-      el("p", {}, LOCKED_TEXT),
-      el("p", {}, el("a", { href: `/training/${encodeURIComponent(category)}` }, "Go to training")),
+      el("p", {}, t("testpage.locked")),
+      el("p", {}, el("a", { href: `/training/${encodeURIComponent(category)}` }, t("testpage.go_training"))),
     );
-    announce(LOCKED_TEXT);
+    announce(t("testpage.locked"));
   } else if (status === 503) {
-    showStartMessage(el("p", {}, UNAVAILABLE_TEXT));
-    announce(UNAVAILABLE_TEXT);
+    showStartMessage(el("p", {}, t("testpage.unavailable")));
+    announce(t("testpage.unavailable"));
   } else {
     // Network error, 429, 5xx or other 4xx: show the message; the Start button is the retry.
     const text = ok ? errorText(500, null) : errorText(status, data);
@@ -115,8 +114,8 @@ function runAttempt(attemptId, total) {
       "div",
       { class: "progress" },
       dots,
-      el("p", { class: "visually-hidden" }, `Question ${n + 1} of ${total}`),
-      answered > 0 ? el("p", { class: "progress__score muted" }, `Score so far: ${score} of ${answered}`) : null,
+      el("p", { class: "visually-hidden" }, t("testpage.question_of", { n: n + 1, total })),
+      answered > 0 ? el("p", { class: "progress__score muted" }, t("testpage.score_so_far", { score, answered })) : null,
     );
   }
 
@@ -136,7 +135,7 @@ function runAttempt(attemptId, total) {
       thread = shell.thread(id);
       thread.clear();
     } catch {
-      thread = shell.addConversation({ id, name: `Question ${n + 1}`, preview: "Preparing your question…" });
+      thread = shell.addConversation({ id, name: t("testpage.question_name", { n: n + 1 }), preview: t("testpage.preparing") });
     }
     return thread;
   }
@@ -154,11 +153,11 @@ function runAttempt(attemptId, total) {
         { class: "quiz-loader", role: "status" },
         el("div", { class: "quiz-loader__ring", "aria-hidden": "true" }),
         el("div", { class: "quiz-loader__icon", "aria-hidden": "true" }),
-        el("p", { class: "quiz-loader__title" }, "Your quiz is loading..."),
-        el("p", { class: "quiz-loader__hint" }, "The AI is writing 5 new questions and checking each one. This can take up to a minute."),
+        el("p", { class: "quiz-loader__title" }, t("loading.quiz_title")),
+        el("p", { class: "quiz-loader__hint" }, t("loading.quiz_hint")),
       ),
     );
-    announce("Your quiz is loading");
+    announce(t("loading.quiz_announce"));
 
     const began = Date.now();
     for (;;) {
@@ -171,7 +170,7 @@ function runAttempt(attemptId, total) {
       }
       if (status === 404 || status === 503) {
         clear(thread.status);
-        const text = status === 404 ? "This test was replaced by a newer one. Please start again." : errorText(status, data);
+        const text = status === 404 ? t("testpage.replaced") : errorText(status, data);
         showError(thread.status, text, null);
         addRestart(thread);
         return;
@@ -185,7 +184,7 @@ function runAttempt(attemptId, total) {
       await sleep(POLL_MS);
     }
     clear(thread.status);
-    showError(thread.status, "This is taking longer than expected.", waitUntilReady);
+    showError(thread.status, t("testpage.slow"), waitUntilReady);
   }
 
   // Fetch question n, waiting while the AI writes and checks it.
@@ -211,18 +210,18 @@ function runAttempt(attemptId, total) {
       }
 
       // 404 (attempt replaced elsewhere), 409, 503 or 5xx
-      const text = status === 404 ? "This test was replaced by a newer one. Please start again." : errorText(status, data);
+      const text = status === 404 ? t("testpage.replaced") : errorText(status, data);
       showError(thread.status, text, status >= 500 && status !== 503 ? () => load(n) : null);
       if (status === 404 || status === 503) addRestart(thread);
       return;
     }
-    showError(thread.status, "This is taking longer than expected.", () => load(n));
+    showError(thread.status, t("testpage.slow"), () => load(n));
   }
 
   function addRestart(thread) {
     window.removeEventListener("beforeunload", guard);
     thread.status.appendChild(
-      el("div", { class: "actions" }, el("a", { class: "button", href: location.pathname }, "Start again")),
+      el("div", { class: "actions" }, el("a", { class: "button", href: location.pathname }, t("testpage.start_again"))),
     );
   }
 
@@ -230,7 +229,7 @@ function runAttempt(attemptId, total) {
     const id = convId(n);
     const thread = shell.thread(id);
     const options = Array.isArray(q.options) ? q.options : [];
-    const name = String(q.brand_name ?? "").trim() || "Unknown sender";
+    const name = String(q.brand_name ?? "").trim() || t("msg.unknown_sender");
     const domain = q.official_domain ? String(q.official_domain) : "";
     const { subject, body } = subjectOf(q.message_text);
 
@@ -238,16 +237,16 @@ function runAttempt(attemptId, total) {
     shell.setState(id, {
       name,
       subject: subject || "",
-      description: domain ? `Official domain: ${domain}` : "",
+      description: domain ? t("question.official_domain", { domain }) : "",
       preview: previewOf(body),
     });
     thread.incoming(q, { from: name, address: domain ? `noreply@${domain}` : null });
 
     let choice = null;
     let sending = false;
-    const check = el("button", { type: "button", disabled: true }, "Check answer");
+    const check = el("button", { type: "button", disabled: true }, t("testpage.check_answer"));
     const message = el("div", { class: "form-message" });
-    const cards = replyCards({ name: `q-${q.id}`, legend: "Choose your reply", options });
+    const cards = replyCards({ name: `q-${q.id}`, legend: t("option.choose_reply"), options });
     const radios = () => cards.querySelectorAll('input[type="radio"]');
 
     cards.addEventListener("change", (event) => {
@@ -285,7 +284,7 @@ function runAttempt(attemptId, total) {
     shell.open(id);
     const first = cards.querySelector('input[type="radio"]');
     if (first) first.focus();
-    announce(`Question ${n + 1} of ${total}`);
+    announce(t("testpage.question_of", { n: n + 1, total }));
   }
 
   function showFeedback(n, q, result) {
@@ -295,13 +294,13 @@ function runAttempt(attemptId, total) {
     const options = Array.isArray(q.options) ? q.options : [];
     const flags = Array.isArray(result.red_flags) ? result.red_flags : [];
     const last = Boolean(result.finished);
-    const label = result.correct ? "Correct" : "Incorrect";
-    const chosenText = options[result.chosen] ?? "";
-    const correctText = options[result.correct_index] ?? "";
+    const label = result.correct ? t("testpage.correct") : t("testpage.incorrect");
+    const chosenText = optionText(options[result.chosen] ?? "");
+    const correctText = optionText(options[result.correct_index] ?? "");
 
     const next = last
-      ? el("a", { class: "button", href: `/result/${encodeURIComponent(attemptId)}` }, "See your result")
-      : el("button", { type: "button" }, "Next question");
+      ? el("a", { class: "button", href: `/result/${encodeURIComponent(attemptId)}` }, t("testpage.see_result"))
+      : el("button", { type: "button" }, t("testpage.next_question"));
     const nextRow = el("div", { class: "actions" }, next);
     if (last) {
       window.removeEventListener("beforeunload", guard);
@@ -326,15 +325,15 @@ function runAttempt(attemptId, total) {
         { class: ["feedback__banner", result.correct ? "feedback__banner--ok" : "feedback__banner--bad"], tabindex: "-1" },
         el("span", { class: "feedback__icon", "aria-hidden": "true" }, result.correct ? "✓" : "✗"),
         " ",
-        el("span", { class: "visually-hidden" }, `Question ${n + 1}: `),
+        el("span", { class: "visually-hidden" }, t("testpage.question_colon", { n: n + 1 })),
         label,
       ),
-      correctText ? el("p", {}, el("strong", {}, "Correct answer: "), correctText) : null,
-      flags.length > 0 ? [el("h4", {}, "Red flags"), el("ul", {}, flags.map((f) => el("li", {}, f)))] : null,
-      el("p", {}, el("strong", {}, "Why: "), result.explanation ?? ""),
+      correctText ? el("p", {}, el("strong", {}, t("testpage.correct_answer")), " ", correctText) : null,
+      flags.length > 0 ? [el("h4", {}, t("testpage.red_flags")), el("ul", {}, flags.map((f) => el("li", {}, f)))] : null,
+      el("p", {}, el("strong", {}, t("testpage.why")), " ", result.explanation ?? ""),
       last
-        ? el("p", { class: "score" }, el("strong", {}, `Final score: ${result.score} / ${total}`), " ",
-            el("span", { class: ["status", result.passed ? "status--ok" : "status--bad"] }, result.passed ? "PASSED" : "FAILED"))
+        ? el("p", { class: "score" }, el("strong", {}, t("testpage.final_score", { score: result.score, total })), " ",
+            el("span", { class: ["status", result.passed ? "status--ok" : "status--bad"] }, result.passed ? t("testpage.passed") : t("testpage.failed")))
         : null,
       nextRow,
     );
@@ -344,15 +343,15 @@ function runAttempt(attemptId, total) {
       thread.note(feedback);
     } else if (shell.kind === "mail") {
       const { subject } = subjectOf(q.message_text);
-      thread.incoming(feedback, { from: "Quiz", subject: subject ? `Re: ${subject}` : "Your answer" });
+      thread.incoming(feedback, { from: t("testpage.quiz_sender"), subject: subject ? t("testpage.reply_subject", { subject }) : t("testpage.your_answer") });
     } else {
-      feedback.prepend(el("p", { class: "muted" }, el("strong", {}, "Quiz")));
-      thread.incoming(feedback, { from: "Quiz" });
+      feedback.prepend(el("p", { class: "muted" }, el("strong", {}, t("testpage.quiz_sender"))));
+      thread.incoming(feedback, { from: t("testpage.quiz_sender") });
     }
     shell.setState(id, { answered: result.correct ? "correct" : "incorrect", preview: label });
     const heading = feedback.querySelector(".feedback__banner");
     if (heading) heading.focus();
-    announce(last ? `${label}. Final score ${result.score} out of ${total}.` : `${label}.`);
+    announce(last ? t("testpage.announce_final", { label, score: result.score, total }) : t("testpage.announce_label", { label }));
   }
 
   waitUntilReady();

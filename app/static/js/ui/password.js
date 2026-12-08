@@ -1,4 +1,5 @@
-// Password show/hide toggle. No imports and no top-level DOM use, so Node can import it.
+// Password show/hide toggle. No top-level DOM use, so Node can import it.
+import { t } from "../lib/i18n.js";
 
 export function nextPasswordType(type) {
   return type === "password" ? "text" : "password";
@@ -9,7 +10,7 @@ export function togglePassword(input, button) {
   input.type = type;
   const shown = type === "text";
   button.setAttribute("aria-pressed", shown ? "true" : "false");
-  button.setAttribute("aria-label", shown ? "Hide password" : "Show password");
+  button.setAttribute("aria-label", shown ? t("pw.hide") : t("form.show_password"));
 }
 
 export function bindPasswordToggles(root = document) {

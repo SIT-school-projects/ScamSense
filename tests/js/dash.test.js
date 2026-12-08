@@ -7,8 +7,13 @@ import {
   barHeightPercent,
   groupActivities,
   filterActivities,
+  certificateCardText,
 } from "../../app/static/js/lib/dash.js";
+import { setCatalog } from "../../app/static/js/lib/i18n.js";
+import { catalogOf } from "./catalog.js";
 import { categoryName } from "../../app/static/js/lib/categories.js";
+
+setCatalog(catalogOf("en"));
 
 const row = record({
   category: oneOf("sms", "email", "social_media", "links", "phone", "x_y"),
@@ -85,4 +90,29 @@ test("Feature: ui-refresh, Property 7: Search filter", () => {
       (q !== "" || out.length === all.length);
   });
   assert.equal(cards([]).length, 0);
+});
+
+test("card text and titles come from the catalog", () => {
+  setCatalog(catalogOf("en"));
+  assert.equal(certificateCardText("held", "7 Dec 2026"), "Valid until 7 Dec 2026");
+  assert.equal(certificateCardText("eligible"), "Ready - get your certificate");
+  assert.equal(certificateCardText("none"), "Pass every category to unlock it");
+  const list = [{ category: "sms", training_done: true, passed: false, best_score: 3, total: 5 }];
+  const test = groupActivities(list, "test").todo[0];
+  assert.equal(test.title, "Sms test");
+  assert.equal(test.bestText, "Best 3/5");
+  assert.equal(groupActivities(list, "training").done[0].title, "Sms scams");
+  setCatalog(catalogOf("en"));
+});
+
+test("zh catalog gives Chinese card text and a display-name search", () => {
+  setCatalog(catalogOf("zh"));
+  const list = [{ category: "sms", training_done: true, passed: false, best_score: null, total: 5 }];
+  const names = { sms: "短信" };
+  const cards = groupActivities(list, "training", (c) => names[c]).done;
+  assert.equal(cards[0].title, "短信骗局");
+  assert.equal(filterActivities(cards, "短信", (c) => names[c]).length, 1);
+  assert.equal(groupActivities(list, "test", (c) => names[c]).todo[0].bestText, "还没测试");
+  assert.ok(!/[A-Za-z]{3,}/.test(certificateCardText("none")));
+  setCatalog(catalogOf("en"));
 });

@@ -109,7 +109,7 @@ LOADING_CSS = ROOT / "app" / "static" / "css" / "loading.css"
 
 def test_test_js_has_quiz_loader():
     text = _read(PAGES_JS / "test.js")
-    assert "Your quiz is loading" in text
+    assert "loading.quiz_title" in text  # the wording is in app/locales/*/redesign.json
     assert re.search(r"role\s*:\s*[\"']status[\"']", text)
     assert "/status" in text
 

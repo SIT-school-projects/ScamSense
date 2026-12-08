@@ -203,14 +203,14 @@ def verify_page(request: Request, code: str, user=CurrentUser, db: Session = Dep
 @router.get("/dashboard", response_class=HTMLResponse)
 def dashboard_page(request: Request, user=CurrentUser):
     return require_user(request, user) or render(
-        request, "dashboard.html", user, layout="dash", page_title="Dashboard", nav_active="dashboard"
+        request, "dashboard.html", user, layout="dash", page_title=translate(lang_of(request), "nav.dashboard"), nav_active="dashboard"
     )
 
 
 @router.get("/certificate", response_class=HTMLResponse)
 def certificate_page(request: Request, user=CurrentUser):
     return require_user(request, user) or render(
-        request, "certificate.html", user, layout="dash", page_title="Certificate", nav_active="certificate"
+        request, "certificate.html", user, layout="dash", page_title=translate(lang_of(request), "nav.certificate"), nav_active="certificate"
     )
 
 

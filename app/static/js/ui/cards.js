@@ -20,6 +20,7 @@
 
 import { el } from "./dom.js";
 import { appKind } from "../lib/apps.js";
+import { t } from "../lib/i18n.js";
 
 const NS = "http://www.w3.org/2000/svg";
 
@@ -92,16 +93,16 @@ export function activityCard(item, nameOf = (c) => String(c)) {
 
   const meta = isTest
     ? [
-        metaItem("list", "5 questions"),
-        metaItem("target", "Pass mark 4/5"),
+        metaItem("list", t("cards.questions")),
+        metaItem("target", t("dashv2.pass_mark", { mark: 4, total: 5 })),
         item.bestText ? metaItem("star", item.bestText) : null,
       ]
-    : [metaItem("book", "3 parts"), metaItem("help", "1 quiz question")];
+    : [metaItem("book", t("cards.parts")), metaItem("help", t("cards.quiz_question"))];
 
   let statusText;
-  if (locked) statusText = "Complete training to unlock";
-  else if (done) statusText = "Completed";
-  else statusText = isTest ? "Ready to take" : "Not completed";
+  if (locked) statusText = t("dash.unlock_hint");
+  else if (done) statusText = t("dash.completed");
+  else statusText = isTest ? t("cards.ready") : t("cards.not_completed");
 
   return el(
     "a",
@@ -129,7 +130,7 @@ export function activityCard(item, nameOf = (c) => String(c)) {
       statusText,
     ),
     done && !locked
-      ? el("span", { class: "activity-card__check" }, icon(...PATHS.check), el("span", { class: "visually-hidden" }, "Completed"))
+      ? el("span", { class: "activity-card__check" }, icon(...PATHS.check), el("span", { class: "visually-hidden" }, t("dash.completed")))
       : null,
   );
 }

@@ -2,6 +2,7 @@
 // Rows come from GET /api/me progress[] (see lib/views.js).
 
 import { categoryName } from "./categories.js";
+import { t } from "./i18n.js";
 
 const PASS_MARK = 4;
 
@@ -38,16 +39,16 @@ export function barHeightPercent(best, total) {
 export { PASS_MARK };
 
 // Requirements 5.6-5.8. kind: "training" | "test".
-export function groupActivities(progress, kind) {
+export function groupActivities(progress, kind, nameOf = categoryName) {
   const out = { todo: [], done: [] };
   for (const r of rows(progress)) {
-    const name = categoryName(r.category);
+    const name = nameOf(r.category);
     let item;
     if (kind === "training") {
       item = {
         kind,
         category: r.category,
-        title: `${name} scams`,
+        title: t("dashv2.card_training", { name }),
         locked: false,
         done: Boolean(r.training_done),
         bestText: "",
@@ -57,10 +58,10 @@ export function groupActivities(progress, kind) {
       item = {
         kind,
         category: r.category,
-        title: `${name} test`,
+        title: t("test.page_title", { name }),
         locked: !r.training_done,
         done: Boolean(r.passed),
-        bestText: hasBest ? `Best ${r.best_score}/${r.total ?? 5}` : "Not attempted",
+        bestText: hasBest ? t("dashv2.best", { score: r.best_score, total: r.total ?? 5 }) : t("dash.not_attempted"),
       };
     }
     (item.done ? out.done : out.todo).push(item);
@@ -69,19 +70,19 @@ export function groupActivities(progress, kind) {
 }
 
 // Requirements 5.11, 5.12: case-insensitive match on title and category name.
-export function filterActivities(cards, text) {
+export function filterActivities(cards, text, nameOf = categoryName) {
   const q = String(text ?? "").trim().toLowerCase();
   if (!q) return cards.slice();
   return cards.filter(
     (c) =>
       String(c.title).toLowerCase().includes(q) ||
-      categoryName(c.category).toLowerCase().includes(q),
+      nameOf(c.category).toLowerCase().includes(q),
   );
 }
 
 // Requirement 4.6
 export function certificateCardText(state, expires) {
-  if (state === "held") return expires ? `Valid until ${expires}` : "Valid";
-  if (state === "eligible") return "Ready - get your certificate";
-  return "Pass every category to unlock it";
+  if (state === "held") return expires ? t("dashv2.valid_until", { date: expires }) : t("dashv2.card_valid");
+  if (state === "eligible") return t("dashv2.card_ready");
+  return t("dashv2.card_locked");
 }
