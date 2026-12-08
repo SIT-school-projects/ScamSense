@@ -96,5 +96,15 @@
   "cert.intro": "这张证书证明您已完成培训。它表示您完成了所有培训单元，并通过了每个类别的测试。",
   "cert.loading": "正在加载您的证书…",
   "admin.h1": "管理面板",
-  "admin.loading": "正在加载机构进度…"
+  "admin.loading": "正在加载机构进度…",
+  "nav.training": "Training",
+  "nav.testing": "Testing",
+  "role.admin": "Admin",
+  "role.learner": "Learner",
+  "login.signin": "Sign in",
+  "login.subtitle": "Welcome back. Sign in to continue your scam-awareness training.",
+  "login.new_to": "New to 识骗通?",
+  "login.create_account": "Create an account",
+  "form.show_password": "Show password",
+  "dashboard.search": "Search training and tests"
 }

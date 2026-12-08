@@ -2,7 +2,8 @@
 {% block title %}{{ t("nav.admin") }} · ScamSense{% endblock %}
 {% block page_id %}admin{% endblock %}
 {% block content %}
-<h1 id="admin-heading">{{ t("admin.h1") }}</h1>
+{# The top bar renders the page h1; the script sets this heading to the organisation name. #}
+<h2 id="admin-heading">{{ t("admin.h1") }}</h2>
 <div id="admin" class="stack">
   <p class="muted">{{ t("admin.loading") }}</p>
 </div>

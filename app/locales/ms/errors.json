@@ -26,5 +26,6 @@
   "error.bad_line": "Talian tidak jelas. Sila ulang sekali lagi.",
   "error.verdict_values": "keputusan mesti 'scam' atau 'real'",
   "error.cert_not_found": "Sijil tidak dijumpai",
-  "error.cert_pass_all": "Lulus setiap kategori sebelum memohon sijil"
+  "error.cert_pass_all": "Lulus setiap kategori sebelum memohon sijil",
+  "error.test_not_prepared": "Ujian ini tidak dapat disediakan. Sila mulakan ujian sekali lagi."
 }

@@ -3,6 +3,9 @@ import { api, errorText, waitText } from "../lib/api.js";
 import { t } from "../lib/i18n.js";
 import { loginDestination } from "../lib/nav.js";
 import { bindForm, setFormMessage } from "../ui/forms.js";
+import { bindPasswordToggles } from "../ui/password.js";
+
+bindPasswordToggles();
 
 const RULES = { email: ["required", "email"], password: ["required"] };
 

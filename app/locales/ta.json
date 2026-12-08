@@ -96,5 +96,15 @@
   "cert.intro": "இந்தச் சான்றிதழ் நீங்கள் பயிற்சியை முடித்ததற்கான சான்று. நீங்கள் ஒவ்வொரு பயிற்சிப் பகுதியையும் முடித்து, ஒவ்வொரு பிரிவின் தேர்விலும் தேர்ச்சி பெற்றீர்கள் என்பதை இது காட்டுகிறது.",
   "cert.loading": "உங்கள் சான்றிதழ் ஏற்றப்படுகிறது…",
   "admin.h1": "நிர்வாகப் பலகை",
-  "admin.loading": "நிறுவன முன்னேற்றம் ஏற்றப்படுகிறது…"
+  "admin.loading": "நிறுவன முன்னேற்றம் ஏற்றப்படுகிறது…",
+  "nav.training": "Training",
+  "nav.testing": "Testing",
+  "role.admin": "Admin",
+  "role.learner": "Learner",
+  "login.signin": "Sign in",
+  "login.subtitle": "Welcome back. Sign in to continue your scam-awareness training.",
+  "login.new_to": "New to மோசடி விழிப்பு?",
+  "login.create_account": "Create an account",
+  "form.show_password": "Show password",
+  "dashboard.search": "Search training and tests"
 }

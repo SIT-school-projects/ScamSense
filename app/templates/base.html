@@ -15,9 +15,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ t("brand.name") }}{% endblock %}</title>
   <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/auth.css">
+  <link rel="stylesheet" href="/static/css/dash.css">
+  <link rel="stylesheet" href="/static/css/device.css">
+  <link rel="stylesheet" href="/static/css/loading.css">
   {% block head_scripts %}<script src="/static/js/transitions.js"></script>{% endblock %}
 </head>
-<body{% if browser %} class="has-browser"{% endif %}>
+<body{% if browser %} class="has-browser"{% elif layout == "auth" %} class="has-auth"{% elif layout == "dash" %} class="has-dash"{% endif %}>
   <a class="skip-link" href="#main">{{ t("base.skip") }}</a>
 
   {# Training, test and result pages (browser=True) are drawn as a full
@@ -26,7 +30,8 @@
      left out; the Disclaimer moves to the status bar. Every other page uses
      the plain layout: header, main and footer, unwrapped. #}
   {% if browser %}
-  <div class="browser">
+  <div class="browser" data-device="{{ device }}">
+    <span class="browser__camera" aria-hidden="true"></span>
     <div class="browser__tabs" aria-hidden="true">
       <span class="browser__dots"><span></span><span></span><span></span></span>
       <span class="browser__tab">{% block tab_icon %}<span class="browser__favicon">S</span>{% endblock %}<span class="browser__tab-title">{{ self.title() }}</span></span>
@@ -48,6 +53,7 @@
         </button>
         {{ lang_picker() }}
       </div>
+      <span class="browser__apptitle" aria-hidden="true">{{ self.title() }}</span>
       <p class="browser__address" aria-hidden="true">
         <span class="browser__site-icon">i</span>
         <span class="browser__host">{{ request.url.netloc if request else "scamsense" }}</span><span class="browser__path">{{ request.url.path if request and request.url.path != "/" else "" }}</span>
@@ -56,6 +62,37 @@
     </div>
 
     <div class="browser__viewport">
+  {% elif layout == "auth" %}
+  <div class="auth-page">
+    <a class="auth-brand" href="/"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="6" fill="currentColor"/><path d="M12 5l6 2.5v4.2c0 3.6-2.4 6.2-6 7.3-3.6-1.1-6-3.7-6-7.3V7.5z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg><span>ScamSense</span></a>
+    <div class="auth-lang">{{ lang_picker() }}</div>
+  {% elif layout == "dash" %}
+  <div class="dash-bg"><div class="dash-panel">
+    <aside class="dash-sidebar">
+      <a class="dash-brand" href="/"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="6" fill="currentColor"/><path d="M12 5l6 2.5v4.2c0 3.6-2.4 6.2-6 7.3-3.6-1.1-6-3.7-6-7.3V7.5z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg><span>ScamSense</span></a>
+      <nav class="dash-nav" aria-label="Main">
+        <ul>
+          {% if user and user.role == "admin" %}
+          <li><a href="/admin"{% if nav_active == "admin" %} aria-current="page"{% endif %}>{{ t("nav.admin") }}</a></li>
+          <li><a href="/admin/generate"{% if nav_active == "generate" %} aria-current="page"{% endif %}>{{ t("nav.generate") }}</a></li>
+          {% else %}
+          <li><a href="/dashboard"{% if nav_active == "dashboard" %} aria-current="page"{% endif %}>{{ t("nav.dashboard") }}</a></li>
+          <li><a href="/dashboard#training">{{ t("nav.training") }}</a></li>
+          <li><a href="/dashboard#testing">{{ t("nav.testing") }}</a></li>
+          <li><a href="/certificate"{% if nav_active == "certificate" %} aria-current="page"{% endif %}>{{ t("nav.certificate") }}</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+      {% if user and user.role != "admin" and nav_active == "dashboard" %}<div id="sidebar-card" class="sidebar-card"></div>{% endif %}
+      <button id="logout" type="button" class="button--link">{{ t("nav.logout") }}</button>
+    </aside>
+    <div class="dash-main">
+      <header class="dash-top">
+        <h1 class="dash-title">{{ t("nav." ~ nav_active) if nav_active else page_title }}</h1>
+        {% block dash_search %}{% endblock %}
+        {{ lang_picker() }}
+        {% if user %}<div class="user-chip"><span class="user-chip__avatar" aria-hidden="true">{{ (user.name or user.email or "?")[:1] | upper }}</span><span class="user-chip__name">{{ user.name or user.email }}</span><span class="user-chip__role">{{ t("role.admin") if user.role == "admin" else t("role.learner") }}</span></div>{% endif %}
+      </header>
   {% else %}
       <header class="site-header">
         <nav class="site-nav container" aria-label="{{ t('base.nav_label') }}">
@@ -85,10 +122,11 @@
 
   {% if browser %}
     </div>
+    <span class="browser__home" aria-hidden="true"></span>
     <p class="browser__status">{{ t("base.disclaimer") }}</p>
   </div>
   {% else %}
-      <footer class="site-footer">{{ t("base.disclaimer") }}
+      <footer class="site-footer{% if layout == "auth" %} auth-footer{% endif %}">{{ t("base.disclaimer") }}
           {% block theme_picker %}
           <p class="theme-picker">
             <label for="theme-select">{{ t("base.site_theme") }}</label>
@@ -98,7 +136,12 @@
           </p>
           {% endblock %}
       </footer>
-      
+  {% if layout == "auth" %}
+  </div>
+  {% elif layout == "dash" %}
+    </div>
+  </div></div>
+  {% endif %}
   {% endif %}
 
   <div id="live" aria-live="polite" class="visually-hidden"></div>

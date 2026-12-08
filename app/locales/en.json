@@ -65,7 +65,7 @@
   "org.register_here": "Register here",
   "notfound.title": "Page not found",
   "notfound.body": "The page you asked for does not exist or is not available.",
-  "notfound.home": "Go to the home page",
+  "notfound.home": "Go back to ScamSense",
   "dashboard.loading": "Loading your progress…",
   "training.title": "Training",
   "training.loading": "Loading lesson…",
@@ -96,5 +96,15 @@
   "cert.intro": "This certificate is proof of training completion. It shows that you finished every training module and passed each category's test.",
   "cert.loading": "Loading your certificate…",
   "admin.h1": "Admin dashboard",
-  "admin.loading": "Loading organisation progress…"
+  "admin.loading": "Loading organisation progress…",
+  "nav.training": "Training",
+  "nav.testing": "Testing",
+  "role.admin": "Admin",
+  "role.learner": "Learner",
+  "login.signin": "Sign in",
+  "login.subtitle": "Welcome back. Sign in to continue your scam-awareness training.",
+  "login.new_to": "New to ScamSense?",
+  "login.create_account": "Create an account",
+  "form.show_password": "Show password",
+  "dashboard.search": "Search training and tests"
 }

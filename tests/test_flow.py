@@ -266,6 +266,76 @@ def test_live_slot_waits_then_overdue_fills_from_pool(client, Session, questions
     assert r.status_code == 200 and r.json()["n"] == 0
 
 
+def _start_attempt(client):
+    register(client)
+    do_training(client, "sms")
+    return client.post("/api/tests/sms/start").json()["attempt_id"]
+
+
+def _set_slots(Session, attempt_id, ids):
+    with Session() as db:
+        db.execute(update(TestAttempt).where(TestAttempt.id == attempt_id).values(question_ids=ids))
+        db.commit()
+
+
+def test_status_ready_count_rises_to_all_ready(client, Session, questions, monkeypatch, live):
+    from app.ai import live_test
+
+    monkeypatch.setattr(live_test, "_spawn", lambda fn, *args: None)  # slots stay empty until we fill them
+    attempt = _start_attempt(client)
+    with Session() as db:
+        pool = list(db.scalars(select(Question.id).where(Question.category == "sms")))[:5]
+    for filled in range(6):
+        _set_slots(Session, attempt, pool[:filled] + [None] * (5 - filled))
+        r = client.get(f"/api/tests/{attempt}/status")
+        assert r.status_code == 200
+        assert r.json() == {"total": 5, "ready": filled, "all_ready": filled == 5}
+
+
+def test_status_has_only_count_fields(client, questions):
+    attempt = _start_attempt(client)  # no live key: filled from the pool at once
+    body = client.get(f"/api/tests/{attempt}/status").json()
+    assert set(body) == {"total", "ready", "all_ready"}
+    assert body == {"total": config.QUESTIONS_PER_TEST, "ready": config.QUESTIONS_PER_TEST, "all_ready": True}
+
+
+def test_status_owner_only_and_needs_login(client, questions):
+    attempt = _start_attempt(client)
+    client.post("/api/logout")
+    assert client.get(f"/api/tests/{attempt}/status").status_code == 401
+    register(client, email="b@example.com", name="Bob")
+    assert client.get(f"/api/tests/{attempt}/status").status_code == 404
+    assert client.get("/api/tests/999999/status").status_code == 404
+
+
+def test_status_503_when_live_off_and_slots_empty(client, Session, questions):
+    attempt = _start_attempt(client)
+    _set_slots(Session, attempt, [None] * 5)
+    assert client.get(f"/api/tests/{attempt}/status").status_code == 503
+
+
+def test_status_503_when_overdue_and_pool_cannot_fill(client, Session, monkeypatch, live):
+    from app.ai import live_test
+
+    monkeypatch.setattr(live_test, "_spawn", lambda fn, *args: None)
+    attempt = _start_attempt(client)  # no pool questions exist
+    assert client.get(f"/api/tests/{attempt}/status").json() == {"total": 5, "ready": 0, "all_ready": False}
+    with Session() as db:
+        db.execute(update(TestAttempt).where(TestAttempt.id == attempt)
+                   .values(started_at=utcnow() - timedelta(minutes=5)))
+        db.commit()
+    assert client.get(f"/api/tests/{attempt}/status").status_code == 503
+
+
+def test_status_does_not_disturb_question_flow(client, Session, questions):
+    attempt = _start_attempt(client)
+    assert client.get(f"/api/tests/{attempt}/status").status_code == 200
+    assert client.get(f"/api/tests/{attempt}/questions/1").status_code == 409
+    _, replies = answer_all(client, Session, attempt, lambda n, key: key)
+    assert replies[-1]["passed"] is True
+    assert client.get(f"/api/tests/{attempt}/status").json()["all_ready"] is True
+
+
 def test_unknown_category_404(client):
     register(client)
     assert client.get("/api/training/nope").status_code == 404
@@ -434,7 +504,8 @@ def test_pages_redirect_when_logged_out(client):
     for path in ("/dashboard", "/training/sms", "/certificate", "/admin"):
         r = client.get(path, follow_redirects=False)
         assert r.status_code == 303 and r.headers["location"].startswith("/login?next=")
-    assert client.get("/").status_code == 200
+    r = client.get("/", follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"] == "/login"
     assert client.get("/login").status_code == 200
 
 

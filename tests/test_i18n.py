@@ -111,12 +111,14 @@ def test_error_texts_are_translated():
 
 
 @pytest.mark.parametrize("lang", LANGS)
-def test_home_page_in_each_language(lang):
+def test_login_page_in_each_language(lang):
+    # The landing page was removed (9 Dec): "/" redirects, so check the sign-in page.
     client = TestClient(app)
     client.cookies.set("lang", lang)
-    html = client.get("/").text
+    html = client.get("/login").text
     assert f'<html lang="{lang}"' in html
-    assert load(lang)["index.h1"] in html
+    assert load(lang)["form.email"] in html
     assert load(lang)["base.disclaimer"] in html
-    assert f"<title>{load(lang)['brand.name']} ·" in html
+    title = html.split("<title>", 1)[1].split("</title>", 1)[0]
+    assert load(lang)["brand.name"] in title
     assert 'id="i18n"' in html

@@ -96,5 +96,15 @@
   "cert.intro": "Sijil ini ialah bukti anda telah menamatkan latihan. Ia menunjukkan anda telah menamatkan setiap modul latihan dan lulus ujian setiap kategori.",
   "cert.loading": "Memuatkan sijil anda…",
   "admin.h1": "Papan pemuka pentadbir",
-  "admin.loading": "Memuatkan kemajuan organisasi…"
+  "admin.loading": "Memuatkan kemajuan organisasi…",
+  "nav.training": "Training",
+  "nav.testing": "Testing",
+  "role.admin": "Admin",
+  "role.learner": "Learner",
+  "login.signin": "Sign in",
+  "login.subtitle": "Welcome back. Sign in to continue your scam-awareness training.",
+  "login.new_to": "New to Celik Penipuan?",
+  "login.create_account": "Create an account",
+  "form.show_password": "Show password",
+  "dashboard.search": "Search training and tests"
 }

@@ -100,3 +100,24 @@ TIMER = re.compile(r"setInterval|countdown|count-down|timer", re.I)
 def test_test_page_has_no_timer(path):
     hits = TIMER.findall(_read(path))
     assert not hits, f"{_id(path)} contains timer code {hits}"
+
+
+# --- Req 6.7, 6.12, 8.2: single quiz loader ------------------------------------
+
+LOADING_CSS = ROOT / "app" / "static" / "css" / "loading.css"
+
+
+def test_test_js_has_quiz_loader():
+    text = _read(PAGES_JS / "test.js")
+    assert "Your quiz is loading" in text
+    assert re.search(r"role\s*:\s*[\"']status[\"']", text)
+    assert "/status" in text
+
+
+def test_test_js_has_no_message_skeleton():
+    assert "messageSkeleton" not in _read(PAGES_JS / "test.js")
+
+
+def test_loading_css_respects_reduced_motion():
+    assert LOADING_CSS.is_file()
+    assert "prefers-reduced-motion" in _read(LOADING_CSS)

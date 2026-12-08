@@ -1,8 +1,15 @@
 {% extends "base.html" %}
 {% block title %}{{ t("nav.dashboard") }} · {{ t("brand.name") }}{% endblock %}
 {% block page_id %}dashboard{% endblock %}
+{% block dash_search %}
+<div class="dash-search field">
+  <label for="dash-search" class="visually-hidden">{{ t("dashboard.search") }}</label>
+  <input type="search" id="dash-search" name="q" placeholder="{{ t('dashboard.search') }}" autocomplete="off">
+</div>
+{% endblock %}
 {% block content %}
-<h1 id="dashboard-heading">{{ t("nav.dashboard") }}</h1>
+{# The top bar renders the page h1; this heading is for the script to fill (e.g. "Welcome, Name"). #}
+<h2 id="dashboard-heading" class="visually-hidden">{{ t("nav.dashboard") }}</h2>
 <div id="dashboard" class="stack">
   <p class="muted">{{ t("dashboard.loading") }}</p>
 </div>
