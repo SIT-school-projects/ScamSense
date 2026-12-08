@@ -43,5 +43,8 @@
 <p class="muted">This certificate is proof that the learner completed ScamSense scam-awareness training. It is not a measure of skill or protection from scams.</p>
 {% endif %}
 {% endblock %}
+{% block head_scripts %}{% endblock %}
 {% block category_names_json %}{% endblock %}
 {% block scripts %}{% endblock %}
+{# No scripts here, so the browser buttons would do nothing: show them greyed out. #}
+{% block browser_controls %}<div class="browser__controls browser__controls--idle" aria-hidden="true"><span class="browser__btn"></span><span class="browser__btn"></span><span class="browser__btn"></span></div>{% endblock %}
