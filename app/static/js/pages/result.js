@@ -95,7 +95,7 @@ function reportForm(item, index) {
   );
 }
 
-function reviewItem(item, view, index) {
+function reviewItem(item, view, index, category) {
   const correct = view.correct;
   const flags = Array.isArray(item.red_flags) ? item.red_flags : [];
   return el(
@@ -113,6 +113,7 @@ function reviewItem(item, view, index) {
       highlightIndex: item.correct_index,
       chosenIndex: item.chosen,
       legend: `Question ${index + 1}`,
+      category,
     }),
     el("p", {}, el("strong", {}, "Why: "), item.explanation ?? ""),
     flags.length > 0
@@ -167,7 +168,7 @@ function render(result, everyPassed) {
       "section",
       { class: "stack", "aria-labelledby": "review-heading" },
       el("h2", { id: "review-heading" }, "Review"),
-      review.map((item, i) => reviewItem(item, view.items[i], i)),
+      review.map((item, i) => reviewItem(item, view.items[i], i, result.category)),
     ),
   );
 

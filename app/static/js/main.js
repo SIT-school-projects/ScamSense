@@ -3,6 +3,7 @@
 
 import { api } from "./lib/api.js";
 import { categoryName } from "./lib/categories.js";
+import { THEMES, THEME_LABELS, nextTheme } from "./lib/theme.js";
 import { announce } from "./ui/dom.js";
 
 let namesCache = null;
@@ -49,24 +50,21 @@ function startLoading() {
   if (browser) browser.classList.add("is-loading");
 }
 
-// Back / Forward / Reload buttons in the toolbar.
+// Exit and Back buttons in the toolbar. Exit uses location.assign so the
+// test page's beforeunload guard still fires.
 function bindBrowserControls() {
+  const exit = document.getElementById("browser-exit");
   const back = document.getElementById("browser-back");
-  const forward = document.getElementById("browser-forward");
-  const reload = document.getElementById("browser-reload");
   const nav = window.navigation;
+  if (exit) {
+    exit.addEventListener("click", () => location.assign("/dashboard"));
+  }
   if (back) {
     if (nav && nav.canGoBack === false) back.disabled = true;
-    back.addEventListener("click", () => history.back());
-  }
-  if (forward) {
-    if (nav && nav.canGoForward === false) forward.disabled = true;
-    forward.addEventListener("click", () => history.forward());
-  }
-  if (reload) {
-    reload.addEventListener("click", () => {
-      startLoading();
-      location.reload();
+    back.addEventListener("click", () => {
+      const canGoBack = nav && typeof nav.canGoBack === "boolean" ? nav.canGoBack : history.length > 1;
+      if (canGoBack) history.back();
+      else location.assign("/dashboard");
     });
   }
 }
@@ -100,36 +98,56 @@ function bindLoadingBar() {
   window.addEventListener("pageshow", () => browser.classList.remove("is-loading"));
 }
 
-// ---------- Theme picker ----------
+// ---------- Theme picker and theme button ----------
 // Saves the choice in a cookie (read by the server for the next page) and
 // applies it now, cross-fading where the browser supports view transitions.
-const THEMES = ["system", "light", "dark", "contrast"];
 
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
+}
+
+// Shared by #theme-select (plain pages) and #theme-cycle (framed pages).
+function setTheme(theme, message) {
+  const value = THEMES.includes(theme) ? theme : "system";
+  document.cookie = `theme=${value}; path=/; max-age=31536000; samesite=lax`;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce || typeof document.startViewTransition !== "function") {
+    applyTheme(value);
+  } else {
+    try {
+      document.startViewTransition({ update: () => applyTheme(value), types: ["theme"] });
+    } catch {
+      applyTheme(value); // older engines without transition types
+    }
+  }
+  announce(message);
+  return value;
 }
 
 function bindThemePicker() {
   const select = document.getElementById("theme-select");
   if (!select) return;
   select.addEventListener("change", () => {
-    const theme = THEMES.includes(select.value) ? select.value : "system";
-    document.cookie = `theme=${theme}; path=/; max-age=31536000; samesite=lax`;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce || typeof document.startViewTransition !== "function") {
-      applyTheme(theme);
-    } else {
-      try {
-        document.startViewTransition({ update: () => applyTheme(theme), types: ["theme"] });
-      } catch {
-        applyTheme(theme); // older engines without transition types
-      }
-    }
-    announce(`Theme changed to ${select.options[select.selectedIndex].text}`);
+    setTheme(select.value, `Theme changed to ${select.options[select.selectedIndex].text}`);
+  });
+}
+
+// Toolbar button: system -> light -> dark -> contrast -> system. CSS shows the
+// icon matching html[data-theme], so only the label and title change here.
+function bindThemeCycle() {
+  const button = document.getElementById("theme-cycle");
+  if (!button) return;
+  button.addEventListener("click", () => {
+    const next = nextTheme(document.documentElement.dataset.theme);
+    const label = `Theme: ${THEME_LABELS[next]}`;
+    setTheme(next, label);
+    button.setAttribute("aria-label", label);
+    button.title = label;
   });
 }
 
 bindLogout();
 bindBrowserControls();
 bindThemePicker();
+bindThemeCycle();
 bindLoadingBar();

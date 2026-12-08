@@ -26,8 +26,9 @@ function completedBlock() {
 }
 
 // Lesson section: {heading, body}. Blank lines in body split paragraphs.
+// Each section is a lesson-card that enters with the rise animation.
 function renderSection(section) {
-  const block = el("section", { class: "stack" }, el("h2", {}, section.heading ?? ""));
+  const block = el("section", { class: ["lesson-card", "stack"] }, el("h2", {}, section.heading ?? ""));
   const paragraphs = String(section.body ?? "").split(/\n\s*\n/).filter((p) => p.trim());
   for (const para of paragraphs) block.appendChild(el("p", {}, para.trim()));
   return block;
@@ -37,7 +38,7 @@ function renderSection(section) {
 function renderExamples(examples) {
   const block = el("section", { class: "stack" }, el("h2", {}, "Examples"));
   for (const example of examples) {
-    block.appendChild(questionCard(example, { selectable: false }));
+    block.appendChild(questionCard(example, { selectable: false, category }));
     const verdict = example.verdict === "legit" ? "Legitimate" : example.verdict === "scam" ? "Scam" : "";
     const kind = example.verdict === "legit" ? "status--ok" : "status--bad";
     block.appendChild(
@@ -60,6 +61,7 @@ function renderMiniQuestion(mini) {
     name: "mini",
     selectable: true,
     legend: "Is this message a scam or legitimate?",
+    category,
   });
   const form = el("form", { class: "stack", novalidate: true }, card, el("div", { class: "actions" }, submit), feedback);
 

@@ -318,3 +318,94 @@ def test_verify_page_uses_theme_without_picker_or_scripts(client, monkeypatch):
     assert 'data-theme="contrast"' in html
     assert 'id="theme-select"' not in html
     assert "<script" not in html.lower()
+
+
+# --- browser-frame-scope Req 1.1-1.3, 2.1-2.3 and immersive-browser Req 1-2 ----
+
+
+FRAME_MARKERS = ('class="browser"', 'class="has-browser"')
+
+FRAMED = [("/training/sms", LEARNER), ("/test/sms", LEARNER), ("/result/1", LEARNER)]
+
+PLAIN = [
+    ("/", None),
+    ("/login", None),
+    ("/register", None),
+    ("/org/register", None),
+    ("/dashboard", LEARNER),
+    ("/certificate", LEARNER),
+    ("/admin", ADMIN),
+    ("/admin/generate", ADMIN),
+]
+
+
+@pytest.mark.parametrize("path,user", FRAMED)
+def test_framed_pages_have_browser_frame(client, path, user):
+    login_as(user)
+    html = client.get(path).text
+    for marker in FRAME_MARKERS:
+        assert marker in html
+
+
+# --- immersive-browser Req 1.1-1.4, 2.1-2.2: framed layout and toolbar -------
+
+
+@pytest.mark.parametrize("path,user", FRAMED)
+def test_framed_pages_are_immersive(client, path, user):
+    login_as(user)
+    r = client.get(path)
+    assert r.status_code == 200
+    html = r.text
+    for absent in ('class="site-header"', 'class="site-footer"',
+                   'id="browser-forward"', 'id="browser-reload"', 'id="theme-select"'):
+        assert absent not in html
+    for present in ('class="browser__status"', 'id="browser-exit"', 'id="browser-back"',
+                    'id="theme-cycle"', 'href="#main"', 'id="main"'):
+        assert present in html
+    # Req 1.2: the Disclaimer sits in the status bar.
+    status = html.split('class="browser__status"', 1)[1].split("</p>", 1)[0]
+    assert DISCLAIMER in status
+    # Req 2.1: exit, back, theme, then the address bar.
+    order = [html.index(s) for s in ('id="browser-exit"', 'id="browser-back"',
+                                     'id="theme-cycle"', 'class="browser__address"')]
+    assert order == sorted(order)
+
+
+@pytest.mark.parametrize("path,user", PLAIN)
+def test_plain_pages_have_no_browser_frame(client, path, user):
+    login_as(user)
+    r = client.get(path)
+    assert r.status_code == 200
+    for marker in FRAME_MARKERS:
+        assert marker not in r.text
+    for present in ('id="main"', 'href="#main"', 'class="site-header"', 'class="site-footer"'):
+        assert present in r.text
+    for absent in ('class="browser__status"', 'id="browser-exit"', 'id="theme-cycle"'):
+        assert absent not in r.text
+
+
+def test_verify_page_has_no_browser_frame(client, monkeypatch):
+    html = get_verify(client, monkeypatch, cert_stub("VALID"))
+    for marker in FRAME_MARKERS:
+        assert marker not in html
+
+
+def test_disabled_category_404_is_plain(client):
+    login_as(LEARNER)
+    r = client.get("/test/phone")
+    assert r.status_code == 404
+    for marker in FRAME_MARKERS:
+        assert marker not in r.text
+
+
+@pytest.mark.parametrize("path,user", PLAIN)
+def test_theme_picker_rendered_once(client, path, user):
+    login_as(user)
+    assert client.get(path).text.count('id="theme-select"') == 1
+
+
+@pytest.mark.parametrize("result", [cert_stub("VALID"), {"status": "NOT FOUND"}])
+def test_verify_has_no_theme_picker_or_scripts(client, monkeypatch, result):
+    html = get_verify(client, monkeypatch, result)
+    assert 'id="theme-select"' not in html
+    assert "<script" not in html.lower()

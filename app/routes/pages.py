@@ -193,7 +193,8 @@ def _category_page(request: Request, user, category: str, template: str):
         return denied
     if category not in ENABLED_CATEGORIES:
         return render(request, "404.html", user, status_code=404)
-    return render(request, template, user, category=category)
+    # Training and test pages are drawn inside the browser frame.
+    return render(request, template, user, category=category, browser=True)
 
 
 @router.get("/training/{category}", response_class=HTMLResponse)
@@ -208,7 +209,9 @@ def test_page(request: Request, category: str, user=CurrentUser):
 
 @router.get("/result/{attempt_id}", response_class=HTMLResponse)
 def result_page(request: Request, attempt_id: int, user=CurrentUser):
-    return require_user(request, user) or render(request, "result.html", user, attempt_id=attempt_id)
+    return require_user(request, user) or render(
+        request, "result.html", user, attempt_id=attempt_id, browser=True
+    )
 
 
 # --- Admin pages -----------------------------------------------------------

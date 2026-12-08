@@ -7,6 +7,7 @@
 import { api, errorText } from "../lib/api.js";
 import { loginUrl } from "../lib/nav.js";
 import { announce, clear, el, showError } from "../ui/dom.js";
+import { messageSkeleton } from "../ui/message.js";
 import { questionCard } from "../ui/question.js";
 
 const LOCKED_TEXT = "Complete training to unlock this test";
@@ -73,8 +74,24 @@ function runAttempt(attemptId, total) {
   questionsSection.hidden = false;
   window.addEventListener("beforeunload", guard);
 
-  function progressLine(n) {
-    return el("p", { class: "progress" }, `Question ${n + 1} of ${total}`, n > 0 ? ` · Score so far: ${score} of ${n}` : "");
+  // Progress dots: answered questions are filled, the current one is a ring.
+  // The dots are decorative; the visually hidden line carries the meaning and
+  // the score stays as visible text.
+  function progressLine(n, answered = n) {
+    const dots = el(
+      "ol",
+      { class: "progress-dots", "aria-hidden": "true" },
+      Array.from({ length: total }, (_, i) =>
+        el("li", { class: i < answered ? "is-done" : i === n ? "is-current" : null }),
+      ),
+    );
+    return el(
+      "div",
+      { class: "progress" },
+      dots,
+      el("p", { class: "visually-hidden" }, `Question ${n + 1} of ${total}`),
+      answered > 0 ? el("p", { class: "progress__score muted" }, `Score so far: ${score} of ${answered}`) : null,
+    );
   }
 
   // Fetch question n, waiting while the AI writes and checks it.
@@ -82,6 +99,7 @@ function runAttempt(attemptId, total) {
     clear(questionsSection);
     const waitText = el("p", { "aria-live": "polite" }, "Preparing your question…");
     questionsSection.appendChild(progressLine(n));
+    questionsSection.appendChild(messageSkeleton(category));
     questionsSection.appendChild(
       el(
         "div",
@@ -128,7 +146,7 @@ function runAttempt(attemptId, total) {
     let sending = false;
     const check = el("button", { type: "button", disabled: true }, "Check answer");
     const message = el("div", { class: "form-message" });
-    const card = questionCard(q, { name: `q-${q.id}`, selectable: true, legend: `Question ${n + 1} of ${total}` });
+    const card = questionCard(q, { name: `q-${q.id}`, selectable: true, legend: `Question ${n + 1} of ${total}`, category });
 
     card.addEventListener("change", (event) => {
       const input = event.target;
@@ -186,20 +204,30 @@ function runAttempt(attemptId, total) {
     const label = result.correct ? "Correct" : "Incorrect";
 
     clear(questionsSection);
-    questionsSection.appendChild(progressLine(n));
+    questionsSection.appendChild(progressLine(n, n + 1));
+    questionsSection.appendChild(
+      questionCard(q, {
+        name: `review-${n}`,
+        selectable: false,
+        highlightIndex: result.correct_index,
+        chosenIndex: result.chosen,
+        legend: `Question ${n + 1}`,
+        category,
+      }),
+    );
     questionsSection.appendChild(
       el(
         "section",
-        { class: ["qreview", "stack", result.correct ? "qcard--correct" : "qcard--incorrect"] },
-        el("h2", { tabindex: "-1" }, `Question ${n + 1}: `,
-          el("span", { class: ["status", result.correct ? "status--ok" : "status--bad"] }, label)),
-        questionCard(q, {
-          name: `review-${n}`,
-          selectable: false,
-          highlightIndex: result.correct_index,
-          chosenIndex: result.chosen,
-          legend: `Question ${n + 1}`,
-        }),
+        { class: ["feedback", "stack", result.correct ? "qcard--correct" : "qcard--incorrect"] },
+        // Icon and text both carry the result, so it is not shown by colour only.
+        el(
+          "h2",
+          { class: ["feedback__banner", result.correct ? "feedback__banner--ok" : "feedback__banner--bad"], tabindex: "-1" },
+          el("span", { class: "feedback__icon", "aria-hidden": "true" }, result.correct ? "✓" : "✗"),
+          " ",
+          el("span", { class: "visually-hidden" }, `Question ${n + 1}: `),
+          label,
+        ),
         el("p", {}, el("strong", {}, "Why: "), result.explanation ?? ""),
         flags.length > 0 ? [el("h3", {}, "Red flags"), el("ul", {}, flags.map((f) => el("li", {}, f)))] : null,
         last
@@ -209,7 +237,7 @@ function runAttempt(attemptId, total) {
         el("div", { class: "actions" }, next),
       ),
     );
-    const heading = questionsSection.querySelector("h2");
+    const heading = questionsSection.querySelector(".feedback__banner");
     if (heading) heading.focus();
     announce(last ? `${label}. Final score ${result.score} out of ${total}.` : `${label}.`);
   }
