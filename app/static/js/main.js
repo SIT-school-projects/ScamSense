@@ -3,6 +3,7 @@
 
 import { api } from "./lib/api.js";
 import { categoryName } from "./lib/categories.js";
+import { announce } from "./ui/dom.js";
 
 let namesCache = null;
 
@@ -99,6 +100,36 @@ function bindLoadingBar() {
   window.addEventListener("pageshow", () => browser.classList.remove("is-loading"));
 }
 
+// ---------- Theme picker ----------
+// Saves the choice in a cookie (read by the server for the next page) and
+// applies it now, cross-fading where the browser supports view transitions.
+const THEMES = ["system", "light", "dark", "contrast"];
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+}
+
+function bindThemePicker() {
+  const select = document.getElementById("theme-select");
+  if (!select) return;
+  select.addEventListener("change", () => {
+    const theme = THEMES.includes(select.value) ? select.value : "system";
+    document.cookie = `theme=${theme}; path=/; max-age=31536000; samesite=lax`;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || typeof document.startViewTransition !== "function") {
+      applyTheme(theme);
+    } else {
+      try {
+        document.startViewTransition({ update: () => applyTheme(theme), types: ["theme"] });
+      } catch {
+        applyTheme(theme); // older engines without transition types
+      }
+    }
+    announce(`Theme changed to ${select.options[select.selectedIndex].text}`);
+  });
+}
+
 bindLogout();
 bindBrowserControls();
+bindThemePicker();
 bindLoadingBar();

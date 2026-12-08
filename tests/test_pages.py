@@ -294,3 +294,27 @@ def test_verify_escapes_learner_name(client, monkeypatch):
     html = get_verify(client, monkeypatch, cert_stub("VALID", name="<b>x</b>"))
     assert "<b>x</b>" not in html
     assert "&lt;b&gt;x&lt;/b&gt;" in html
+
+
+# --- Themes: the "theme" cookie is rendered on <html data-theme> ---------------
+
+
+@pytest.mark.parametrize("cookie,expected", [
+    (None, "system"), ("dark", "dark"), ("light", "light"), ("contrast", "contrast"),
+    ('"><script>', "system"), ("DARK", "system"),
+])
+def test_theme_cookie_sets_data_theme(client, cookie, expected):
+    if cookie is not None:
+        client.cookies.set("theme", cookie)
+    html = client.get("/").text
+    assert f'<html lang="en" data-theme="{expected}">' in html
+    assert f'<option value="{expected}" selected>' in html
+    assert "<script>" not in html.split("</head>")[0].replace('<script src="/static/js/transitions.js"></script>', "")
+
+
+def test_verify_page_uses_theme_without_picker_or_scripts(client, monkeypatch):
+    client.cookies.set("theme", "contrast")
+    html = get_verify(client, monkeypatch, cert_stub("VALID"))
+    assert 'data-theme="contrast"' in html
+    assert 'id="theme-select"' not in html
+    assert "<script" not in html.lower()

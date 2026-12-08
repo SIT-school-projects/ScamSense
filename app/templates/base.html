@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="en">
+{% set theme = theme_of(request) %}
+<html lang="en" data-theme="{{ theme }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -36,6 +37,14 @@
         <span class="browser__site-icon">i</span>
         <span class="browser__host">{{ request.url.netloc if request else "scamsense" }}</span><span class="browser__path">{{ request.url.path if request and request.url.path != "/" else "" }}</span>
       </p>
+      {% block theme_picker %}
+      <p class="theme-picker">
+        <label for="theme-select">Theme</label>
+        <select id="theme-select" name="theme">
+          {% for key, label in THEMES.items() %}<option value="{{ key }}"{% if key == theme_of(request) %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </p>
+      {% endblock %}
       <span class="browser__loading" aria-hidden="true"></span>
     </div>
 

@@ -70,6 +70,19 @@ def date_dmy(value):
 
 templates.env.filters["date_dmy"] = date_dmy
 
+# Display themes. main.js stores the choice in the "theme" cookie; the server
+# renders it on <html data-theme> so there is no flash and /verify needs no JS.
+THEMES = {"system": "System", "light": "Light", "dark": "Dark", "contrast": "High contrast"}
+
+
+def theme_of(request: Request | None) -> str:
+    value = request.cookies.get("theme") if request is not None else None
+    return value if value in THEMES else "system"
+
+
+templates.env.globals["theme_of"] = theme_of
+templates.env.globals["THEMES"] = THEMES
+
 router = APIRouter()
 
 CurrentUser = Depends(current_user_optional)

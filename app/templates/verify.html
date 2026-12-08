@@ -44,6 +44,8 @@
 {% endif %}
 {% endblock %}
 {% block head_scripts %}{% endblock %}
+{# The verify page still uses the saved theme, but has no script to change it. #}
+{% block theme_picker %}{% endblock %}
 {% block category_names_json %}{% endblock %}
 {% block scripts %}{% endblock %}
 {# No scripts here, so the browser buttons would do nothing: show them greyed out. #}
