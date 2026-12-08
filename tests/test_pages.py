@@ -392,7 +392,7 @@ def test_verify_page_has_no_browser_frame(client, monkeypatch):
 
 def test_disabled_category_404_is_plain(client):
     login_as(LEARNER)
-    r = client.get("/test/phone")
+    r = client.get("/test/links")
     assert r.status_code == 404
     for marker in FRAME_MARKERS:
         assert marker not in r.text
