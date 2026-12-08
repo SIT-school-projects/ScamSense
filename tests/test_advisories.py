@@ -113,7 +113,7 @@ def test_request_shape():
 
 
 def test_fetch_posts_to_responses_endpoint(monkeypatch):
-    monkeypatch.setattr(config, "LLM_API_KEYS", ["k1"])
+    monkeypatch.setattr(config, "ADAPTION_API_KEYS", ["k1"])
     seen = {}
 
     class Resp:
@@ -134,7 +134,7 @@ def test_fetch_posts_to_responses_endpoint(monkeypatch):
 
 
 def test_fetch_without_key_raises(monkeypatch):
-    monkeypatch.setattr(config, "LLM_API_KEYS", [])
+    monkeypatch.setattr(config, "ADAPTION_API_KEYS", [])
     with pytest.raises(advisories.AdvisoryError):
         advisories.fetch()
 
@@ -151,7 +151,7 @@ def test_translate_items(monkeypatch):
         row = {"title": "T", "scam_type": "S", "summary": "Sum", "red_flags": ["a"], "what_to_do": ["b"]}
         return json.dumps({"items": [row]})
 
-    monkeypatch.setattr(advisories.llm, "complete", fake_complete)
+    monkeypatch.setattr(advisories.llm, "adaption_complete", fake_complete)
     out = advisories.translate_items(items, "ms")
     assert out[0]["title"] == "T"
     assert "not Indonesian" in seen["system"]
@@ -159,13 +159,13 @@ def test_translate_items(monkeypatch):
 
 def test_translate_wrong_count_or_error_gives_none(monkeypatch):
     items = advisories.parse_response(reply([item()]))
-    monkeypatch.setattr(advisories.llm, "complete", lambda *a: json.dumps({"items": []}))
+    monkeypatch.setattr(advisories.llm, "adaption_complete", lambda *a: json.dumps({"items": []}))
     assert advisories.translate_items(items, "zh") is None
 
     def boom(*a):
         raise advisories.llm.LLMError("down")
 
-    monkeypatch.setattr(advisories.llm, "complete", boom)
+    monkeypatch.setattr(advisories.llm, "adaption_complete", boom)
     assert advisories.translate_items(items, "ta") is None
 
 
@@ -224,7 +224,7 @@ def seed_row(Session, hours_old):
 
 
 def test_stale_starts_exactly_one_refresh(Session, monkeypatch, fake_thread):
-    monkeypatch.setattr(config, "LLM_API_KEYS", ["k"])
+    monkeypatch.setattr(config, "ADAPTION_API_KEYS", ["k"])
     seed_row(Session, 13)
     with Session() as db:
         assert advisories.refresh_if_stale(db) is True
@@ -233,13 +233,13 @@ def test_stale_starts_exactly_one_refresh(Session, monkeypatch, fake_thread):
 
 
 def test_empty_table_counts_as_stale(Session, monkeypatch, fake_thread):
-    monkeypatch.setattr(config, "LLM_API_KEYS", ["k"])
+    monkeypatch.setattr(config, "ADAPTION_API_KEYS", ["k"])
     with Session() as db:
         assert advisories.refresh_if_stale(db) is True
 
 
 def test_fresh_data_no_refresh(Session, monkeypatch, fake_thread):
-    monkeypatch.setattr(config, "LLM_API_KEYS", ["k"])
+    monkeypatch.setattr(config, "ADAPTION_API_KEYS", ["k"])
     seed_row(Session, 1)
     with Session() as db:
         assert advisories.refresh_if_stale(db) is False
@@ -247,14 +247,14 @@ def test_fresh_data_no_refresh(Session, monkeypatch, fake_thread):
 
 
 def test_no_key_no_refresh(Session, monkeypatch, fake_thread):
-    monkeypatch.setattr(config, "LLM_API_KEYS", [])
+    monkeypatch.setattr(config, "ADAPTION_API_KEYS", [])
     with Session() as db:
         assert advisories.refresh_if_stale(db) is False
     assert fake_thread == []
 
 
 def test_failed_attempt_is_not_retried_straight_away(Session, monkeypatch, fake_thread):
-    monkeypatch.setattr(config, "LLM_API_KEYS", ["k"])
+    monkeypatch.setattr(config, "ADAPTION_API_KEYS", ["k"])
     with Session() as db:
         assert advisories.refresh_if_stale(db) is True
         advisories._lock.release()  # the thread finished

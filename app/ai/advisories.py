@@ -150,7 +150,7 @@ def build_request(lang: str = "en") -> dict:
 
 
 def _call_responses(payload: dict) -> dict:
-    keys = config.LLM_API_KEYS
+    keys = config.ADAPTION_API_KEYS
     if not keys:
         raise AdvisoryError("no API key set")
     key, wait = llm._take_key(keys)
@@ -271,7 +271,7 @@ def translate_items(items: list[dict], lang: str) -> list[dict] | None:
             "order, with the same keys (title, scam_type, summary, red_flags, what_to_do).\n"
             + json.dumps({"items": source}, ensure_ascii=False))
     try:
-        data = extract_json(llm.complete(system, user, config.ADVISORY_MODEL))
+        data = extract_json(llm.adaption_complete(system, user, config.ADVISORY_MODEL))
         rows = data.get("items") if isinstance(data, dict) else data
         if not isinstance(rows, list) or len(rows) != len(items):
             return None
@@ -375,7 +375,7 @@ def refresh_if_stale(db: Session) -> bool:
     hours old (or there are none). Never blocks, never raises. True if a thread was started."""
     global _last_attempt
     try:
-        if not config.LLM_API_KEYS:
+        if not config.ADAPTION_API_KEYS:
             return False
         newest = newest_fetch(db)
         now = datetime.now(timezone.utc)

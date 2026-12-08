@@ -5,7 +5,7 @@ The checker sees the message, brand, official domain and options, never the answ
 import json
 
 from app import config
-from app.ai import prompts
+from app.ai import llm, prompts
 from app.ai.llm import complete
 from app.i18n import PROMPT_NAMES
 
@@ -24,7 +24,9 @@ def check(question: dict, lang: str | None = None) -> dict:
         brand_name=question["brand_name"], official_domain=question["official_domain"],
         message_text=question["message_text"], o0=o[0], o1=o[1], o2=o[2], o3=o[3],
     )
-    raw = complete(prompts.CHECKER_SYSTEM, user, config.LLM_MODEL_CHECK)
+    with llm.language(lang):  # Chinese/Malay/Tamil go to Adaption's SEA-LION
+        raw = complete(prompts.CHECKER_SYSTEM, user, config.LLM_MODEL_CHECK)
+        used_model = llm.model_for(config.LLM_MODEL_CHECK)
     try:
         verdict = json.loads(raw)
         best = verdict["best_index"]
@@ -36,7 +38,7 @@ def check(question: dict, lang: str | None = None) -> dict:
     ambiguous = bool(verdict.get("ambiguous", False))
     none_correct = bool(verdict.get("none_correct", False))
     return {
-        "model": config.LLM_MODEL_CHECK,
+        "model": used_model,
         "best_index": best,
         "ambiguous": ambiguous,
         "none_correct": none_correct,

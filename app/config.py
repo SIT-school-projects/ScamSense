@@ -19,6 +19,15 @@ LLM_API_KEYS = [k.strip() for k in os.getenv("LLM_API_KEYS", "").split(",") if k
     [LLM_API_KEY] if LLM_API_KEY else [])
 LLM_MODEL_GENERATE = os.getenv("LLM_MODEL_GENERATE", "")
 LLM_MODEL_CHECK = os.getenv("LLM_MODEL_CHECK", "")
+# Adaption (hackathon partner) is used for SPECIFIC jobs only; Groq stays the main provider:
+#   - AI text in Chinese, Malay and Tamil (test questions, checker, phone caller), with the
+#     SEA-LION models built for South-East Asian languages; falls back to Groq if Adaption fails
+#   - the Scam Advisory Board (web search of official sources, and its translations)
+ADAPTION_API_KEY = os.getenv("ADAPTION_API_KEY", "")
+ADAPTION_API_KEYS = [k.strip() for k in os.getenv("ADAPTION_API_KEYS", "").split(",") if k.strip()] or (
+    [ADAPTION_API_KEY] if ADAPTION_API_KEY else [])
+ADAPTION_MODEL_GENERATE = os.getenv("ADAPTION_MODEL_GENERATE", "qwen-SEA-LION-v5-397b-a17b-plus")
+ADAPTION_MODEL_CHECK = os.getenv("ADAPTION_MODEL_CHECK", "nemotron-SEA-LION-v4.8-120b-a12b")
 # Scam Advisory Board (app/ai/advisories.py): the Adaption model that searches official sources.
 ADVISORY_MODEL = os.getenv("ADVISORY_MODEL", "qwen-SEA-LION-v5-397b-a17b-plus")
 ADVISORY_RATE_LIMIT = "30/minute"

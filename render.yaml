@@ -32,5 +32,13 @@ services:
         sync: false
       - key: LLM_MODEL_CHECK
         sync: false
+      - key: ADAPTION_API_KEY
+        sync: false
+      - key: ADAPTION_API_KEYS
+        sync: false
+      - key: ADAPTION_MODEL_GENERATE
+        sync: false
+      - key: ADAPTION_MODEL_CHECK
+        sync: false
       - key: ADVISORY_MODEL
         sync: false
