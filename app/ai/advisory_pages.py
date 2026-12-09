@@ -26,8 +26,13 @@ USER_AGENT = "Mozilla/5.0 ScamSense advisory reader"
 # /media-hub/news/2026/12/20261202_police_advisory_on_business_email_compromise_scams
 _NEWS_RE = re.compile(r"/media-hub/news/\d{4}/\d{2}/(\d{8})_([a-z0-9_]+)", re.I)
 _LOC_RE = re.compile(r"<loc>\s*([^<\s]+)\s*</loc>")
-# Slugs that are scam advisories (not arrests or court news).
+# Slugs that are advisories (not arrests or court news)...
 _ADVISORY_SLUG_RE = re.compile(r"(?i)(?:^|_)advisory_on_|^police_advisory")
+# ...AND about scams. The police also post advisories on festivals, road closures and public
+# assemblies; one ("Deepavali eve celebrations") was once summarised as a scam warning (9 Dec).
+SCAM_WORDS = r"scam|phishing|malware|impersonat|fraud|money_mule|spoof|apk|cryptocurrency|compromise"
+_SCAM_SLUG_RE = re.compile(rf"(?i){SCAM_WORDS}")
+_SCAM_TEXT_RE = re.compile(r"(?i)\bscam|phishing|fraud|malware")
 
 
 class PageError(RuntimeError):
@@ -62,8 +67,8 @@ def page_text(url: str) -> str:
     text = re.sub(r"(?s)<[^>]+>", " ", html)
     text = re.sub(r"&nbsp;|&#160;", " ", text)
     text = re.sub(r"\s+", " ", text).strip()
-    # A soft "page not found" or a bot wall has no advisory wording.
-    if len(text) < 400 or not re.search(r"(?i)scam|advisory", text):
+    # A soft "page not found", a bot wall, or an advisory that is not about scams.
+    if len(text) < 400 or not _SCAM_TEXT_RE.search(text):
         return ""
     return text[:MAX_TEXT_CHARS]
 
@@ -79,7 +84,8 @@ def discover(today: date | None = None) -> list[dict]:
     found: dict[str, dict] = {}
     for loc in _LOC_RE.findall(xml or ""):
         m = _NEWS_RE.search(loc)
-        if not m or not _ADVISORY_SLUG_RE.search(m.group(2)) or not advisories.host_allowed(loc):
+        if (not m or not _ADVISORY_SLUG_RE.search(m.group(2)) or not _SCAM_SLUG_RE.search(m.group(2))
+                or not advisories.host_allowed(loc)):
             continue
         try:
             published = date(int(m.group(1)[:4]), int(m.group(1)[4:6]), int(m.group(1)[6:]))
@@ -116,7 +122,9 @@ Advisory text (data):
 {text}
 ADVISORY>>>
 
-Return JSON: {{"title": short plain title (max 12 words), "scam_type": 2-4 words,
+Return JSON: {{"is_scam_advisory": true only if the text above is a warning about a scam
+(phishing, fraud, impersonation, malware...); false for anything else (events, traffic, crime news),
+"title": short plain title (max 12 words), "scam_type": 2-4 words,
 "category": how the scam first reaches people: "sms" (SMS, text messages, Apple iMessage),
 "social_media" (WhatsApp, Telegram, Facebook, Instagram, TikTok, online ads, chat groups),
 "email", "phone" (phone or video calls), or "other" (pop-ups, websites, in person),
@@ -129,6 +137,8 @@ def summarise(title: str, text: str) -> dict:
                                                          config.ADVISORY_MODEL))
     if not isinstance(data, dict):
         raise PageError("summary reply is not a JSON object")
+    if data.get("is_scam_advisory") is not True:
+        raise PageError("not a scam advisory")
     item = {name: no_bare_domains(advisories.clean_text(data.get(name), advisories.LIMITS[name]))
             for name in advisories.TEXT_FIELDS}
     for name in advisories.LIST_FIELDS:

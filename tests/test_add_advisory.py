@@ -8,7 +8,7 @@ from app.ai import advisories
 from app.ai import advisory_pages as aa
 
 URL = "https://www.police.gov.sg/media-hub/news/2026/03/20260327_advisory_on_phishing_scams"
-REPLY = json.dumps({"title": "Fake SingPost WhatsApp messages", "scam_type": "Phishing",
+REPLY = json.dumps({"is_scam_advisory": True, "title": "Fake SingPost WhatsApp messages", "scam_type": "Phishing",
                     "summary": "Scammers pretend to be SingPost. Visit bad.example or call +65 9123 4567.",
                     "red_flags": ["Asks for a small fee", "Link in the message"],
                     "what_to_do": ["Do not click", "Check the official app"]})
@@ -104,6 +104,8 @@ SITEMAP = """<?xml version="1.0"?><urlset>
 <url><loc>https://www.police.gov.sg/media-hub/news/2026/12/20261203_police_investigate_257_scammers_and_money_mules</loc></url>
 <url><loc>https://www.police.gov.sg/media-hub/news/2026/03/20260327_advisory_on_phishing_scams_involving_whatsapp</loc></url>
 <url><loc>https://www.police.gov.sg/media-hub/news/2024/01/20240105_police_advisory_on_old_scams</loc></url>
+<url><loc>https://www.police.gov.sg/media-hub/news/2026/11/20261106_police_advisory_for_deepavali_eve_celebrations_in_little_india</loc></url>
+<url><loc>https://www.police.gov.sg/media-hub/news/2026/04/20260411_advisory_on_public_assembly_on_11_april_2026</loc></url>
 <url><loc>https://www.police.gov.sg/media-hub/news/2027/01/20270105_police_advisory_on_future_scams</loc></url>
 <url><loc>https://evil.example/media-hub/news/2026/12/20261201_police_advisory_on_fake</loc></url>
 </urlset>"""
@@ -154,3 +156,35 @@ def test_sitemap_refresh_raises_when_nothing_new(Session, monkeypatch):
 def test_get_never_requests_other_sites():
     with pytest.raises(aa.PageError):
         aa._get("https://evil.example/sitemap.xml", 1000)
+
+
+def test_non_scam_advisories_are_not_discovered(monkeypatch):
+    """Regression (9 Dec): the Deepavali celebrations advisory was summarised as a scam warning."""
+    monkeypatch.setattr(aa, "_get", lambda url, max_bytes: SITEMAP if url == aa.SITEMAP_URL else "")
+    urls = " ".join(e["url"] for e in aa.discover(today=date(2026, 12, 9)))
+    assert "deepavali" not in urls and "public_assembly" not in urls
+
+
+def test_page_without_scam_wording_is_rejected(monkeypatch):
+    class R:
+        status_code = 200
+        is_redirect = False
+        content = b"x"
+        text = "<html><body>" + "Police advisory on road closures and crowd control for the festival. " * 20 + "</body></html>"
+
+    class C:
+        def __init__(self, **kw): pass
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def get(self, url): return R()
+
+    monkeypatch.setattr(aa.httpx, "Client", C)
+    assert aa.page_text(URL) == ""
+
+
+def test_model_must_confirm_it_is_a_scam_advisory(monkeypatch):
+    monkeypatch.setattr(aa.llm, "adaption_complete",
+                        lambda s, u, m: json.dumps({"is_scam_advisory": False, "title": "Festival", "summary": "Crowds."}))
+    with pytest.raises(aa.PageError, match="not a scam advisory"):
+        aa.summarise("Deepavali", "Festival crowd advisory")
+    assert "is_scam_advisory" in aa.USER
