@@ -4,6 +4,8 @@ Live tests (8 Dec, SPEC.md section 7): start creates the attempt and the AI fill
 the background (app/ai/live_test.py); the page fetches question n when it is ready and answers
 one question at a time, getting feedback after each.
 """
+from urllib.parse import urlsplit
+
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
@@ -11,10 +13,11 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from app import config, progress
-from app.ai import live_test
+from app.ai import advisories, live_test
 from app.auth import current_user
 from app.i18n import lang_of
 from app.db import (
+    Advisory,
     Question,
     QuestionReport,
     TestAttempt,
@@ -40,6 +43,22 @@ def _public(q: Question) -> dict:
     }
 
 
+def _source(db: Session, q: Question, lang: str) -> dict | None:
+    """The real advisory a question followed, for after the answer only (it would give away "scam")."""
+    if q.advisory_id is None:
+        return None
+    row = db.get(Advisory, q.advisory_id)
+    shown = advisories.view(row, lang or "en") if row else None
+    if shown is None:
+        return None
+    return {
+        "advisory_url": row.source_url,
+        "source_host": urlsplit(row.source_url).hostname or "",
+        "published_date": shown["published_date"],
+        "title": shown.get("title", ""),
+    }
+
+
 def _review(db: Session, attempt: TestAttempt) -> list[dict]:
     qs = {q.id: q for q in db.scalars(select(Question).where(Question.id.in_(attempt.question_ids)))}
     out = []
@@ -53,6 +72,7 @@ def _review(db: Session, attempt: TestAttempt) -> list[dict]:
                 "correct": chosen == q.correct_index,
                 "explanation": q.explanation,
                 "red_flags": q.red_flags,
+                "source": _source(db, q, attempt.lang),
             }
         )
     return out
@@ -192,7 +212,7 @@ def answer_question(
     return {
         "n": n, "id": q.id, "chosen": body.choice, "correct_index": q.correct_index,
         "correct": body.choice == q.correct_index, "red_flags": q.red_flags, "explanation": q.explanation,
-        "finished": finished, "score": attempt.score if finished else None,
+        "source": _source(db, q, attempt.lang), "finished": finished, "score": attempt.score if finished else None,
         "passed": attempt.passed if finished else None,
     }
 

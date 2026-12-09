@@ -1,0 +1,34 @@
+/* check.css: the "Is this a scam?" page. Large type and big buttons for older and younger readers.
+   Colours use the shared palette (style.css); each verdict also has an icon and words, so
+   colour is never the only signal.
+   Contrast: --ok-fg on --ok-bg ~7:1, --warn-fg on --warn-bg ~7:1, --bad-fg on --bad-bg ~6:1 (light and dark). */
+
+.check-intro { font-size: 1.2rem; line-height: 1.6; max-width: 46rem; }
+.check-form { max-width: 46rem; }
+.check-label { display: block; font-size: 1.2rem; font-weight: 700; margin-bottom: 0.5rem; }
+.check-form textarea { width: 100%; box-sizing: border-box; font-size: 1.2rem; line-height: 1.5; padding: 0.75rem; min-height: 11rem; resize: vertical; }
+.check-upload { display: inline-block; font-size: 1.2rem; padding: 0.8rem 1.4rem; cursor: pointer; }
+.check-hint { margin: 0.4rem 0 0; }
+.check-preview { margin-top: 0.75rem; display: flex; gap: 1rem; align-items: flex-start; flex-wrap: wrap; }
+.check-preview[hidden] { display: none; }
+.check-preview img { max-width: min(18rem, 100%); max-height: 18rem; border: 2px solid var(--border); border-radius: var(--radius); }
+.check-submit { font-size: 1.35rem; padding: 1rem 1.6rem; min-height: 3.5rem; }
+.check-error { color: var(--bad-fg); background: var(--bad-bg); border: 2px solid var(--bad-fg); border-radius: var(--radius); padding: 0.75rem 1rem; font-size: 1.1rem; margin: 0; }
+.check-loading { font-size: 1.15rem; margin: 0; padding: 0.75rem 1rem; border: 2px dashed var(--border); border-radius: var(--radius); }
+.check-error[hidden], .check-loading[hidden], .check-result[hidden] { display: none; }
+
+.check-result { max-width: 46rem; margin: 1.5rem 0; padding: 1.25rem 1.5rem; border: 3px solid var(--border); border-radius: 10px; font-size: 1.15rem; line-height: 1.6; }
+.check-result:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
+.check-result h3 { font-size: 1.2rem; margin: 1.25rem 0 0.4rem; }
+.check-result--scam { color: var(--bad-fg); background: var(--bad-bg); border-color: var(--bad-fg); }
+.check-result--legit { color: var(--ok-fg); background: var(--ok-bg); border-color: var(--ok-fg); }
+.check-result--unsure { color: var(--warn-fg); background: var(--warn-bg); border-color: var(--warn-fg); }
+.check-result a { color: inherit; font-weight: 700; text-decoration: underline; }
+.check-verdict { display: flex; align-items: center; gap: 0.75rem; font-size: 1.7rem; margin: 0; }
+.check-verdict__icon { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 3px solid currentColor; font-weight: 800; font-size: 1.6rem; }
+.check-list { margin: 0; padding-left: 1.4rem; }
+.check-list li { margin: 0.35rem 0; }
+.check-advisory, .check-lesson, .check-read { margin-top: 1rem; }
+.check-result .button { margin-top: 1.25rem; color: var(--text); background: var(--bg); }
+.check-privacy { max-width: 46rem; font-size: 1.1rem; margin-top: 1.5rem; }
+.check-disclaimer { max-width: 46rem; font-size: 1rem; }

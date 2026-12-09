@@ -16,7 +16,11 @@ def flag_tags(trace: dict) -> list[str]:
     """The recipe's red flags (from generator.RED_FLAGS) for a scam, [] for legit: stored as
     questions.flag_tags so the admin dashboard can count misses per red flag (9 Dec)."""
     recipe = trace.get("recipe") or {}
-    return list(recipe.get("red_flags", [])) if recipe.get("kind") == "scam" else []
+    if recipe.get("kind") != "scam":
+        return []
+    # Only tags from the fixed list: a question that follows a real advisory uses that
+    # advisory's own wording for its red flags, which must not become dashboard tags.
+    return [f for f in recipe.get("red_flags", []) if f in generator.RED_FLAGS]
 
 
 def shuffle_options(question: dict) -> None:
@@ -32,9 +36,10 @@ def shuffle_options(question: dict) -> None:
 
 def run_pipeline(category: str | None = None, difficulty: str | None = None,
                  existing_texts: list[str] | None = None, kind: str | None = None,
-                 lang: str = "en") -> dict:
-    """`existing_texts` should hold only questions in the same language (the duplicate rule)."""
-    recipe = generator.build_recipe(category, difficulty, kind, lang)
+                 lang: str = "en", advisory_id: int | None = None, advisory_hint: str | None = None) -> dict:
+    """`existing_texts` should hold only questions in the same language (the duplicate rule).
+    `advisory_id` / `advisory_hint`: follow the trick of a real advisory (scam questions only)."""
+    recipe = generator.build_recipe(category, difficulty, kind, lang, advisory_id, advisory_hint)
     trace = {
         "mock": False,
         "recipe": recipe,

@@ -9,3 +9,7 @@ __pycache__/
 .neon
 node_modules/
 CLAUDE.md
+data/adaption/raw.jsonl
+
+data/adaption/progress.jsonl
+data/adaption/import_log.txt

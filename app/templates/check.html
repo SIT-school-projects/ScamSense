@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ t("check.title") }} · {{ t("brand.name") }}{% endblock %}
+{% block page_id %}check{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="/static/css/check.css">{% endblock %}
+{% block content %}
+{% if layout != "dash" %}<h1>{{ t("check.title") }}</h1>{% endif %}
+<p class="check-intro">{{ t("check.intro") }}</p>
+
+<form id="check-form" class="check-form stack" novalidate data-max-text="{{ max_text }}" data-max-mb="{{ max_image_mb }}">
+  <div class="check-field">
+    <label for="check-text" class="check-label">{{ t("check.text_label") }}</label>
+    <textarea id="check-text" name="text" rows="7" maxlength="{{ max_text }}" placeholder="{{ t('check.text_placeholder') }}"></textarea>
+  </div>
+
+  <div class="check-field">
+    <input id="check-image" class="visually-hidden" type="file" name="image" accept="image/png,image/jpeg,image/webp">
+    <label for="check-image" id="check-image-label" class="button button--secondary check-upload">{{ t("check.upload") }}</label>
+    <p class="muted check-hint">{{ t("check.image_hint", mb=max_image_mb) }}</p>
+    <div id="check-preview" class="check-preview" hidden>
+      <img id="check-preview-img" alt="{{ t('check.preview_alt') }}">
+      <button type="button" id="check-remove" class="button button--secondary">{{ t("check.remove") }}</button>
+    </div>
+  </div>
+
+  <p id="check-error" class="check-error" role="alert" hidden></p>
+  <button type="submit" id="check-submit" class="check-submit">{{ t("check.submit") }}</button>
+  <p id="check-loading" class="check-loading" role="status" hidden>{{ t("check.checking") }}</p>
+</form>
+
+<section id="check-result" class="check-result" aria-live="polite" tabindex="-1" hidden></section>
+
+<p class="check-privacy"><strong>{{ t("check.privacy") }}</strong></p>
+<p class="muted check-disclaimer">{{ t("check.disclaimer") }}</p>
+{% endblock %}
+{% block scripts %}{{ super() }}
+<script type="module" src="/static/js/pages/check.js"></script>
+{% endblock %}

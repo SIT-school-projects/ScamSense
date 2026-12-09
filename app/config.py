@@ -46,6 +46,10 @@ CALLS_PER_TEST = 1
 QUESTIONS_PER_TEST = 5
 SCAM_PER_TEST = 3
 LEGIT_PER_TEST = 2
+# Tests built from this week's real scams (app/ai/live_test.py): up to 2 scam slots per test follow a
+# stored advisory no older than 30 days.
+TRENDING_SLOTS_PER_TEST = 2
+TRENDING_MAX_AGE_DAYS = 30
 PASS_MARK = 4
 
 

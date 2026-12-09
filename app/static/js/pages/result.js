@@ -2,7 +2,7 @@
 // read-only Conversation per question) with report forms (Requirements 11.1–11.13,
 // app-designs Requirement 6).
 import { api, errorText } from "../lib/api.js";
-import { t } from "../lib/i18n.js";
+import { formatDate, t } from "../lib/i18n.js";
 import { appKind } from "../lib/apps.js";
 import { loginUrl } from "../lib/nav.js";
 import { allPassed, resultView } from "../lib/views.js";
@@ -100,6 +100,23 @@ function reportForm(item, index) {
   );
 }
 
+// "Based on a real scam reported by <source> on <date>" with a link to the official advisory.
+// Only shown after the answer, when the question followed a stored advisory.
+function sourceNote(source) {
+  if (!source || typeof source.advisory_url !== "string" || !/^https?:\/\//i.test(source.advisory_url)) return null;
+  const host = String(source.source_host || "");
+  const note = source.published_date
+    ? t("trending.note", { source: host, date: formatDate(source.published_date) })
+    : t("trending.note_nodate", { source: host });
+  return el(
+    "p",
+    { class: "muted trending-note" },
+    note,
+    " ",
+    el("a", { href: source.advisory_url, target: "_blank", rel: "noopener noreferrer" }, t("trending.link")),
+  );
+}
+
 function optionText(item, index) {
   const options = Array.isArray(item.options) ? item.options : [];
   return Number.isInteger(index) && index >= 0 && index < options.length ? String(options[index]) : null;
@@ -138,6 +155,7 @@ function addReviewConversation(shell, item, view, index) {
       ),
       el("p", {}, el("strong", {}, t("resultpage.correct_answer")), optionText(item, item.correct_index) ?? ""),
       el("p", {}, el("strong", {}, t("resultpage.why")), item.explanation ?? ""),
+      sourceNote(item.source),
       flags.length > 0
         ? [
             el("h3", {}, t("resultpage.red_flags")),

@@ -1,10 +1,14 @@
-﻿"""Load data/backup_questions.json into the questions table as approved questions.
+"""Load data/backup_questions.json into the questions table as approved questions.
 
 Run:  python -m scripts.seed_backup
 Loads the English file and data/backup_questions.<lang>.json for zh, ms and ta (items get Question.lang).
 Safe to re-run: a question already stored (same lang + category + message_text) is skipped; if it
 has no flag_tags yet (stored before 9 Dec), its tags are filled in from the file.
 Each item uses the Question JSON shape from SPEC.md section 6.
+Also loads the questions imported from the Adaption "Invent" dataset
+(data/backup_questions_adaption[.<lang>].json, made by scripts/import_adaption_dataset.py). They are
+stored like the hand-written bank (generator_model "backup", status "approved") so the live test can
+use them as fallback, with their checker_model / checker_agrees. Provenance stays in the files.
 """
 import json
 from pathlib import Path
@@ -16,6 +20,8 @@ from app.db import Question, get_session_factory, init_db
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 BACKUP_FILE = DATA_DIR / "backup_questions.json"
 LANG_FILES = {"en": BACKUP_FILE, **{lang: DATA_DIR / f"backup_questions.{lang}.json" for lang in ("zh", "ms", "ta")}}
+ADAPTION_FILES = {"en": DATA_DIR / "backup_questions_adaption.json",
+                  **{lang: DATA_DIR / f"backup_questions_adaption.{lang}.json" for lang in ("zh", "ms", "ta")}}
 REQUIRED = ("category", "kind", "brand_name", "official_domain", "message_text", "options", "correct_index", "explanation")
 
 
@@ -31,15 +37,20 @@ def check(item: dict) -> str | None:
     return None
 
 
-def load_items() -> list[dict]:
-    """Every backup item with its language set ("en" for the English file)."""
+def load_items(files: dict | None = None) -> list[dict]:
+    """Every hand-written backup item with its language set ("en" for the English file)."""
     items = []
-    for lang, path in LANG_FILES.items():
+    for lang, path in (files or LANG_FILES).items():
         if not path.exists():
             continue
         for item in json.loads(path.read_text(encoding="utf-8")):
             items.append({**item, "lang": lang})
     return items
+
+
+def load_adaption_items() -> list[dict]:
+    """The questions imported from the Adaption dataset (none if the files are not there yet)."""
+    return load_items(ADAPTION_FILES)
 
 
 def seed(db, items: list[dict]) -> tuple[int, int]:
@@ -78,7 +89,9 @@ def seed(db, items: list[dict]) -> tuple[int, int]:
                 flag_tags=item.get("flag_tags", []),
                 explanation=item["explanation"],
                 difficulty=item.get("difficulty", "medium"),
-                generator_model="backup",
+                generator_model="backup",  # live_test.BACKUP_MODEL: eligible as fallback
+                checker_model=item.get("checker_model"),
+                checker_agrees=item.get("checker_agrees"),
                 status="approved",
             )
         )
@@ -87,7 +100,7 @@ def seed(db, items: list[dict]) -> tuple[int, int]:
 
 
 def main() -> None:
-    items = load_items()
+    items = load_items() + load_adaption_items()
     init_db()
     with get_session_factory()() as db:
         added, skipped = seed(db, items)

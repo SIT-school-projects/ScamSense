@@ -7,6 +7,7 @@ import { subjectOf } from "../lib/message.js";
 import { displayName } from "../main.js";
 import { el, clear, announce, showError } from "../ui/dom.js";
 import { createShell, replyCards } from "../ui/apps.js";
+import { t } from "../lib/i18n.js";
 
 const main = document.getElementById("main");
 const root = document.getElementById("training-root");

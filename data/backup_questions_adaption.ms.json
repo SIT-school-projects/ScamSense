@@ -1,0 +1,1762 @@
+[
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "SwiftParcel: Penghantaran anda tersekat. Bayar yuran $2 sekarang untuk melepaskannya: https://swiftparcel.example/pay-fee. Hubungi +65 0000 0000 jika ragu-ragu.",
+    "options": [
+      "Scam: SwiftParcel tidak pernah menghantar SMS tentang penghantaran bungkusan kepada pelanggan.",
+      "Legitimate: SwiftParcel adalah syarikat terkenal di Singapura jadi mesej ini pasti sah.",
+      "Scam: Mereka minta bayaran segera untuk melepaskan bungkusan dan pautan mencurigakan mendesak tindakan pantas.",
+      "Legitimate: Mesej ini meminta bayaran kecil $2 untuk pelanggan jadi ia tidak berbahaya."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Meminta bayaran segera untuk melepaskan bungkusan",
+      "Pautan mencurigakan yang mendesak tindakan pantas"
+    ],
+    "flag_tags": [],
+    "explanation": "Syarikat penghantaran sebenar di Singapura tidak meminta bayaran melalui pautan SMS sebelum anda menerima bungkusan. Anda patut padam mesej ini dan jangan sekali-kali klik pautan atau hubungi nombor yang diberikan.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "FriendSphere",
+    "official_domain": "friendsphere.example",
+    "message_text": "FriendSphere: Kawan anda perlukan duit untuk hospital. Hantar sekarang melalui friendsphere.example/help.",
+    "options": [
+      "Scam: Pautan tidak ada ikon kunci, jadi ia tidak selamat.",
+      "Legitimate: FriendSphere ialah jenama terkenal, jadi mesej ini sah.",
+      "Scam: Mesej ini mendesak hantar duit segera dan kawan tidak dinamakan.",
+      "Legitimate: Pautan dalam mesej kelihatan rasmi, jadi ia sah."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Tuntutan mendesak untuk hantar duit serta-merta",
+      "Rujukan kabur tentang kawan yang tidak dinamakan"
+    ],
+    "flag_tags": [],
+    "explanation": "Mesej ini menggunakan taktik tekanan tinggi dan butiran yang kabur untuk meminta dana segera tanpa pengesahan. Pautan pembayaran yang mencurigakan selanjutnya menunjukkan ia tidak berkaitan dengan organisasi yang sah.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "email",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "FriendSphere",
+    "official_domain": "friendsphere.example",
+    "message_text": "Daripada: FriendSphere <support@friendsphere.example>. Tajuk: Permintaan Teman Baharu. Seseorang ingin berkawan dengan anda. Lihat profil di friendsphere.example/requests.",
+    "options": [
+      "Scam: E-mel ini meminta anda klik pautan, jadi ia pasti penipuan.",
+      "Legitimate: E-mel ini datang daripada 'support' yang bermaksud ia rasmi.",
+      "Legitimate: Alamat e-mel dan pautan menggunakan domain yang sama dengan laman web rasmi.",
+      "Scam: Tajuk e-mel mengatakan 'Permintaan Teman Baharu' yang jarang digunakan oleh syarikat sah."
+    ],
+    "correct_index": 2,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "E-mel ini berasal daripada domain yang betul-betul sama dengan laman web rasmi jenama tersebut. Pautan yang disertakan juga mengarah ke domain yang sah itu, menunjukkan bahawa mesej ini selamat dan asli.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "Urgent: Akaun Harbor Bank anda dikunci. Bayar yuran $5 sekarang untuk membuka kunci: harborbank.example/fix",
+    "options": [
+      "Scam: Bank tidak pernah menghantar pautan dalam SMS.",
+      "Scam: Ia meminta bayaran untuk membuka kunci akaun dan pautannya mencurigakan.",
+      "Legitimate: Bank biasanya menghantar SMS untuk memaklumkan pelanggan tentang akaun.",
+      "Legitimate: SMS ini tidak meminta maklumat peribadi, jadi ia selamat."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "Meminta bayaran untuk membuka kunci akaun",
+      "Struktur pautan yang mencurigakan"
+    ],
+    "flag_tags": [],
+    "explanation": "Bank tidak pernah meminta anda membayar yuran melalui pautan SMS untuk membuka kunci akaun. Ini adalah mesej palsu yang cuba mencuri wang anda.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "email",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "Daripada: Harbor Bank <security@harborbank.example>. Tajuk: Pengesahan Akaun. Sila sahkan alamat e-mel anda dengan mengklik di sini: harborbank.example/verify.",
+    "options": [
+      "Scam: Ia meminta anda mengklik pautan untuk mengesahkan akaun, yang biasa dalam penipuan.",
+      "Legitimate: E-mel ini selamat kerana alamat pengirim mengandungi perkataan 'security'.",
+      "Legitimate: Alamat pengirim dan pautan menggunakan domain rasmi yang sama.",
+      "Scam: Tajuk 'Pengesahan Akaun' sering digunakan oleh penipu untuk menakutkan mangsa."
+    ],
+    "correct_index": 2,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "Alamat e-mel pengirim dan pautan dalam mesej menggunakan domain rasmi yang sama. Ini menunjukkan mesej itu asli dan selamat.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Horizon Mobile",
+    "official_domain": "horizonmobile.example",
+    "message_text": "[Horizon Mobile] Bil anda telah siap. Jumlah tertunggak: $25.40. Bayar melalui horizonmobile.example/pay",
+    "options": [
+      "Scam: Ia mengandungi pautan jadi ia penipuan.",
+      "Legitimate: Ia menghala ke domain rasmi tanpa meminta maklumat peribadi.",
+      "Legitimate: Ia mengandungi jumlah wang jadi ia sah.",
+      "Scam: Ia meminta bayaran melalui pautan jadi ia penipuan."
+    ],
+    "correct_index": 1,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "Mesej ini nampaknya sah kerana ia menghala anda ke domain rasmi tanpa meminta maklumat peribadi. Nadanya neutral dan memberikan notifikasi bil yang standard.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "Urgent dari Harbor Bank: Kad anda digantung. Sahkan PIN anda di harborbank.example/verify untuk batalkan. Ref 1537.",
+    "options": [
+      "Legitimate: Ia menyebut nama Harbor Bank jadi ia sah.",
+      "Scam: Ia meminta PIN melalui pautan dan mengancam penggantungan kad.",
+      "Scam: Ia mengandungi pautan web jadi ia pasti scam.",
+      "Legitimate: Ia mempunyai nombor rujukan jadi ia sah."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "Permintaan PIN melalui pautan",
+      "Ancaman penggantungan yang mendesak"
+    ],
+    "flag_tags": [
+      "request for OTP or password"
+    ],
+    "explanation": "Bank sebenar tidak pernah meminta PIN anda melalui pautan dalam mesej teks. Mesej ini cuba mencuri kod rahsia anda dengan mewujudkan rasa urgensi palsu.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "NovaTel",
+    "official_domain": "novatel.example",
+    "message_text": "NovaTel: Bil Oktober anda sebanyak $24.50 telah siap. Anda boleh melihatnya dalam aplikasi NovaTel atau di novatel.example/bill",
+    "options": [
+      "Scam: Mesej ini mengandungi pautan, jadi ia mungkin penipuan.",
+      "Legitimate: Ada nama NovaTel dalam mesej, jadi ia pasti sah.",
+      "Legitimate: Mesej ini hanya memaklumkan bil tanpa meminta maklumat peribadi atau tindakan segera.",
+      "Scam: Bil ini disebut dalam SMS, jadi ia pasti penipuan."
+    ],
+    "correct_index": 2,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "Mesej ini memberikan maklumat tulen tentang bil tanpa menuntut tindakan segera atau data peribadi. Domain dalam pautan tersebut sepadan dengan betul kepada penyedia perkhidmatan, menunjukkan ia kemungkinan besar asli.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Northgate Logistics",
+    "official_domain": "northgatelogistics.example",
+    "message_text": "Northgate Logistics: Kami telah cuba menghantar. Tiada yuran diperlukan. Sila ambil bungkusan anda di loker berhampiran menggunakan kod yang dihantar melalui aplikasi rasmi kami atau lawati northgatelogistics.example untuk butiran lanjut.",
+    "options": [
+      "Scam: Ia meminta anda melawat laman web untuk butiran lanjut, jadi ia penipuan.",
+      "Legitimate: Ia menyatakan tiada yuran diperlukan dan tidak meminta butiran pembayaran melalui pautan.",
+      "Scam: Ia tidak menyebut nama penerima dalam mesej, jadi ia penipuan.",
+      "Legitimate: Ia menggunakan nama Northgate Logistics dalam mesej jadi ia sah."
+    ],
+    "correct_index": 1,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "Mesej ini adalah sah kerana ia menyatakan dengan jelas bahawa tiada yuran diperlukan dan tidak meminta butiran pembayaran melalui pautan. Ia mengarahkan penerima untuk mengesahkan maklumat melalui aplikasi rasmi atau domain tertentu dan bukan URL pendek yang mencurigakan.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "email",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Northgate Logistics",
+    "official_domain": "northgatelogistics.example",
+    "message_text": "Dari: Northgate Logistics <shipping@northgatelogistics.example>. Subjek: Kemaskini Penghantaran. Pesanan anda #12345 sedang dalam perjalanan untuk dihantar. Jejak di sini: northgatelogistics.example/track.",
+    "options": [
+      "Scam: Subjek e-mel terlalu pendek, jadi ia penipuan.",
+      "Legitimate: Alamat e-mel dan pautan menggunakan domain rasmi Northgate Logistics.",
+      "Scam: Pautan hanya ditulis sebagai teks, jadi ia penipuan.",
+      "Legitimate: E-mel ini mempunyai nombor pesanan, jadi ia pasti benar."
+    ],
+    "correct_index": 1,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "Alamat e-mel pengirim dan pautan penjejakan kedua-duanya menggunakan domain rasmi yang telah disahkan untuk Northgate Logistics. Tiada-lencongan mencurigakan atau URL yang tidak sepadan yang menunjukkan ia adalah penipuan.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "NovaTel",
+    "official_domain": "novatel.example",
+    "message_text": "Ingatan Bil NovaTel: Bil bulanan anda sebanyak $45.00 perlu dibayar pada 25 haribulan. Lihat invois dan bayar dengan selamat di novatel.example/bill. Abaikan mesej ini jika sudah membayar.",
+    "options": [
+      "Scam: Ia mengandungi pautan web, jadi ia penipuan.",
+      "Legitimate: Ia menggunakan perkataan 'selamat', jadi pautan itu sah.",
+      "Legitimate: Ia adalah ingatan bil standard dengan pautan terus ke domain rasmi NovaTel.",
+      "Scam: Ia meminta pembayaran $45.00, jadi ia penipuan."
+    ],
+    "correct_index": 2,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "Mesej ini memberikan ingatan bil standard dengan pautan terus ke domain rasmi. Ia tidak mempunyai tanda amaran penipuan biasa seperti tarikh akhir mendesak untuk mengemaskini alamat atau permintaan untuk mengesahkan bayaran kecil melalui token digital.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "SwiftParcel: Penghantaran anda ditahan. Bayar yuran $2.50 sekarang di swiftparcel.example/fee atau ia akan dipulangkan. Ruj: 9988. Hubungi +65 0000 0000 jika ada masalah.",
+    "options": [
+      "Scam: Nombor rujukan 9988 terlalu pendek untuk syarikat sebenar.",
+      "Legitimate: Ia mempunyai nama jenama SwiftParcel dan nombor telefon +65 0000 0000, jadi nampak sah.",
+      "Scam: Ia meminta bayaran untuk melepaskan bungkusan dan menggunakan rasa urgensi untuk suruh anda bayar cepat.",
+      "Legitimate: Ia memberikan nombor rujukan 9988 untuk semakan, jadi ia nampak rasmi."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Meminta bayaran untuk melepaskan bungkusan",
+      "Menggunakan rasa urgensi untuk suruh anda bayar cepat"
+    ],
+    "flag_tags": [
+      "artificial urgency"
+    ],
+    "explanation": "Syarikat penghantaran sebenar tidak akan minta yuran melalui pautan SMS sebelum anda terima barang anda. Anda patut semak aplikasi rasmi atau laman web mereka secara langsung dan jangan klik pautan dalam mesej ini.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "email",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Northgate Logistics",
+    "official_domain": "northgatelogistics.example",
+    "message_text": "Daripada: Northgate Logistics <shipping@northgatelogistics.example> Subjek: Notifikasi Penghantaran. Pesanan anda akan tiba esok. Jejak di northgatelogistics.example/track",
+    "options": [
+      "Scam: E-mel ini meminta saya klik pautan untuk jejak pesanan, jadi ia mungkin penipuan.",
+      "Legitimate: E-mel ini menyebut Northgate Logistics jadi ia sah.",
+      "Legitimate: Alamat e-mel dan pautan penjejakan menggunakan domain rasmi Northgate Logistics.",
+      "Scam: Subjek e-mel ini terlalu ringkas, jadi ia mencurigakan."
+    ],
+    "correct_index": 2,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "Alamat emel pengirim dan pautan penjejakan kedua-duanya menggunakan domain rasmi yang disahkan untuk Northgate Logistics. Tiada helaian curiga atau URL yang tidak sepadan yang biasanya menunjukkan penipuan.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Chirply",
+    "official_domain": "chirply.example",
+    "message_text": "Chirply: Kerja senang! Dapat $300 sehari untuk pos pautan. Sertai di chirply.example/job.",
+    "options": [
+      "Scam: Chirply tidak pernah menghantar SMS seperti ini.",
+      "Scam: Bayaran harian yang tidak masuk akal dan penerangan kerja yang kabur.",
+      "Legitimate: Tawaran ini ada pautan ke laman kerja.",
+      "Legitimate: Chirply adalah jenama yang terkenal."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "Bayaran harian yang tidak masuk akal",
+      "Penerangan kerja yang kabur"
+    ],
+    "flag_tags": [],
+    "explanation": "Tawaran kerja ini palsu kerana bayaran terlalu tinggi dan kerja tidak jelas. Jangan klik pautan atau beri maklumat peribadi.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "email",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Lion Trust Bank",
+    "official_domain": "liontrustbank.example",
+    "message_text": "Daripada: Lion Trust Bank <notifications@liontrustbank.example>. Subjek: Penyata Bulanan. Penyata anda untuk bulan Julai kini tersedia untuk dimuat turun di liontrustbank.example/statements.",
+    "options": [
+      "Scam: E-mel ini scam kerana ia mengandungi pautan untuk memuat turun penyata.",
+      "Legitimate: E-mel ini sah kerana alamat pengirim mengandungi perkataan 'notifications'.",
+      "Legitimate: Alamat pengirim dan pautan menggunakan domain rasmi Lion Trust Bank tanpa kesilapan ejaan.",
+      "Scam: E-mel ini scam kerana ia tidak menyebut nama penerima secara khusus."
+    ],
+    "correct_index": 2,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "Alamat pengirim dan pautan yang diberikan kedua-duanya menggunakan domain rasmi yang telah disahkan untuk Lion Trust Bank. Tiada kesilapan ejaan atau-lencongan mencurigakan yang biasanya dikaitkan dengan percubaan phishing.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "email",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "Daripada: Harbor Bank <security-desk@harborbank.example>. Tajuk: Akaun Digantung. Akaun anda digantung kerana aktiviti mencurigakan. Log masuk di sini untuk membuka kunci: harborbank-login.example/unlock.",
+    "options": [
+      "Legitimate: E-mel ini datang daripada domain rasmi bank.",
+      "Scam: Ancaman penggantungan akaun yang mendesak dan domain pautan log masuk tidak sepadan.",
+      "Legitimate: Pautan log masuk mengandungi nama bank.",
+      "Scam: Alamat e-mel pengirim tidak sepadan dengan domain rasmi."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "Ancaman penggantungan akaun yang mendesak",
+      "Domain pautan log masuk tidak sepadan"
+    ],
+    "flag_tags": [
+      "lookalike domain"
+    ],
+    "explanation": "E-mel ini menggunakan rasa takut dan desakan untuk menekan anda mengklik pautan yang mencurigakan. URL log masuk berbeza daripada domain rasmi bank, yang menunjukkan cubaan phishing.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "Urgent dari SwiftParcel: Pakej anda ditahan. Bayar yuran $5 sekarang di swiftparcel.example/pay atau ia akan dipulangkan. Hubungi +65 0000 0000 jika ragu-ragu.",
+    "options": [
+      "Legitimate: Ia menyebut nama syarikat SwiftParcel, jadi nampak sah.",
+      "Scam: Ia tidak menyebut nama penuh anda, jadi tidak boleh dipercayai.",
+      "Scam: Tuntutan bayaran segera untuk melepaskan pakej, pautan mencurigakan bukan laman rasmi.",
+      "Legitimate: Ia memberikan nombor telefon +65 0000 0000 untuk dihubungi jika ragu-ragu."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Tuntutan bayaran segera untuk melepaskan pakej",
+      "Pautan mencurigakan berakhir dengan .example dan bukan laman rasmi"
+    ],
+    "flag_tags": [],
+    "explanation": "Ini adalah penipuan kerana syarikat penghantaran sebenar tidak meminta yuran melalui pautan SMS untuk melepaskan pakej. Anda patut padam mesej ini dan semak status penjejakan anda di laman web rasmi secara langsung.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "SwiftParcel: Pakej anda ditahan. Bayar yuran $2 sekarang di swiftparcel.example/pay atau ia akan dipulangkan.",
+    "options": [
+      "Scam: Syarikat penghantaran tidak menghantar SMS dalam Bahasa Melayu.",
+      "Scam: Ia meminta bayaran segera dan pautan mencurigakan untuk bayar yuran.",
+      "Legitimate: Mesej ini menyebut pakej anda, jadi ia sah.",
+      "Legitimate: SwiftParcel adalah syarikat terkenal, jadi mesej ini pasti benar."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "Tuntutan bayaran segera",
+      "Pautan mencurigakan untuk bayar yuran"
+    ],
+    "flag_tags": [],
+    "explanation": "Ini adalah penipuan kerana syarikat penghantaran sebenar tidak meminta yuran melalui pautan dalam mesej teks. Anda hendaklah padam mesej tersebut dan semak laman web rasmi secara langsung.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "email",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Northgate Logistics",
+    "official_domain": "northgatelogistics.example",
+    "message_text": "Dari: Northgate Logistics <claims@northgatelogistics.example>. Subjek: Pemulangan Wang Diproses. Pemulangan wang untuk barang anda yang rosak telah siap. Tuntutlah di northgatelogistics-refund.example/claim.",
+    "options": [
+      "Scam: Alamat e-mel pengirim menggunakan 'claims' yang tidak rasmi.",
+      "Legitimate: Pautan tuntutan menggunakan domain rasmi syarikat.",
+      "Scam: Domain pengirim berbeza daripada domain pautan, dan pautan tuntutan mendesak ke URL tidak rasmi.",
+      "Legitimate: Subjek e-mel menyebut pemulangan wang yang sah."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Domain pengirim berbeza daripada domain pautan",
+      "Pautan tuntutan mendesak ke URL tidak rasmi"
+    ],
+    "flag_tags": [
+      "lookalike domain"
+    ],
+    "explanation": "E-mel ini mengarahkan pengguna ke URL yang mencurigakan yang tidak sepadan dengan domain rasmi pengirim. Syarikat yang sah biasanya memproses pemulangan wang terus melalui laman web utama mereka atau portal akaun pengguna.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "NovaTel",
+    "official_domain": "novatel.example",
+    "message_text": "[NovaTel] Bil bulanan anda sudah siap. Lihat penyata anda di novatel.example/bill.",
+    "options": [
+      "Scam: Pautan itu tidak bermula dengan https, jadi ia tidak selamat.",
+      "Legitimate: Pautan dalam mesej ini menggunakan domain rasmi NovaTel.",
+      "Scam: Mesej ini menyuruh saya klik pautan untuk melihat bil, jadi ia penipuan.",
+      "Legitimate: Mesej ini bermula dengan [NovaTel] jadi ia rasmi."
+    ],
+    "correct_index": 1,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "Mesej ini mengarahkan pengguna ke URL yang sepadan dengan domain rasmi jenama yang diberikan. Ia hanya memaklumkan pengguna tentang bil tanpa meminta kata laluan atau butiran pembayaran secara langsung dalam teks tersebut.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "SEGERA: Parcel anda dari BazaarHub ditahan di kastam. Bayar yuran pelepasan sebanyak $5.00 sekarang atau ia akan dipulangkan. Klik di sini untuk bayar: http://bazaarhub.example/pay",
+    "options": [
+      "Legitimate: Kerana ia menyebut nama jenama BazaarHub dengan betul.",
+      "Scam: Ia menuntut bayaran segera yang tidak diminta dan mempunyai pautan mencurigakan untuk bayar yuran pelepasan.",
+      "Scam: Ia meminta bayaran dalam mata wang Singapura.",
+      "Legitimate: Kerana ia menyatakan jumlah bayaran sebanyak $5.00 dengan jelas."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "Tuntutan bayaran segera yang tidak diminta",
+      "Pautan mencurigakan untuk bayar yuran pelepasan"
+    ],
+    "flag_tags": [],
+    "explanation": "Syarikat penghantaran yang sah tidak akan meminta bayaran tambahan melalui pautan dalam mesej teks. Mesej ini cuba mencuri maklumat perbankan anda dengan mengarahkan anda ke laman web palsu.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "FriendSphere",
+    "official_domain": "friendsphere.example",
+    "message_text": "FriendSphere: Jiran anda jual tiket murah. Beli di friendsphere.example/tickets.",
+    "options": [
+      "Legitimate: Mesej menyebut nama jenama FriendSphere.",
+      "Scam: FriendSphere tidak pernah hantar SMS.",
+      "Scam: Domain ini dikhaskan untuk dokumentasi, dan penipu guna kepercayaan jiran untuk mendesak bayaran cepat.",
+      "Legitimate: Pautan mengandungi nama jenama yang sama."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Guna domain .example yang dikhaskan",
+      "Ambil kesempatan kepercayaan jiran untuk bayaran cepat"
+    ],
+    "flag_tags": [
+      "lookalike domain"
+    ],
+    "explanation": "Domain ini dikhaskan untuk dokumentasi, bukan untuk jualan. Penipu guna cerita jiran untuk buat anda klik cepat.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Horizon Mobile",
+    "official_domain": "horizonmobile.example",
+    "message_text": "Horizon Mobile: Bil anda telah tertunggak. Perkhidmatan akan dipotong dalam 1 jam melainkan anda membayar melalui http://horizonmobile.example/bill sekarang.",
+    "options": [
+      "Legitimate: Mesej ini memaparkan nama jenama Horizon Mobile dengan betul.",
+      "Scam: Mesej ini mengandungi ancaman mendesak pemotongan perkhidmatan serta-merta dan pautan pembayaran yang mencurigakan.",
+      "Scam: Mesej ini tidak memberikan butiran akaun untuk pembayaran.",
+      "Legitimate: Pautan tersebut mengandungi nama syarikat yang sama."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "Ancaman mendesak pemotongan perkhidmatan serta-merta",
+      "Pautan pembayaran domain .example yang mencurigakan"
+    ],
+    "flag_tags": [
+      "lookalike domain"
+    ],
+    "explanation": "Mesej ini menggunakan taktik tekanan tinggi untuk memaksa pembayaran segera melalui pautan yang tidak disahkan. Sambungan domain .example adalah ditempah untuk dokumentasi dan tidak pernah digunakan untuk portal bil yang sah.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Horizon Mobile",
+    "official_domain": "horizonmobile.example",
+    "message_text": "Horizon Mobile: Bil bulanan anda sudah siap. Lihat penyata anda di horizonmobile.example/bill.",
+    "options": [
+      "Scam: Tiada nombor telefon rasmi dalam mesej.",
+      "Legitimate: Jenama ini terkenal, jadi ia sah.",
+      "Legitimate: URL sepadan dengan jenama dan tiada ancaman mendesak atau permintaan maklumat sensitif.",
+      "Scam: Pautan tidak bermula dengan https."
+    ],
+    "correct_index": 2,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "Mesej ini nampaknya sah kerana ia mengarahkan pengguna ke URL yang sepadan tepat dengan nama jenama. Tiada ancaman mendesak atau permintaan untuk maklumat sensitif, yang merupakan tanda biasa penipuan.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "email",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Maple Savings",
+    "official_domain": "maplesavings.example",
+    "message_text": "E-mel dari Maple Savings: Kami sedang mengemaskini keselamatan kami. Sila sahkan kata laluan anda di maplesavings.example/verify untuk terus menggunakan perkhidmatan kami.",
+    "options": [
+      "Legitimate: Bank selalu menghantar e-mel untuk mengemaskini keselamatan, jadi ini sah.",
+      "Scam: E-mel ini tidak mempunyai lampiran, jadi ia pasti palsu.",
+      "Scam: Permintaan tidak diminta untuk sahkan kata laluan melalui pautan dan domain mencurigakan yang meniru bank.",
+      "Legitimate: E-mel ini tidak meminta wang, jadi ia sah."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Permintaan tidak diminta untuk sahkan kata laluan melalui pautan",
+      "Domain mencurigakan yang meniru bank"
+    ],
+    "flag_tags": [
+      "lookalike domain"
+    ],
+    "explanation": "Bank yang sah tidak pernah meminta pelanggan untuk sahkan kata laluan melalui pautan e-mel. Mesej ini menggunakan rasa urgensi dan halaman pengesahan palsu untuk mencuri maklumat log masuk.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "SwiftParcel: Bungkusan anda ditahan. Bayar yuran $2 untuk melepaskannya. Klik di sini: swiftparcel.example/pay",
+    "options": [
+      "Legitimate: Nama 'SwiftParcel' betul, jadi mesej ini sah.",
+      "Scam: Ia tidak memberikan nombor telefon untuk disahkan.",
+      "Scam: Ia meminta bayaran untuk melepaskan bungkusan dan menggunakan pautan mencurigakan bukan aplikasi rasmi.",
+      "Legitimate: Mesej ini memberi arahan yang jelas, jadi ia sah."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Meminta bayaran untuk melepaskan bungkusan",
+      "Menggunakan pautan yang mencurigakan dan bukan aplikasi rasmi"
+    ],
+    "flag_tags": [],
+    "explanation": "Syarikat penghantaran yang sah tidak akan meminta anda membayar yuran melalui pautan SMS untuk melepaskan bungkusan. Anda patut padam mesej ini dan semak status penjejakan anda di aplikasi rasmi sahaja.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "email",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Maple Savings",
+    "official_domain": "maplesavings.example",
+    "message_text": "Daripada: Maple Savings <alerts@maplesavings.example>. Tajuk: Amaran Keselamatan. Peranti baharu telah log masuk ke dalam akaun anda. Jika ini bukan anda, sila hubungi +65 0000 0000.",
+    "options": [
+      "Legitimate: E-mel ini datang dari domain rasmi yang dinyatakan.",
+      "Scam: Alamat e-mel pengirim tidak dikenali walaupun domain sepadan.",
+      "Scam: Tiada sapaan khusus dan format nombor telefon yang mencurigakan.",
+      "Legitimate: Tajuk e-mel kelihatan rasmi dan menggunakan nama jenama yang dikenali."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Tiada sapaan khusus",
+      "Format nombor telefon yang mencurigakan"
+    ],
+    "flag_tags": [],
+    "explanation": "E-mel ini tidak menyebut nama anda dan nombor telefonnya kelihatan pelik. Jangan hubungi nombor itu; semak dengan Maple Savings melalui cara yang anda tahu sah.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "email",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Northgate Logistics",
+    "official_domain": "northgatelogistics.example",
+    "message_text": "E-MEL · Northgate Logistics <alerts@northgatelogistics.example> · Kemaskini Penghantaran\n\nPelanggan yang dihormati, bungkusan anda telah tiba di depot tempatan. Tiada tindakan diperlukan. Ia akan dihantar besok antara pukul 9 pagi hingga 5 petang. Jejak pesanan anda di northgatelogistics.example/track.",
+    "options": [
+      "Scam: E-mel ini mempunyai pautan, jadi ia adalah penipuan.",
+      "Legitimate: E-mel ini tidak meminta bayaran atau maklumat peribadi.",
+      "Scam: Pengirim tidak menggunakan nombor telefon, jadi ia penipuan.",
+      "Legitimate: E-mel ini mempunyai pautan penjejakan, jadi ia selamat."
+    ],
+    "correct_index": 1,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "Mesej ini memberikan kemaskini penghantaran standard tanpa menuntut pembayaran segera atau maklumat peribadi. Alamat pengirim sepadan dengan nama jenama dan pautan mengarah ke domain rasmi syarikat.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "Pesanan BazaarHub anda #8821 sedang dalam penghantaran hari ini antara pukul 2 petang hingga 6 petang. Semak status masa nyata di bazaarhub.example/track. Tiada tindakan diperlukan melainkan anda ingin menjadualkan semula.",
+    "options": [
+      "Scam: Ia mengandungi pautan, jadi ia mungkin penipuan.",
+      "Legitimate: Ia menyediakan pautan penjejak tanpa meminta bayaran atau butiran peribadi.",
+      "Scam: Ia mengatakan tiada tindakan diperlukan, jadi ia mencurigakan.",
+      "Legitimate: Ia mengandungi nombor pesanan saya, jadi ia pasti sah."
+    ],
+    "correct_index": 1,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "Mesej ini menyediakan pautan penjejak tanpa menuntut bayaran segera atau butiran peribadi. Kurier yang sah biasanya tidak meminta yuran penghantaran semula melalui pautan SMS.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "email",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Maple Savings",
+    "official_domain": "maplesavings.example",
+    "message_text": "Daripada: Maple Savings <alerts@maplesavings.example> Subjek: Penyata Bulanan. Penyata bulanan anda bagi bulan Oktober kini tersedia. Lihat di maplesavings.example/statements",
+    "options": [
+      "Scam: Alamat pengirim ada alerts, jadi ia tidak boleh dipercayai.",
+      "Legitimate: Alamat pengirim dan pautan menggunakan domain rasmi Maple Savings.",
+      "Scam: E-mel ini meminta saya klik pautan, jadi ia tidak boleh dipercayai.",
+      "Legitimate: Subjek e-mel ada perkataan Penyata Bulanan, jadi ia kelihatan benar."
+    ],
+    "correct_index": 1,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "E-mel ini selamat kerana alamat pengirim dan pautan menggunakan domain rasmi Maple Savings. Tiada tanda penipuan.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "QuickBox",
+    "official_domain": "quickbox.example",
+    "message_text": "SMS daripada QuickBox: Parcel anda telah tiba. Tak perlu buat apa-apa. Semak statusnya di quickbox.example/track atau pergi ke titik pengambilan terdekat.",
+    "options": [
+      "Scam: Ia mengandungi pautan web jadi ia mungkin penipuan.",
+      "Legitimate: Ia menyatakan tiada tindakan diperlukan dan memberikan pautan penjejakan yang konsisten dengan jenama.",
+      "Scam: Ia mengandungi pautan untuk semak status jadi ia penipuan.",
+      "Legitimate: Ia menggunakan ejaan 'parcel' yang betul jadi ia sah."
+    ],
+    "correct_index": 1,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "Mesej ini nampak sah kerana ia secara jelas menyatakan bahawa tiada tindakan diperlukan dan memberikan pautan penjejakan yang konsisten dengan jenama pengirim. Berbeza dengan cubaan phishing biasa, ia tidak mewujudkan rasa urgensi atau meminta maklumat peribadi untuk menyelesaikan isu penghantaran.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "Daripada: BazaarHub\nHai! Anda telah memenangi baucar bernilai S$50 untuk berbelanja bersama kami. Klik di sini untuk menuntut: https://bazaarhub-prize.example/claim50",
+    "options": [
+      "Legitimate: Nama pengirim sama dengan jenama rasmi menunjukkan ia sah.",
+      "Scam: Pautan tidak bermula dengan https:// adalah tanda penipuan.",
+      "Scam: Pautan tuntutan hadiah tidak dijangka dan desakan klik tanpa pengesahan menunjukkan penipuan.",
+      "Legitimate: Pautan mengandungi nama jenama jadi ia mesti sah."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Pautan tuntutan hadiah yang tidak dijangka",
+      "Desakan untuk mengklik tanpa pengesahan"
+    ],
+    "flag_tags": [],
+    "explanation": "Mesej ini adalah satu penipuan kerana ia menawarkan hadiah yang tidak diminta dan mengarahkan anda ke pautan yang mencurigakan. Syarikat yang sah tidak akan meminta pengguna mengklik pautan untuk menuntut hadiah tanpa notifikasi atau pengesahan terlebih dahulu.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Chirply",
+    "official_domain": "chirply.example",
+    "message_text": "DM Media Sosial: Kerja dari rumah! Dapat $200 sehari buat tugas mudah. Hubungi pengurus kami di Chirply melalui chirply.example/jobs.",
+    "options": [
+      "Scam: Chirply tidak terkenal, jadi ia scam.",
+      "Legitimate: Mesej ini menyebut nama Chirply, jadi ia sah.",
+      "Scam: Janji pendapatan yang tidak masuk akal dan pautan dipendekkan yang mencurigakan.",
+      "Legitimate: Tawaran kerja dari rumah adalah biasa, jadi ia sah."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Janji pendapatan yang tidak masuk akal",
+      "Pautan dipendekkan yang mencurigakan"
+    ],
+    "flag_tags": [],
+    "explanation": "Mesej ini menjanjikan wang mudah untuk tugas ringkas, yang merupakan taktik biasa digunakan oleh penipu. Pautan yang diberikan mengarah ke domain bukan piawai yang berkemungkinan meniru platform sebenar untuk mencuri maklumat peribadi.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "Urgent dari Harbor Bank: Akaun anda dikunci disebabkan pembelian sebanyak $1,200 di Amazon. Balas YES atau NO untuk sahkan. Ruj 1078. Hubungi +65 0000 0000 jika tidak pasti.",
+    "options": [
+      "Legitimate: Ia menyebut Harbor Bank jadi ia sah.",
+      "Scam: Ia menyebut Amazon jadi ia pasti palsu.",
+      "Scam: Ia meminta balasan terus untuk pengesahan dan menggunakan nombor rujukan umum.",
+      "Legitimate: Ia menyebut jumlah $1,200 jadi ia sah."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Meminta balasan terus untuk pengesahan",
+      "Menggunakan nombor rujukan umum"
+    ],
+    "flag_tags": [],
+    "explanation": "Bank sebenar tidak akan meminta anda membalas YES atau NO melalui SMS untuk mengesahkan transaksi. Anda perlu tutup panggilan dan hubungi nombor rasmi di belakang kad anda atau lawati harborbank.example secara terus.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "email",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Maple Savings",
+    "official_domain": "maplesavings.example",
+    "message_text": "Daripada: Maple Savings <newsletter@maplesavings.example>. Tajuk: Petua Menabung Baharu. Ketahui cara menjimatkan lebih banyak tahun ini di maplesavings.example/tips.",
+    "options": [
+      "Scam: E-mel ini mengandungi pautan, jadi ia mungkin penipuan.",
+      "Legitimate: Alamat e-mel dan pautan menggunakan domain yang sama dengan jenama Maple Savings.",
+      "Scam: E-mel ini tidak meminta maklumat peribadi, jadi ia mencurigakan.",
+      "Legitimate: E-mel ini datang dari Maple Savings, jadi ia pasti selamat."
+    ],
+    "correct_index": 1,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "E-mel ini berasal daripada domain yang sepadan dengan nama jenama yang dinyatakan dan laman web rasmi. Pautan yang disertakan mengarah ke domain sah yang sama, menunjukkan saluran komunikasi yang selamat dan konsisten.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "Harbor Bank: Aplikasi keselamatan anda mesti disambung semula hari ini. Sahkan sekarang atau akses anda akan disekat: harborbank.example/approve/new",
+    "options": [
+      "Legitimate: Mesej ini menyebut Harbor Bank, jadi ia sah.",
+      "Scam: Ia mengancam menyekat akses serta-merta dan meminta penyambungan semula melalui pautan teks.",
+      "Scam: Pautan dalam mesej teks sentiasa berbahaya.",
+      "Legitimate: Harbor Bank menghantar mesej untuk mengemas kini keselamatan, jadi ia betul."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "Mengancam untuk menyekat akses serta-merta",
+      "Meminta penyambungan semula melalui pautan teks"
+    ],
+    "flag_tags": [],
+    "explanation": "Mesej ini adalah perangkap yang direka untuk mencuri kelayakan log masuk anda dengan mewujudkan rasa urgensi palsu. Bank sebenar tidak menghantar pautan untuk menyambung semula aplikasi keselamatan atau mengancam untuk menyekat akses melalui mesej teks.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "email",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "E-mel daripada BazaarHub: Anda telah memenangi hadiah! Tuntut baucar $500 anda dengan mengklik http://bazaarhub.example/claim dan masukkan butiran kad anda.",
+    "options": [
+      "Scam: Ini adalah notifikasi hadiah yang tidak diminta dan meminta butiran kad untuk menuntut hadiah.",
+      "Scam: Pautan itu menggunakan http, bukan https, jadi ia pasti penipuan.",
+      "Legitimate: E-mel ini datang daripada domain rasmi BazaarHub, jadi ia sah.",
+      "Legitimate: Mesej ini menyebut nama jenama BazaarHub, jadi ia mestilah benar."
+    ],
+    "correct_index": 0,
+    "red_flags": [
+      "Notifikasi hadiah yang tidak diminta",
+      "Permintaan butiran kad untuk menuntut hadiah"
+    ],
+    "flag_tags": [],
+    "explanation": "Syarikat yang sah tidak akan meminta maklumat kad kredit untuk memberikan hadiah. Mesej ini menggunakan rasa urgensi dan hadiah palsu untuk mencuri data kewangan anda.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "FriendSphere",
+    "official_domain": "friendsphere.example",
+    "message_text": "Kawan awak Alice telah hantar hadiah untuk awak melalui FriendSphere! Dia perlu awak sahkan alamat dan bayar cukai penghantaran kecil sebanyak $2. Klik http://friendsphere.example/claim untuk terima hadiah awak.",
+    "options": [
+      "Legitimate: FriendSphere ialah jenama terkenal, jadi ia sah.",
+      "Scam: Ia tidak menyebut nama penuh Alice, jadi ia palsu.",
+      "Scam: Ada permintaan bayaran untuk terima hadiah dan pautan mencurigakan untuk tuntut barang.",
+      "Legitimate: Alice ialah kawan awak, jadi hadiah itu nyata."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Permintaan bayaran untuk terima hadiah",
+      "Pautan mencurigakan untuk tuntut barang"
+    ],
+    "flag_tags": [],
+    "explanation": "Pemindahan hadiah yang sah tidak memerlukan penerima bayar cukai penghantaran atau sahkan butiran melalui pautan tertanam. Mesej ini cuba curi maklumat kewangan awak dengan berpura-pura sebagai notifikasi penghantaran.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "email",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "E-mel dari Harbor Bank: Penyata bulanan anda sudah siap. Sila lihat dengan selamat dengan log masuk di http://harborbank.example/statement.",
+    "options": [
+      "Scam: E-mel ini penipuan kerana ia mengandungi pautan untuk diklik.",
+      "Legitimate: E-mel ini sah kerana ia mengandungi nama bank.",
+      "Legitimate: Pautan itu menggunakan domain rasmi bank dan menyuruh anda log masuk dengan selamat.",
+      "Scam: E-mel ini penipuan kerana ia meminta anda log masuk ke akaun."
+    ],
+    "correct_index": 2,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "URL yang diberikan dalam mesej sepadan dengan domain rasmi bank, menunjukkan ia kemungkinan besar komunikasi yang tulen. Mesej tersebut menasihatkan untuk log masuk dengan selamat dan bukannya meminta maklumat sensitif secara langsung dalam e-mel.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "FriendSphere",
+    "official_domain": "friendsphere.example",
+    "message_text": "Pelanggan yang dihormati, status akaun FriendSphere anda adalah selamat. Kami mengesan log masuk baharu dari peranti yang dikenali dan tiada tindakan diperlukan. Semak tetapan anda pada bila-bila masa di https://friendsphere.example/settings",
+    "options": [
+      "Scam: Mesej ini mengandungi pautan, jadi ia pasti penipuan.",
+      "Legitimate: Ia menyatakan tiada tindakan diperlukan dan memberikan pautan ke domain rasmi FriendSphere.",
+      "Scam: Ia tidak menyebut nama saya, jadi ia palsu.",
+      "Legitimate: Pautan itu menggunakan https, jadi ia selamat."
+    ],
+    "correct_index": 1,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "Mesej ini adalah selamat kerana ia menyatakan dengan jelas bahawa tiada tindakan diperlukan dan memberikan pautan ke domain rasmi yang sah. Platform sebenar sering menghantar amaran maklumat ini tentang log masuk yang dikenali tanpa menuntut pengesahan segera atau mencipta rasa genting.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "email",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Horizon Mobile",
+    "official_domain": "horizonmobile.example",
+    "message_text": "Daripada: Horizon Mobile <billing@horizonmobile.example> Tajuk: Invois. Invois anda bagi bulan September dilampirkan di horizonmobile.example/invoice",
+    "options": [
+      "Scam: E-mel ini mengandungi pautan, jadi ia mungkin penipuan.",
+      "Legitimate: E-mel ini datang dari domain rasmi yang sama dengan nama jenama dan pautan mengarah ke domain rasmi.",
+      "Scam: Tajuk e-mel terlalu pendek, jadi ia tidak sah.",
+      "Legitimate: E-mel ini sah kerana ia menyebut bulan September."
+    ],
+    "correct_index": 1,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "E-mel ini berasal dari domain yang telah disahkan dan sepadan dengan nama jenama. Pautan yang diberikan mengarah ke domain rasmi yang sama, menunjukkan bahawa ini adalah notifikasi bil yang sah.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "SwiftParcel: Pelepasan kastam gagal. Bayar penalti di swiftparcel-penalty.example.",
+    "options": [
+      "Legitimate: SwiftParcel adalah syarikat terkenal jadi mesej ini pasti benar.",
+      "Scam: Pautan itu ada tanda tolak jadi ia tidak selamat.",
+      "Scam: Ada tuntutan bayaran penalti yang tidak dijangka dan pautan subdomain yang mencurigakan.",
+      "Legitimate: Pautan itu ada nama SwiftParcel jadi ia sah."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Tuntutan bayaran penalti yang tidak dijangka",
+      "Pautan subdomain yang mencurigakan"
+    ],
+    "flag_tags": [
+      "lookalike domain",
+      "threat of account closure or penalty"
+    ],
+    "explanation": "Mesej ini menggunakan kegagalan kastam palsu untuk menekan pengguna membayar penalti melalui pautan phishing. Syarikat penghantaran yang sah umumnya tidak meminta bayaran melalui pautan SMS.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "email",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Chirply",
+    "official_domain": "chirply.example",
+    "message_text": "Daripada: Chirply <info@chirply.example>. Tajuk: Kemaskini Akaun. Terma perkhidmatan kami telah berubah. Baca selanjutnya di chirply.example/terms.",
+    "options": [
+      "Legitimate: E-mel ini menggunakan kata 'kami' yang menunjukkan syarikat sebenar.",
+      "Scam: Tajuk 'Kemaskini Akaun' biasanya digunakan oleh penipu.",
+      "Legitimate: Alamat pengirim dan pautan menggunakan domain rasmi chirply.example.",
+      "Scam: E-mel meminta anda klik pautan, jadi ia penipuan."
+    ],
+    "correct_index": 2,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "Alamat pengirim dan URL yang dipautkan kedua-duanya menggunakan domain rasmi chirply.example, yang menunjukkan keaslian. Tiada pautan yang tidak sepadan atau format mencurigakan yang biasa ditemui dalam cubaan phishing.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "Urgent: Penghantaran SwiftParcel anda ditahan. Bayar yuran $5 sekarang atau ia akan dipulangkan. Klik: swiftparcel.example/pay",
+    "options": [
+      "Legitimate: Domain itu sama dengan nama jenama.",
+      "Scam: Mesej ini menggunakan bahasa Melayu, jadi ia palsu.",
+      "Scam: Ia meminta bayaran untuk melepaskan bungkusan dan mengugut pemulangan.",
+      "Legitimate: Ia tidak meminta maklumat peribadi."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Meminta bayaran untuk melepaskan bungkusan",
+      "Menggunakan ugutan mendesak tentang pemulangan"
+    ],
+    "flag_tags": [],
+    "explanation": "Syarikat penghantaran sebenar tidak meminta yuran melalui pautan SMS. Mesej ini cuba menakut-nakutkan anda supaya mengklik laman web palsu.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "FriendSphere",
+    "official_domain": "friendsphere.example",
+    "message_text": "FriendSphere: Saya tersekat di luar negara. Hantar duit ke friendsphere.example/emergency.",
+    "options": [
+      "Scam: FriendSphere tidak pernah menghantar mesej dalam Bahasa Melayu kepada sesiapa.",
+      "Legitimate: Ia datang dari FriendSphere yang terkenal dan biasa digunakan.",
+      "Scam: Ada permintaan mendesak untuk duit dan pautan pembayaran yang mencurigakan.",
+      "Legitimate: FriendSphere adalah platform yang terkenal dan ramai orang guna."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Permintaan mendesak untuk duit",
+      "Pautan pembayaran yang mencurigakan"
+    ],
+    "flag_tags": [],
+    "explanation": "Mesej ini mewujudkan rasa kecemasan palsu untuk mendesak penerima menghantar duit tanpa pengesahan. Platform yang sah tidak meminta dana kecemasan melalui pautan langsung dalam komunikasi yang tidak diminta.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "email",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Lion Trust Bank",
+    "official_domain": "liontrustbank.example",
+    "message_text": "Daripada: Lion Trust Bank <noreply@liontrustbank.example>. Subjek: Penyata Bulanan. Penyata anda bagi bulan Oktober telah siap. Sila lihat di liontrustbank.example/statement.",
+    "options": [
+      "Scam: E-mel ini meminta anda klik pautan, jadi ia mungkin penipuan.",
+      "Legitimate: E-mel ini menyebut 'Lion Trust Bank', jadi ia sah.",
+      "Legitimate: Alamat e-mel dan pautan menggunakan domain rasmi liontrustbank.example.",
+      "Scam: E-mel ini tidak menyebut nama anda, jadi ia penipuan."
+    ],
+    "correct_index": 2,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "E-mel ini berasal daripada domain yang disahkan dan sepadan dengan laman web rasmi bank tersebut. Pautan yang diberikan mengarahkan pengguna ke domain rasmi yang sama tanpa sebarang hentian semula yang mencurigakan atau ejaan yang salah.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Chirply",
+    "official_domain": "chirply.example",
+    "message_text": "Hai! Ini saya, kawan anda dari sekolah. Saya dalam kesusahan dan perlukan duit segera. Sila hantar $200 ke pautan Chirply ini: http://chirply.example/help.",
+    "options": [
+      "Scam: Mesej bermula dengan 'Hai', jadi ia tidak rasmi.",
+      "Legitimate: Pautan itu menggunakan nama Chirply, jadi ia rasmi.",
+      "Scam: Mesej ini mempunyai permintaan wang yang mendesak dan identiti pengirim yang kabur.",
+      "Legitimate: Pautan itu mengandungi perkataan 'help', jadi ia adalah untuk bantuan sebenar."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Permintaan wang yang mendesak",
+      "Identiti pengirim yang kabur"
+    ],
+    "flag_tags": [],
+    "explanation": "Mesej ini menggunakan sapaan umum dan rasa kecemasan palsu untuk mendesak anda menghantar wang melalui pautan yang mencurigakan. Ini adalah skim penyamaran klasik di mana kawan sebenar akan mengesahkan identiti mereka sebelum meminta bantuan kewangan.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "email",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "QuickBox",
+    "official_domain": "quickbox.example",
+    "message_text": "Penghantaran QuickBox anda sedang menunggu. Kami memerlukan butiran kad kredit anda untuk melepaskan bungkusan tersebut. Kemaskini maklumat di sini: http://quickbox.example/update.",
+    "options": [
+      "Scam: Ia menggunakan 'anda' tanpa nama, jadi ia penipuan.",
+      "Legitimate: Ia menggunakan nama jenama QuickBox, jadi ia sah.",
+      "Scam: Ia meminta butiran kad kredit melalui pautan emel dan menggunakan pautan HTTP tidak selamat.",
+      "Legitimate: Pautan itu mengandungi nama QuickBox, jadi ia sah."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Meminta butiran kad kredit melalui pautan emel",
+      "Menggunakan pautan HTTP yang tidak selamat"
+    ],
+    "flag_tags": [],
+    "explanation": "Syarikat penghantaran yang sah jarang meminta butiran pembayaran melalui pautan emel untuk melepaskan bungkusan. Mesej ini menggunakan URL yang mencurigakan dan tidak selamat untuk mencuri maklumat kewangan sensitif.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "NovaTel",
+    "official_domain": "novatel.example",
+    "message_text": "NovaTel: Kami sedang menjalankan penyelenggaraan malam ini dari pukul 2 pagi hingga 4 pagi. Perkhidmatan mungkin terganggu. Ketahui lebih lanjut di http://novatel.example/maintenance.",
+    "options": [
+      "Scam: Pautan ini mencurigakan kerana ia menggunakan http dan bukan https.",
+      "Legitimate: Mesej ini sah kerana pautannya selamat.",
+      "Legitimate: Mesej ini memberi masa penyelenggaraan dan pautan ke halaman maklumat tanpa meminta data peribadi.",
+      "Scam: Mesej ini penipuan kerana ia mengatakan perkhidmatan mungkin terganggu."
+    ],
+    "correct_index": 2,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "Notifikasi ini termasuk masa khusus dan butiran kesan perkhidmatan yang biasa bagi kemas kini yang sah. Pautan tersebut mengarahkan pengguna ke halaman maklumat khusus tanpa meminta data sensitif.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "BazaarHub: Anda menang baucar $500! Tuntut di bazaarhub.example/win.",
+    "options": [
+      "Legitimate: BazaarHub adalah jenama terkenal jadi ia sah.",
+      "Scam: Hadiah bernilai tinggi yang tidak diminta dan pautan mencurigakan adalah tanda penipuan.",
+      "Scam: BazaarHub tidak pernah menghantar baucar melalui SMS, jadi ini penipuan.",
+      "Legitimate: Mesej ini menggunakan bahasa Melayu jadi ia dari syarikat tempatan."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "Hadiah bernilai tinggi yang tidak diminta",
+      "Pautan yang mencurigakan"
+    ],
+    "flag_tags": [],
+    "explanation": "Jangan klik pautan dalam mesej yang menjanjikan hadiah tidak diminta. Ia boleh mencuri maklumat anda.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "FriendSphere",
+    "official_domain": "friendsphere.example",
+    "message_text": "Keselamatan FriendSphere: Kami mengesan log masuk dari peranti baharu. Jika ini bukan anda, sila tetapkan semula kata laluan anda di friendsphere.example/security. Kami tidak pernah meminta kata laluan melalui mesej langsung.",
+    "options": [
+      "Scam: Ia meminta saya tetapkan semula kata laluan jadi ia pasti scam.",
+      "Legitimate: Ia menggunakan perkataan 'keselamatan' jadi ia sah.",
+      "Legitimate: Ia mengarahkan ke domain rasmi dan tidak meminta kata laluan melalui mesej langsung.",
+      "Scam: Ia menghantar mesej tentang log masuk peranti baharu jadi ia scam."
+    ],
+    "correct_index": 2,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "Mesej ini mengikuti protokol keselamatan standard dengan mengarahkan pengguna ke domain rasmi dan bukannya meminta data sensitif secara langsung. Amaran jelas tentang tidak meminta kata laluan melalui mesej langsung adalah petunjuk kuat bahawa ia sah.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "email",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "Hello, ini daripada Harbor Bank. Penyata bulanan anda tersedia untuk dimuat turun di http://harborbank.example/statement. Tiada tindakan diperlukan.",
+    "options": [
+      "Legitimate: E-mel ini datang daripada bank yang dikenali, Harbor Bank.",
+      "Scam: Bank tidak pernah menghantar pautan dalam e-mel.",
+      "Scam: Menggunakan domain yang dikhaskan dan protokol HTTP yang tidak selamat.",
+      "Legitimate: Penyata bulanan biasanya dihantar melalui e-mel oleh bank."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Menggunakan domain .example yang dikhaskan",
+      "Menggunakan protokol HTTP yang tidak selamat"
+    ],
+    "flag_tags": [
+      "lookalike domain"
+    ],
+    "explanation": "E-mel ini menggunakan domain .example yang dikhaskan, yang mana tidak mungkin menjadi laman web bank sebenar. Selain itu, bank yang sah sentiasa menggunakan pautan HTTPS yang selamat dan bukan HTTP untuk penyata pelanggan.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "SwiftParcel: Pakej anda ditahan. Bayar yuran $2.99 sekarang atau ia akan dipulangkan. Klik: swiftparcel.example/fee",
+    "options": [
+      "Legitimate: Ia menggunakan nama jenama SwiftParcel yang dikenali, jadi ia sah.",
+      "Scam: Mesej ini tidak memaparkan logo rasmi SwiftParcel, jadi ia penipuan.",
+      "Scam: Ia menuntut pembayaran segera untuk penghantaran dan mempunyai pautan mencurigakan untuk membayar yuran.",
+      "Legitimate: Mesej ini menyatakan jumlah bayaran yang tepat, jadi ia benar."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Menuntut pembayaran segera untuk penghantaran",
+      "Pautan mencurigakan untuk membayar yuran"
+    ],
+    "flag_tags": [],
+    "explanation": "Syarikat penghantaran sebenar tidak meminta pembayaran melalui pautan SMS untuk melepaskan pakej. Anda patut abaikan mesej ini dan semak aplikasi rasmi sebaliknya.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "Amaran daripada Harbor Bank: Aktiviti mencurigakan dikesan pada akaun anda berkaitan dengan caj penghantaran QuickBox. Sahkan identiti anda serta-merta di http://harborbank.example/verify untuk menghentikan pembatalan kad.",
+    "options": [
+      "Legitimate: Harbor Bank adalah bank terkenal, jadi mesej ini pasti sah.",
+      "Scam: Harbor Bank tidak pernah hantar SMS, jadi ini palsu.",
+      "Scam: Mesej ini ada ancaman mendesak pembatalan kad dan pautan mencurigakan untuk pengesahan identiti.",
+      "Legitimate: Bank biasa hantar SMS amaran, jadi ini mungkin sah."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Ancaman mendesak pembatalan kad",
+      "Pautan mencurigakan untuk pengesahan identiti"
+    ],
+    "flag_tags": [],
+    "explanation": "Bank yang sah tidak pernah meminta pelanggan mengesahkan identiti melalui pautan tertanam dalam mesej yang tidak diminta. Mesej ini menggunakan taktik ketakutan untuk memperdaya penerima mengunjungi laman web phishing bagi mencuri kelayakan log masuk.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "email",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "Daripada: Harbor Bank <support@harborbank.example>. Tajuk: Tindakan Segera Diperlukan. Akaun anda akan ditutup dalam masa 24 jam. Kemaskini butiran anda di harborbank-update.example.",
+    "options": [
+      "Legitimate: E-mel ini sah kerana alamat pengirim mengandungi Harbor Bank.",
+      "Scam: E-mel ini tidak sah kerana tajuknya dalam Bahasa Melayu.",
+      "Scam: E-mel ini mengancam penutupan akaun dan menggunakan pautan kemaskini mencurigakan.",
+      "Legitimate: E-mel ini sah kerana ia menggunakan alamat e-mel support."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Ancaman mendesak penutupan akaun",
+      "URL kemaskini yang mencurigakan"
+    ],
+    "flag_tags": [],
+    "explanation": "E-mel ini menggunakan rasa mendesak untuk menekan anda mengklik pautan mencurigakan yang mengarah ke domain tidak rasmi. Penipu mewujudkan rasa kecemasan palsu untuk mencuri maklumat akaun sensitif.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "email",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "Dari: Harbor Bank <security@harborbank.example> Subjek: Kemas Kini Keselamatan. Kami telah mengemas kini terma perkhidmatan kami. Sila baca di harborbank.example/terms",
+    "options": [
+      "Scam: E-mel ini ada pautan, jadi ia mungkin penipuan.",
+      "Legitimate: Subjek 'Kemas Kini Keselamatan' menunjukkan ia pasti dari bank.",
+      "Legitimate: E-mel ini datang dari domain rasmi Harbor Bank dan pautannya ke domain yang sama.",
+      "Scam: E-mel ini tidak menyebut nama saya, jadi ia palsu."
+    ],
+    "correct_index": 2,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "E-mel ini berasal dari domain yang tepat sama dengan laman web rasmi Harbor Bank. Pautan yang disertakan mengarahkan ke domain yang sah sama, menunjukkan mesej ini kemungkinan besar adalah asli.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "Urgent: Penghantaran SwiftParcel anda ditahan. Bayar yuran $5 sekarang untuk melepaskan: swiftparcel.example/pay. Ruj: 9988. Hubungi +65 0000 0000 jika ragu-ragu.",
+    "options": [
+      "Scam: Ia menuntut bayaran segera dan pautannya mencurigakan.",
+      "Legitimate: Ia mempunyai nombor rujukan 9988 yang kelihatan rasmi.",
+      "Legitimate: Nombor telefon +65 0000 0000 disediakan untuk pertanyaan.",
+      "Scam: SMS sah mesti menyebut nama penuh penerima."
+    ],
+    "correct_index": 0,
+    "red_flags": [
+      "Menuntut bayaran segera untuk penghantaran",
+      "Format pautan yang mencurigakan"
+    ],
+    "flag_tags": [],
+    "explanation": "Syarikat kurier sebenar tidak pernah meminta anda membayar yuran melalui pautan SMS untuk melepaskan bungkusan. Anda hendaklah mengesahkan sebarang isu penghantaran secara langsung di laman web rasmi tanpa mengklik pautan dalam mesej.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Maple Savings",
+    "official_domain": "maplesavings.example",
+    "message_text": "Hai! Anda telah memenangi baucar $500 dari Maple Savings! Klik http://maplesavings.example/winner untuk menuntut hadiah anda sebelum ia tamat tempoh hari ini!",
+    "options": [
+      "Legitimate: Pautan itu mengandungi nama jenama, jadi ia selamat.",
+      "Scam: Pautan itu terlalu panjang, jadi ia penipuan.",
+      "Scam: Notifikasi hadiah yang tidak diminta dan tempoh tamat yang mendesak menunjukkan penipuan.",
+      "Legitimate: Mesej itu datang dari Maple Savings, jadi ia sah."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Notifikasi hadiah yang tidak diminta",
+      "Tempoh tamat yang mendesak"
+    ],
+    "flag_tags": [],
+    "explanation": "Mesej ini mencipta urgensi palsu untuk memperdaya anda mengklik pautan yang mencurigakan. Syarikat yang sah tidak akan mengumumkan kemenangan yang tidak dijangka melalui mesej langsung dengan tarikh luput serta-merta.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "email",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "E-MEL · SwiftParcel <notify@swiftparcel.example> · Pakej Dihantar\n\nSalam sejahtera, pakej anda telah diletakkan di pintu hadapan rumah anda hari ini. Jika anda tidak menerimanya, sila semak dengan jiran atau hubungi sokongan kami di talian +65 0000 0000. Terima kasih kerana memilih SwiftParcel.",
+    "options": [
+      "Scam: Ia datang dari alamat e-mel yang tidak dikenali.",
+      "Legitimate: Ia mengandungi nama jenama SwiftParcel jadi ia pasti sah.",
+      "Legitimate: Ia tidak meminta maklumat peribadi atau pembayaran.",
+      "Scam: Ia meminta anda menghubungi nombor telefon yang tidak dikenali."
+    ],
+    "correct_index": 2,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "Mesej ini memberikan notifikasi penghantaran ringkas tanpa meminta maklumat peribadi atau pembayaran. Ia menawarkan langkah pengesahan yang selamat seperti menyemak dengan jiran atau memanggil nombor sokongan secara langsung.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "SwiftParcel: Pakej anda ditahan. Bayar yuran $2.99 sekarang di swiftparcel.example/claim atau ia akan dipulangkan esok. Hubungi +65 0000 0000 untuk bantuan.",
+    "options": [
+      "Legitimate: Ia nampak rasmi kerana domain swiftparcel.example sepadan dengan nama jenama SwiftParcel.",
+      "Scam: Ia penipuan kerana pautan swiftparcel.example/claim menggunakan perkataan 'claim' yang mencurigakan.",
+      "Scam: Tuntutan mendesak untuk bayaran bagi melepaskan pakej, Ancaman pemulangan segera jika tidak dibayar.",
+      "Legitimate: Ia sah kerana ia menyediakan nombor telefon +65 0000 0000 untuk bantuan."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Tuntutan mendesak untuk bayaran bagi melepaskan pakej",
+      "Ancaman pemulangan segera jika tidak dibayar"
+    ],
+    "flag_tags": [],
+    "explanation": "Syarikat penghantaran sebenar tidak meminta bayaran melalui pautan SMS untuk melepaskan pakej. Anda seharusnya menyemak aplikasi atau laman web rasmi secara langsung dan bukannya mengklik pautan tersebut.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "SwiftParcel: Pakej anda ditahan. Bayar yuran $5 di swiftparcel.example/pay untuk melepaskannya. Hubungi +65 0000 0000 jika tersekat.",
+    "options": [
+      "Scam: SMS ini tidak mempunyai nama saya, jadi ia pasti palsu.",
+      "Legitimate: Ia bermula dengan 'SwiftParcel:', jadi ia sah.",
+      "Scam: Ia meminta bayaran untuk melepaskan pakej dan menggunakan nombor telefon umum.",
+      "Legitimate: Ia mempunyai arahan yang jelas, jadi ia sah."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "meminta bayaran untuk melepaskan pakej",
+      "menggunakan nombor telefon umum"
+    ],
+    "flag_tags": [],
+    "explanation": "Syarikat penghantaran sebenar tidak akan meminta bayaran melalui pautan SMS. Semak laman web rasmi secara langsung.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "[BazaarHub] Pesanan anda #12345 telah dihantar. Jejak item anda di bazaarhub.example/track",
+    "options": [
+      "Scam: Pautan penjejakan mungkin membawa ke laman palsu.",
+      "Scam: Mesej ini meminta anda mengklik pautan, yang biasa dalam penipuan.",
+      "Legitimate: Ia merujuk nombor pesanan khusus dan menggunakan domain rasmi untuk penjejakan.",
+      "Legitimate: Ia menggunakan nama jenama BazaarHub, jadi ia pasti sah."
+    ],
+    "correct_index": 2,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "Mesej ini kelihatan sah kerana ia merujuk kepada nombor pesanan khusus dan menggunakan domain rasmi syarikat untuk penjejakan. Tidak ada tanda-tanda jelas mengenai urgensi atau pautan mencurigakan yang biasanya menunjukkan penipuan.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Maple Savings",
+    "official_domain": "maplesavings.example",
+    "message_text": "Maple Savings: Terima kasih atas deposit terkini anda. Baki terkini anda boleh dilihat dalam aplikasi selamat kami. Lawati http://maplesavings.example/login untuk melihat.",
+    "options": [
+      "Scam: Bank tidak pernah menggunakan perkataan 'terima kasih' dalam mesej rasmi.",
+      "Legitimate: Pesan ini menyebut nama jenama Maple Savings yang kelihatan sah.",
+      "Scam: Bank tidak hantar notifikasi akaun melalui DM media sosial dan pautan HTTP tidak selamat.",
+      "Legitimate: Pesan ini menggunakan bahasa yang sopan dan profesional seperti bank."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Bank tidak menghantar amaran akaun melalui DM media sosial",
+      "Pautan menggunakan HTTP yang tidak selamat dan domain .example yang dikhaskan"
+    ],
+    "flag_tags": [
+      "lookalike domain"
+    ],
+    "explanation": "Institusi kewangan tidak pernah menghantar notifikasi akaun sensitif melalui mesej langsung di platform media sosial. Pautan yang diberikan menggunakan sambungan HTTP yang tidak selamat dan domain contoh yang dikhaskan, bukannya laman web perbankan yang sah.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "NovaTel",
+    "official_domain": "novatel.example",
+    "message_text": "NovaTel: Kredit prabayar anda akan tamat tempoh dalam 3 hari. Isi semula sekarang di novatel.example/topup.",
+    "options": [
+      "Scam: ia mengandungi pautan yang perlu diklik dalam SMS.",
+      "Legitimate: pautan dalam SMS ini sentiasa selamat.",
+      "Legitimate: ia mengarahkan ke domain rasmi NovaTel dan memberikan notifikasi standard tentang luput kredit.",
+      "Scam: ia menggunakan perkataan 'sekarang' untuk mendesak tindakan segera."
+    ],
+    "correct_index": 2,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "Mesej ini nampaknya sah kerana ia mengarahkan pengguna ke domain rasmi NovaTel untuk mengisi semula kredit. Kandungan memberikan notifikasi standard dan jelas mengenai luputnya perkhidmatan prabayar.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "SwiftParcel: Pakej anda ditahan di depo kami. Bayar yuran pelepasan sebanyak $5 sekarang atau ia akan dipulangkan: swiftparcel.example/pay/8KX2",
+    "options": [
+      "Legitimate: Ia menyebut nama jenama SwiftParcel yang dikenali.",
+      "Scam: Pautan mengandungi kod rawak 8KX2 yang tidak sah.",
+      "Scam: Ada tuntutan yuran pelepasan tidak dijangka dan ancaman pemulangan segera yang mencipta rasa terdesak.",
+      "Legitimate: Pautan itu sepadan dengan domain rasmi yang ditunjukkan."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Tuntutan tidak dijangka untuk yuran pelepasan",
+      "Ancaman pemulangan segera mewujudkan rasa terdesak palsu"
+    ],
+    "flag_tags": [],
+    "explanation": "Syarikat penghantaran yang sah tidak akan minta bayaran melalui pautan dalam SMS. Mesej ini menggunakan ancaman untuk membuat anda bayar segera.",
+    "lang": "ms",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  }
+]

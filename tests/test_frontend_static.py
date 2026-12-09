@@ -121,3 +121,31 @@ def test_test_js_has_no_message_skeleton():
 def test_loading_css_respects_reduced_motion():
     assert LOADING_CSS.is_file()
     assert "prefers-reduced-motion" in _read(LOADING_CSS)
+
+
+# --- Scripts must import the translation helpers they call -------------------
+# A missing import throws "t is not defined" in the browser and the page hangs on
+# its loading text (training page bug, 9 Dec). Node can't catch it without a DOM.
+
+I18N_HELPERS = ("t", "plural", "formatDate", "lang", "speechLang", "setCatalog")
+
+
+def _imported_names(source):
+    names = set()
+    for group, _ in re.findall(r"""import\s*\{([^}]*)\}\s*from\s*["']([^"']+)["']""", source):
+        names |= {n.strip().split(" as ")[-1].strip() for n in group.split(",") if n.strip()}
+    return names
+
+
+def test_scripts_import_the_i18n_helpers_they_use():
+    missing = []
+    for path in JS.rglob("*.js"):
+        if path.name == "i18n.js":
+            continue
+        source = path.read_text(encoding="utf-8")
+        code = re.sub(r"//[^\n]*", "", source)
+        have = _imported_names(source) | set(re.findall(r"(?:function|const|let|var)\s+([A-Za-z_$][\w$]*)", code))
+        for helper in I18N_HELPERS:
+            if re.search(rf"(?<![\w.$]){helper}\(", code) and helper not in have:
+                missing.append(f"{path.relative_to(JS)}: {helper}()")
+    assert missing == []
