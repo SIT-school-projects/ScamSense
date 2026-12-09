@@ -11,8 +11,9 @@ checked them yet. A wrong word can reverse a safety rule ("never share your OTP"
 "share your OTP"), or confuse a learner so they pick the wrong answer. Awkward or stiff
 wording also makes a lesson harder for a child or a grandparent to follow.
 
-**In scope:** every text a learner sees: buttons, lessons, test questions, error messages and
-phone-call test instructions.
+**In scope:** every text a learner sees: buttons, lessons, test questions, error messages,
+phone-call test instructions, the "Is this a scam?" checker page (`/check`), the scam
+advisories page, the trending-question labels and the certificate page text.
 
 **Out of scope (stays English on purpose):** the certificate PDF, the public verify page and
 the admin pages.
@@ -24,13 +25,15 @@ Singapore (not Indonesian). **ta** = Tamil as used in Singapore.
 
 | Priority | What | Why | Files |
 |---|---|---|---|
-| A | Training lessons and backup test questions | This is the safety advice. Check negations ("never", "do not"), numbers, and that the correct option is still clearly the right one and the wrong options are still clearly wrong. | `app/content/training/<lang>/*.json`, `data/backup_questions.<lang>.json` |
+| A | Safety advice: the "Is this a scam?" page text, training lessons and the hand-written backup test questions | This is the safety advice. `check.json` is the highest risk: it tells people what to do about a message they may have received (call the bank, do not click, report). A wrong "do" or "do not" can cause real harm. Check negations ("never", "do not"), numbers, hotline numbers, and that the correct option is still clearly right and the wrong options clearly wrong. | `app/locales/<lang>/check.json`, `app/content/training/<lang>/*.json`, `data/backup_questions.<lang>.json` |
+| A- | Scam advisories and trending labels | Real-world warnings shown to learners. | `app/locales/<lang>/advisories.json`, `app/locales/<lang>/trending.json` |
 | B | Error messages, and the test and phone-call instructions | Learners see these when something goes wrong or when they must act fast. | `app/locales/<lang>/errors.json`, `app/locales/<lang>/call.json`, and the `test.*` keys in `app/locales/<lang>.json` |
-| C | The rest of the screen text | Buttons, menus, headings, dashboard, results. | `app/locales/<lang>.json`, `app/locales/<lang>/pages.json`, `quiz.json`, `redesign.json` |
+| C | The rest of the screen text | Buttons, menus, headings, dashboard, results, certificate page. | `app/locales/<lang>.json`, `app/locales/<lang>/pages.json` (includes the `certpage.*` certificate page keys), `quiz.json`, `redesign.json` |
+| D (sample only) | Adaption-imported backup questions | Large banks (zh 122, ms 120, ta 99 questions). Each passed our code rules and the checker, but the checker agreed with the dataset labels on only about 57% of the non-English rows it saw, so spot-check a random sample rather than reading all. | `data/backup_questions_adaption.<lang>.json` |
 
 `<lang>` is `zh`, `ms` or `ta`. The English source for each file is the same name without the
 language: `app/locales/en.json`, `app/locales/en/*.json`, `app/content/training/*.json`,
-`data/backup_questions.json`. The keys are identical, so open the English and your language
+`data/backup_questions.json`, `data/backup_questions_adaption.json`. The keys are identical, so open the English and your language
 side by side.
 
 Things to check in every line: meaning matches English, natural wording for the age group
@@ -193,39 +196,50 @@ Please check these too. They are suggestions, not decisions.
 
 Counts are the same for all three languages unless noted. "Keys" are single UI texts.
 
-### 5.1 UI text (priority B and C)
+### 5.1 UI text (priority A, B and C)
+
+Key counts per language file, checked on 9 Dec. All three languages have the same keys as English.
 
 | File (per language) | Keys | Priority |
 |---|---|---|
+| `app/locales/<lang>/check.json` (checker page, findings for links and phone numbers, 6 `error.*` keys) | 83 | A |
+| `app/locales/<lang>/advisories.json` | 25 | A- |
+| `app/locales/<lang>/trending.json` | 3 | A- |
 | `app/locales/<lang>/errors.json` | 29 | B |
-| `app/locales/<lang>/call.json` | 79 (20 are the short "tricks" list) | B |
-| `app/locales/<lang>.json` (includes `test.*` keys) | 108 | B for `test.*`, C for the rest |
-| `app/locales/<lang>/pages.json` | 87 | C |
+| `app/locales/<lang>/call.json` | 85 | B |
+| `app/locales/<lang>.json` (includes `test.*` keys) | 109 | B for `test.*`, C for the rest |
+| `app/locales/<lang>/pages.json` (includes 38 `certpage.*` certificate page keys) | 110 | C |
 | `app/locales/<lang>/quiz.json` | 72 | C |
-| `app/locales/<lang>/redesign.json` | 34 | C |
-| **Total** | **409 keys** | |
+| `app/locales/<lang>/redesign.json` | 38 | C |
+| **Total** | **554 keys** | |
 
 ### 5.2 Training lessons (priority A): 4 files per language
 
 | File (`app/content/training/<lang>/`) | Lesson sections | Examples | Practice question |
 |---|---|---|---|
-| `email.json` | 4 | 5 | 1 (4 options) |
+| `email.json` | 4 | 3 | 1 (4 options) |
 | `phone.json` | 5 | 4 | 1 (4 options) |
 | `sms.json` | 5 | 5 | 1 (4 options) |
 | `social_media.json` | 4 | 6 | 1 (4 options) |
-| **Total** | **18** | **20** | **4** |
+| **Total** | **18** | **18** | **4** |
 
 Each file also has a title. The `phone.json` English file has an `author_note` that is not
 translated and does not need review. Each example has a `message_text` and a `why`.
 
-### 5.3 Backup test questions (priority A): `data/backup_questions.<lang>.json`
+### 5.3 Backup test questions (priority A and D)
 
-30 questions: 10 SMS, 10 social media, 10 email (18 scams, 12 legitimate). Each has a
+**Hand-written (priority A): `data/backup_questions.<lang>.json`.** 30 questions: 10 SMS, 10 social media, 10 email (18 scams, 12 legitimate). Each has a
 message, 4 options (start with `Scam: ` or `Legitimate: `), 0 to 2 red flags and an
 explanation. Item number = position in the file, 1 to 30. You can split them: items 1 to
 10 (SMS), 11 to 20 (social media), 21 to 30 (email).
 
+**Adaption-imported (priority D): `data/backup_questions_adaption.<lang>.json`.** Same
+format. Counts: zh 122, ms 120, ta 99 (English has 162 and needs no review). They come from
+an Adaption dataset, and our pipeline wrote the options. Item number = position in the file.
+
 ### 5.4 Time estimate (per language)
+
+The estimates below were made before `check.json`, `advisories.json`, `trending.json`, the certificate page keys and the imported banks existed. They cover only the original parts. Add time for those; no estimate has been made yet.
 
 | Part | zh and ms | ta (longer script, more checking) |
 |---|---|---|

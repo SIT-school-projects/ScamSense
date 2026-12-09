@@ -15,6 +15,7 @@ flowchart LR
         LT[Live test threads<br/>5 slots in parallel<br/>2 scam slots follow real advisories]
         CS[Call simulator<br/>in-memory calls]
         SC[Scam checker<br/>app/ai/scan.py<br/>stores nothing]
+        LC[Link and phone checks<br/>app/ai/linkcheck.py<br/>string analysis only]
         AB[Advisory refresh<br/>background, every 12 h]
     end
     DB[(Postgres<br/>Neon)]
@@ -25,6 +26,7 @@ flowchart LR
     R --> LT --> AI
     R --> CS --> AI
     R --> SC
+    SC --> LC
     R --> AB
     R --> DB
     LT --> DB
@@ -33,12 +35,13 @@ flowchart LR
     AI --> G
     AI --> A
     SC --> A
+    LC -. official-alert search about the domain .-> A
     AB --> A
     A -. fallback on failure .-> G
     DS -. seed_backup.py .-> DB
 ```
 
-The fallback arrow applies to the question pipeline and the phone call (zh / ms / ta text). The scam checker and the advisory board call Adaption only; if it fails they show an error or the stored advisories.
+The fallback arrow applies to the question pipeline and the phone call (zh / ms / ta text). The scam checker and the advisory board call Adaption only; if it fails they show an error or the stored advisories. `linkcheck.py` never contacts a submitted link: its only network call is an Adaption search about the domain, and if that fails the check simply has no official-alert finding.
 
 | Layer | Choice |
 |---|---|
@@ -56,16 +59,18 @@ The fallback arrow applies to the question pipeline and the phone call (zh / ms 
 |---|---|
 | `app/main.py` | App setup, security headers, error translation |
 | `app/routes/` | `training.py`, `tests.py`, `calls.py`, `certificates.py`, `admin.py`, `advisories.py`, `check.py`, `pages.py` |
-| `app/ai/` | `llm.py` (provider routing, key rotation, fallback), `generator.py`, `validators.py`, `checker.py`, `pipeline.py`, `live_test.py` (slots, trending planning), `call_sim.py`, `advisories.py` (Scam Advisory Board), `scan.py` ("Is this a scam?" checker), `prompts.py` |
+| `app/ai/` | `llm.py` (provider routing, key rotation, fallback), `generator.py`, `validators.py`, `checker.py`, `pipeline.py`, `live_test.py` (slots, trending planning), `call_sim.py`, `advisories.py` (Scam Advisory Board), `scan.py` ("Is this a scam?" checker), `linkcheck.py` (static link and phone analysis for `/check`), `prompts.py` |
 | `app/progress.py` | Per-category progress and the certificate cycle (expiry means redo) |
 | `app/i18n.py`, `app/locales/` | Language cookie and text catalogs for English, Chinese, Malay, Tamil |
-| `app/content/training/` | Hand-written lessons, one JSON file per category, with translations |
-| `app/templates/check.html`, `app/static/js/pages/check.js` | The public "Is this a scam?" page |
+| `app/content/training/` | Hand-written lessons, one JSON file per category, with translations (the email lesson has 3 examples) |
+| `app/templates/check.html`, `app/static/js/pages/check.js` | The public "Is this a scam?" page (result, link and phone cards, paste button, character counter, "already replied?" help) |
+| `app/templates/verify.html`, `certificate.html` | Public verify page (auth layout: same sky page and frosted card as login, English only, no scripts) and the certificate page (PDF-style preview with seal, name, scores and code; share and download card) |
 | `data/backup_questions*.json` | Hand-written fallback questions, 10 per category per language (SMS, Social Media, Email) |
-| `data/backup_questions_adaption*.json` | 264 more fallback questions from the Adaption dataset (en 83, zh 65, ms 65, ta 51), kept only after our own checks |
+| `data/backup_questions_adaption*.json` | 503 more fallback questions from the Adaption dataset (en 162, zh 122, ms 120, ta 99), kept only after our own checks. With the 30 hand-written questions per language, the backup bank holds en 192, zh 152, ms 150, ta 129 |
 | `data/adaption/` | Import inputs and outputs: `raw.jsonl`, `progress.jsonl` (resume cache), `import_report.json` (counts, drop reasons, checker agreement) |
-| `scripts/` | Seeding (admin, backup banks incl. the Adaption set, demo org), AI pool generation, `import_adaption_dataset.py`, spot-check sampling (`review_sample.py`), advisory refresh |
-| `tests/` | 682 pytest tests (API, pages, validators, trending, checker, dataset import, AI with fake models) and 64 `node --test` tests for page logic |
+| `scripts/` | Seeding (admin, backup banks incl. the Adaption set, demo org via `seed_demo_org.py`), AI pool generation, `import_adaption_dataset.py` (`--fix-domains` recovers rows that had a wrong domain), spot-check sampling (`review_sample.py`), advisory refresh |
+| `scripts/eval_*.py`, `data/eval/` | Repeatable evaluations: `eval_check.py` (`/check` on 118 labelled messages), `eval_trending.py` (questions built from advisories), `eval_adaption_quality.py` (Adaption Custom Evals). Results are saved in `data/eval/*.json`; see `docs/EVIDENCE.md` |
+| `tests/` | 845 pytest tests (API, every page rendering in `test_pages_render_all.py`, validators, trending, checker, `test_linkcheck.py`, eval scripts, dataset import, AI with fake models) and 186 `node --test` tests in `tests/js/` for page logic. `pages_smoke.test.js` runs every page script against `fake_dom.js` and `fake_api.js` |
 
 ## Learner journey
 
@@ -158,8 +163,21 @@ A public page where anyone pastes a message (up to 2000 characters) and/or uploa
 
 1. `scan.candidate_advisories()` ranks the 40 newest stored advisories by word overlap with the message and sends the best 5 as reference.
 2. One call to an Adaption vision model (`qwen-SEA-LION-v5-397b-a17b-plus`, override with `CHECK_MODEL`) returns JSON: verdict (`scam`, `legit`, `unsure`), category, 2 to 4 signs, 2 to 4 steps, an advisory link and the text it read.
-3. The reply is validated in code. A bad verdict is an error. A verdict with no signs becomes `unsure`. Links, e-mail addresses and phone numbers (except the 1799 ScamShield helpline) are removed from the text. The advisory link must be one of the 5 we sent.
-4. The page shows the result in the learner's language, the matching advisory if any, and a link to the lesson.
+3. Meanwhile `linkcheck.analyze()` reads the links and phone numbers in the text (see below), and its findings go to the model as plain facts. The reply is validated in code. A bad verdict is an error. A verdict with no signs becomes `unsure`. Links, e-mail addresses and phone numbers (except the 1799 ScamShield helpline) are removed from the text. The advisory link must be one of the 5 we sent.
+4. The code applies the link rules (below). The page shows the result in the learner's language, a card for each link and phone number, the matching advisory if any, and a link to the lesson.
+
+The model call uses `max_tokens` 6000 and `reasoning_effort` low (`scan.py`). The model reasons before it answers, and that reasoning counts toward the cap. At 1,200 tokens, genuine messages often used it all and the reply came back empty. The evaluation found this; a regression test is in `tests/test_check.py`.
+
+#### Link and phone checks (`app/ai/linkcheck.py`)
+
+- **Static only.** The submitted link is never fetched, opened, resolved or followed: no HTTP to it, no DNS, no redirect expansion. Everything is string analysis, so a malicious link cannot make our server connect to it.
+- **Extraction.** Finds links and bare domains in the text, including obfuscated forms such as `dbs[.]com` or `hxxps://`. At most 5 links and 5 phone numbers.
+- **Link findings.** Each link gets codes and a verdict. Danger: IP address, punycode, lookalike of a known domain, a known brand named on another domain, `@` in the address, or listed in an official alert. Warning: shortener, suspicious TLD, no HTTPS, many subdomains, long random name, or a brand named in the message that does not match the link. Info: a `gov.sg` or known brand domain. `unknown` means no red flag was found, not that the link is safe.
+- **Phone findings.** Singapore mobile, landline or toll-free, the 1799 ScamShield line, overseas (warning) or unusual. Numbers are shown with all but the last 4 digits masked. A Singapore number does not make a message safe.
+- **Defanged display.** Links are shown as `hxxps://host[.]com/path`, never as clickable links.
+- **Official-alert search.** For up to 2 unrecognised domains per check, one Adaption web search limited to official Singapore sites asks whether the domain appears in a scam alert. A result counts only if its URL is on an allowed site and its text contains the domain. Answers are cached for 6 hours. A failed search means no finding. With a screenshot, the search runs on the text the model read from the image.
+- **Verdict rules (`scan.apply_link_rules`).** A danger link makes the verdict `scam`. A warning link turns `legit` into `unsure`. A known-brand link never upgrades a verdict to `legit`.
+- Nothing is stored or logged.
 
 The prompt tells the model to be cautious, to answer `unsure` on weak evidence, and never to call a message completely safe. The message and screenshot are marked as untrusted data in the prompt. **Nothing is stored or logged**: the module never writes to the database, and the error log records only the exception type.
 

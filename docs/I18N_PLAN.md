@@ -1,5 +1,17 @@
 # Multi-language plan (en, zh, ms, ta)
 
+## Status (current, 9 Dec)
+
+Built as planned: `lang` cookie, 4 locale catalogs split into area files, translated training lessons, per-language backup banks, translated server errors, language-tagged questions and attempts, the language selector. The original plan below is unchanged.
+
+What changed from the plan:
+- **AI provider for zh, ms, ta:** these languages now go to Adaption's SEA-LION model (`qwen-SEA-LION-v5-397b-a17b-plus`) for the generator, checker and phone-call caller, with Groq as the fallback. English stays on Groq. Routing is in `app/ai/llm.py`.
+- **More locale areas:** besides `pages`, `quiz`, `call`, `errors`, `redesign`, there are now `check`, `trending` and `advisories` (every language has the same keys per file).
+- **Backup banks:** each language has 30 hand-written questions plus an Adaption-imported bank (`data/backup_questions_adaption*.json`: en 162, zh 122, ms 120, ta 99). The import report is `data/adaption/import_report.json`.
+- **English only (unchanged):** certificate PDF, verify page and admin pages.
+- **Tests added:** a static check that scripts import the i18n helpers they use, a page-by-language render test and JS page smoke tests.
+- **Still open:** native-speaker review of all zh/ms/ta text (`docs/TRANSLATION_REVIEW.md`); per-language approval rates for live generation are not measured.
+
 Status: IMPLEMENTED (draft translations). Learner-facing text, training lessons, AI test questions, the phone-call simulator, the backup bank and server errors follow the "lang" cookie. English only by decision: certificate PDF, verify page, admin pages. All zh/ms/ta text is AI-written and still needs native-speaker review before launch (the agents' term lists to check are in the commit history). Still to do: update `spec.md` section 2, run `python -m scripts.seed_backup` on each database to load the translated backup bank, and measure per-language AI approval rates with `generate_pool --lang <x> --dry-run`.
 
 ## Decisions (from the team)

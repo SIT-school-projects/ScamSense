@@ -147,7 +147,7 @@ Set: 118 fictional messages (92 scam, 26 genuine) made with Adaption Invent, so 
 
 - Unsafe misses (a scam called legit): **0 of 92**.
 - Genuine messages called legit: 7 of 26 (27%). Called scam: 7 of 26 (27%). Unsure: 12 of 26 (46%). Over all 118 rows, 12 (10.2%) were unsure.
-- Link check: it caught 60% of the 70 scam rows that had risky links.
+- Link check: it caught 60% of the 70 scam rows that had risky links (`link_check_catch_rate` in the report).
 - The checker is deliberately cautious: it prefers "scam" or "unsure" to "legit". That protects against missed scams but means genuine messages are often flagged or left unsure.
 
 Caveats: labels and messages are AI-invented with fictional brands, so they are probably easier and tidier than real scam messages; English only; only 26 genuine messages, so the genuine percentages move a lot with one message. The 100% scam recall should not be read as real-world accuracy.
@@ -172,10 +172,10 @@ Not yet re-measured on the live Render deployment, in Chinese, Malay or Tamil (t
 
 Run on the final code:
 
-- `.\.venv\Scripts\python.exe -m pytest -q -W ignore`: **682 passed** (local Docker Postgres).
-- `npm test` (`node --test`): **64 passed**.
+- `.\.venv\Scripts\python.exe -m pytest -q -W ignore`: **845 passed** (local Docker Postgres on port 5433). The tests share one throwaway test database, so two runs at the same time interfere with each other; run them one at a time.
+- `npm test` (`node --test`): **186 passed**.
 
-They cover the code rules (including the 2 Scam / 2 Legitimate split), grading, answer hiding, certificate issue and verification, the call simulator's number masking, translations (every key in all 4 languages), trending slots and source-after-answer, the scam checker (reply validation, link and phone removal, invented advisory links dropped, nothing written to the database, upload limits), the Adaption import, and the advisory board. AI calls in tests use fake models, so results do not depend on an API. These tests check behaviour, not whether the AI's content is right; that is what sections 1 to 4 are for.
+They cover the static link and phone checks (`tests/test_linkcheck.py`), the eval scripts (`tests/test_eval_scripts.py`, `tests/test_eval_quality.py`), every page rendering (`tests/test_pages_render_all.py`), and a smoke test that loads every page script against a fake DOM and fake API (`tests/js/pages_smoke.test.js`). They also cover the code rules (including the 2 Scam / 2 Legitimate split), grading, answer hiding, certificate issue and verification, the call simulator's number masking, translations (every key in all 4 languages), trending slots and source-after-answer, the scam checker (reply validation, link and phone removal, invented advisory links dropped, nothing written to the database, upload limits), the Adaption import, and the advisory board. AI calls in tests use fake models, so results do not depend on an API. These tests check behaviour, not whether the AI's content is right; that is what sections 1 to 4 are for.
 
 ## 8. Reproduce the measurements
 

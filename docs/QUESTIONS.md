@@ -149,3 +149,31 @@ Changes made on top of the spec section 8 starting prompt:
 - [x] The link check read the name part of email addresses (`m.tan@...`) and names like `Mr.Tan` as domains, and the phone check read labelled reference numbers (`Ref: 2023-0456`) as phone numbers. Fixed 8 Dec in `validators.py`, with tests.
 - [ ] Email and Social Media still write non-`.example` links such as `novatel.co`, `bazaarhub.co` (4 in the 8 Dec run) and made-up phone numbers (`12345678`, `123-456-789`). Rejected correctly but wastes runs. Possible fix: stronger generator prompt.
 - [ ] The checker sometimes rejects a legit question because it distrusts an official subdomain, though spec section 8 allows subdomains. Wastes questions; doesn't let bad ones through.
+
+
+## 9 Dec (added by the team; Nico's log above is unchanged)
+
+- **Adaption SEA-LION routing for zh, ms and ta.** Generator, checker and phone-call caller now send Chinese, Malay and Tamil text to Adaption's SEA-LION model (`qwen-SEA-LION-v5-397b-a17b-plus`). English stays on Groq. If there is no Adaption key, or a call fails, Groq is used. Code: `app/ai/llm.py` (`language()`), used in `generator.py`, `checker.py` and `call_sim.py`. Per-language approval rates for live generation are not measured yet.
+- **Adaption dataset import** (`scripts/import_adaption_dataset.py`, report in `data/adaption/import_report.json`). 1,185 rows downloaded (en 300, zh 285, ms 300, ta 300); 503 kept (en 162, zh 122, ms 120, ta 99). Each row had to fit our rules, get options written by our model, and pass the checker. Main drops: `checker_disagrees` 306, `unknown_brand` 189, `bad_json` 103, `near_duplicate` 26. A recovery run for wrong brand domains lifted the kept rows from 264 to 503. The kept rows are saved as `data/backup_questions_adaption*.json` and load into the backup bank.
+
+| Language | Checked by our checker | Agreed | Checker agreement |
+|---|---|---|---|
+| en | 220 | 162 | 73.6% |
+| zh | 212 | 122 | 57.5% |
+| ms | 212 | 120 | 56.6% |
+| ta | 175 | 99 | 56.6% |
+
+  Agreement is lower in zh, ms and ta. Possible causes (not tested): the dataset's labels are weaker in those languages, or the checker is less reliable there. Either way, we kept only rows the checker agreed with.
+- **Trending questions.** Questions can now be generated from a scam advisory (`scripts/eval_trending.py`, `tests/test_trending.py`). Eval run (`data/eval/trending_report.json`): 10 runs, 10 approved, no validation errors; a judge model said all 10 follow the advisory. Caveats: the advisories table was empty, so the 5 advisories were hand-written synthetic ones, and the judge is the same AI family as the checker (not human-verified). 10 runs is a small sample.
+- **Checker eval ("Is this a scam?" page, `scripts/eval_check.py`, `data/eval/check_report.json`).** 118 AI-written fictional messages with AI-invented labels (92 scam, 26 legit), run through the checker model (SEA-LION). No errors.
+
+| Measure | Result |
+|---|---|
+| Scam messages called scam | 92 of 92 (recall 100%), 0 unsafe misses |
+| Legit messages called legit | 7 of 26 (26.9%) |
+| Legit messages called scam (false alarms) | 7 of 26 |
+| Legit messages answered "unsure" | 12 of 26 |
+| Link check catch rate on scam messages with a risky link | 60% (70 such rows) |
+
+  So the checker errs on the side of caution: no scam was missed in this set, but it often doubts genuine messages. Labels are AI-invented, so treat these numbers as an indication only.
+- Open: the checker's false alarms on genuine messages (above); native-speaker review of the imported zh/ms/ta questions.
