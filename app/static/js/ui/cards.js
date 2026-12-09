@@ -91,10 +91,12 @@ export function activityCard(item, nameOf = (c) => String(c)) {
   const slug = encodeURIComponent(item.category);
   const href = isTest && !locked ? `/test/${slug}` : `/training/${slug}`;
 
+  // The phone test is one live call, not 5 questions (spec section 4).
+  const isCall = isTest && item.category === "phone";
   const meta = isTest
     ? [
-        metaItem("list", t("cards.questions")),
-        metaItem("target", t("dashv2.pass_mark", { mark: 4, total: 5 })),
+        metaItem("list", isCall ? t("cards.one_call") : t("cards.questions")),
+        metaItem("target", isCall ? t("cards.call_pass") : t("dashv2.pass_mark", { mark: 4, total: 5 })),
         item.bestText ? metaItem("star", item.bestText) : null,
       ]
     : [metaItem("book", t("cards.parts")), metaItem("help", t("cards.quiz_question"))];

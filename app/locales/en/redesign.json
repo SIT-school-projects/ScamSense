@@ -25,6 +25,8 @@
   "dashv2.card_ready": "Ready - get your certificate",
   "dashv2.card_locked": "Pass every category to unlock it",
   "cards.questions": "5 questions",
+  "cards.one_call": "1 phone call",
+  "cards.call_pass": "Pass: right answer, no details given",
   "cards.parts": "3 parts",
   "cards.quiz_question": "1 quiz question",
   "cards.ready": "Ready to take",

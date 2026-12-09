@@ -25,6 +25,8 @@
   "dashv2.card_ready": "可以领取证书了",
   "dashv2.card_locked": "通过所有类别后解锁",
   "cards.questions": "共 5 题",
+  "cards.one_call": "1 通电话",
+  "cards.call_pass": "及格：判断正确，且不透露个人资料",
   "cards.parts": "共 3 个部分",
   "cards.quiz_question": "1 道测验题",
   "cards.ready": "可以开始测试",
