@@ -1,6 +1,8 @@
 # How ScamSense uses Adaption (Best Use of Adaption)
 
-ScamSense teaches children under 14 and elderly people in Singapore to spot scams. Adaption is used for the jobs below where it helps those learners directly. Groq stays the main provider for English text. Every claim below was checked against the code; file names are given so you can check too.
+ScamSense teaches children under 14 and elderly people in Singapore to spot scams. Adaption is used for the jobs below where it helps those learners directly.
+
+**What is live:** SEA-LION for zh/ms/ta questions, checking and the phone caller; SEA-LION vision for `/check` screenshots; SEA-LION summaries and translations of official advisories found in the police sitemap (Scam Advisory Board); Adaptive Data Invent + Localize (503 kept questions); Custom Evals (8.32/10); an Invent eval set for `/check` accuracy. **Built but not live:** Adaption hosted web search (other official sources for the board, and the per-domain official lookup in `/check`), because it is disabled on our account. Groq stays the main provider for English text. Every claim below was checked against the code; file names are given so you can check too.
 
 ## What each Adaption feature does for learners
 
@@ -10,13 +12,16 @@ ScamSense teaches children under 14 and elderly people in Singapore to spot scam
 - If Adaption fails and a Groq key exists, the call falls back to Groq (`llm.complete`). If a slot is still empty after 20 s (35 s for Tamil), it is filled from the hand-written backup bank in the same language.
 - Why it matters: learners get scam examples in their own language, with local wording.
 
-### b) Web search for the Scam Advisory Board, official Singapore sites only
+### b) Scam Advisory Board: automatic refresh from the police sitemap (SEA-LION); web search is the first choice once enabled
+- **Status (9 Dec, verified with real runs):** Adaption's hosted `web_search` tool is **disabled on our Adaption account** ("Requested tools are not available: web_search (disabled)"; `code_execution`, chat, vision, Adaptive Data and Custom Evals work). The refresh tries it first, fails fast, then reads the official Singapore Police Force sitemap (`https://www.police.gov.sg/sitemap/sitemap.xml`, a fixed address, never user input). It picks advisory pages (slug contains `advisory_on` or `police_advisory`, last 365 days, real date from the URL) not stored yet, at most 3 per run (`MAX_NEW_PER_REFRESH`), newest first. Each official page is read (allowlisted hosts only, redirects only within them, size caps) and Adaption SEA-LION (chat, no web search) writes the plain summary, red flags, what-to-do, the category and the zh/ms/ta translations. The board holds 15 real police advisories (Mar to Dec 2026). By hand: `python -m scripts.add_advisory --discover N`, `--file data/advisories_curated.json`, or `--url <official URL> --published YYYY-MM-DD`.
+- The per-domain official-alert lookup in `/check` (`reported_official`, `app/ai/linkcheck.py`) is inactive for the same reason (it fails safely), so link checks are static only.
+- **Web search (first choice once Adaption enables it):** the design below. It works without code changes once enabled and would add other official sources (ScamShield, MAS, CSA).
 - `app/ai/advisories.py` calls Adaption's Responses API (`POST /api/v1/responses`) with the `web_search` tool. Allowed domains: `police.gov.sg`, `scamshield.gov.sg`, `scamalert.sg`, `gov.sg`, `mas.gov.sg`, `csa.gov.sg`. The search location is set to SG.
 - Code-level source checks, not just prompt rules:
   - An advisory is kept only if its link is on the allowlist (`host_allowed`) **and** was really returned by the search (`real_source_urls`: search results, sources and `url_citation` annotations). The model cannot invent a source.
   - Text is cleaned: links not on the allowlist and phone numbers (8 or more digits) are removed (`clean_text`). Dates in the future are rejected.
-- English is stored first. zh/ms/ta versions come from one Adaption chat call per language. The newest 12 are shown at `/advisories` and `GET /api/advisories`.
-- Refresh: `python -m scripts.refresh_advisories`, or automatically in the background when someone opens the page and the newest item is over 12 hours old (30 minutes between attempts).
+- English is stored first (SEA-LION writes it from the official page in the sitemap flow). zh/ms/ta versions come from one Adaption chat call per language. The newest 12 are shown at `/advisories` and `GET /api/advisories`.
+- Automatic refresh (live through the sitemap fallback): `python -m scripts.refresh_advisories`, or in the background when someone opens the page and the newest item is over 12 hours old (`STALE_AFTER`; at least 30 minutes between attempts, `RETRY_AFTER`).
 - The same advisories feed **tests built from real scams**: `plan_trending` in `app/ai/live_test.py` makes up to 2 scam slots per test follow an advisory of that category from the last 30 days.
 
 ### c) Vision model for the "Is this a scam?" checker
@@ -85,7 +90,8 @@ FastAPI on Render  ---- Neon Postgres (questions, advisories, attempts, certific
    |
    |-- Phone call test --> call_sim (AI caller + AI judge), same language routing
    |
-   |-- /advisories <-- refresh job --> Adaption Responses API + web_search (6 official domains)
+    |-- /advisories <-- scripts/add_advisory.py (--discover / --file / --url): official page --> SEA-LION chat --> DB
+    |            <-- refresh job: web_search first (disabled), then police sitemap --> official pages --> SEA-LION chat --> DB
    |                        |--> source allowlist + "really returned" check --> translate zh/ms/ta --> DB
    |                        '--> advisory hints into up to 2 scam slots per test
    |
@@ -100,7 +106,8 @@ Offline: Adaption Adaptive Data (Invent + Localize) --> scripts/import_adaption_
 Env vars (names only; set values in `.env` and the Render dashboard, never in the repo): `ADAPTION_API_KEY` or `ADAPTION_API_KEYS`, `ADAPTION_MODEL_GENERATE`, `ADAPTION_MODEL_CHECK`, `ADVISORY_MODEL`, optional `CHECK_MODEL`; plus the Groq set `LLM_PROVIDER`, `LLM_API_KEY`/`LLM_API_KEYS`, `LLM_MODEL_GENERATE`, `LLM_MODEL_CHECK`.
 
 ```powershell
-python -m scripts.refresh_advisories                 # fills the Scam Advisory Board
+python -m scripts.add_advisory --url <official URL> --published YYYY-MM-DD   # adds one real advisory to the board
+python -m scripts.refresh_advisories                 # refresh now: web search first (disabled on our account), then the police sitemap
 python -m scripts.import_adaption_dataset            # downloads + filters the dataset (resumable; needs data/adaption/dataset_id.txt)
 python -m scripts.import_adaption_dataset --skip-download   # re-filter the saved raw.jsonl only
 python -m scripts.import_adaption_dataset --fix-domains     # recover rows with wrong brand domains
@@ -125,5 +132,5 @@ Creating the dataset itself was done in the Adaption platform; the dataset id is
 - The checker agrees less often in zh/ms/ta (about 57%) than in English (74%). Agreement is not proof of correctness; it is one extra filter. Disagreeing rows were dropped.
 - Machine-written zh/ms/ta text has not been reviewed by native speakers yet (`docs/TRANSLATION_REVIEW.md`).
 - The screenshot checker can be wrong. It is cautious by design ("unsure" when weak) and always shows the 1799 helpline, but it is not a replacement for official advice.
-- Advisory freshness depends on what the search returns and on the 12-hour refresh. Related-advisory matching uses simple keyword overlap.
+- Adaption web search is disabled on our account, so the board only covers police advisories found in the sitemap (3 new per run); ScamShield, MAS and CSA are not read. The per-domain official lookup in `/check` is inactive. Related-advisory matching uses simple keyword overlap.
 - The ~120 credit figure and the dataset creation steps happened in the Adaption platform and are not reproducible from this repo alone.

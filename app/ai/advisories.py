@@ -320,11 +320,42 @@ def upsert(db: Session, items: list[dict], translations: dict[str, list[dict]] |
     return len(items)
 
 
+MAX_NEW_PER_REFRESH = 3  # pages read and summarised per background run (about 30 s of AI each)
+
+
 def refresh(db: Session) -> int:
-    """Fetch, translate and store. Raises AdvisoryError when nothing could be fetched."""
-    items = fetch("en")
+    """Fetch, translate and store. Tries Adaption web search first; if that fails (it is disabled
+    on our account), reads new advisories from the police sitemap instead (advisory_pages).
+    Raises AdvisoryError when nothing could be stored."""
+    try:
+        items = fetch("en")
+        if not items:
+            raise AdvisoryError("no verified advisories in the reply")
+    except AdvisoryError as exc:
+        log.info("advisory web search unavailable (%s); reading the police sitemap", exc)
+        return refresh_from_sitemap(db)
+    translations = {lang: rows for lang in LANGS if lang != "en"
+                    if (rows := translate_items(items, lang))}
+    return upsert(db, items, translations)
+
+
+def refresh_from_sitemap(db: Session, limit: int = MAX_NEW_PER_REFRESH) -> int:
+    """Add up to `limit` advisories we don't have yet, newest first, from the police sitemap."""
+    from app.ai import advisory_pages  # imported here: it imports this module
+
+    have = {u.lower() for u in db.scalars(select(Advisory.source_url))}
+    new = [e for e in advisory_pages.discover() if e["url"].lower() not in have][:limit]
+    items = []
+    for entry in new:
+        try:
+            item = advisory_pages.build_item(entry)
+        except (advisory_pages.PageError, llm.LLMError, ValueError) as exc:
+            log.warning("could not add advisory %s: %s", entry.get("url"), exc)
+            continue
+        item.pop("_from", None)
+        items.append(item)
     if not items:
-        raise AdvisoryError("no verified advisories in the reply")
+        raise AdvisoryError("no new advisories in the police sitemap")
     translations = {lang: rows for lang in LANGS if lang != "en"
                     if (rows := translate_items(items, lang))}
     return upsert(db, items, translations)

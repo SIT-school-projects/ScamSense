@@ -67,15 +67,15 @@ ScamSense teaches people to spot scams, tests them with messages the AI writes f
 - The latest scam advisories from official Singapore sources: police.gov.sg, scamshield.gov.sg, scamalert.sg, gov.sg, mas.gov.sg and csa.gov.sg.
 - Each one is explained simply, with red flags and what to do, in the learner's language.
 - Each links to the original advisory and to the matching lesson.
-- An advisory is kept only if its link was really returned by the search and is on the official list.
-- Refreshes in the background at most every 12 hours.
+- Status: the board refreshes itself. When the page is opened and the newest alert is over 12 hours old, a background refresh (at most every 12 hours, retry no sooner than 30 minutes after an attempt) tries Adaption web search first. It is disabled on our account, so it falls back to the official police sitemap: up to 3 new advisory pages per run, newest first, last 365 days, real date from the URL, allowlisted hosts only. SEA-LION writes the summary, red flags, what-to-do, category and zh/ms/ta translations. 15 real police advisories (Mar to Dec 2026) are stored. Manual: `scripts/add_advisory.py --discover N`, `--file`, or `--url ... --published`.
+- Web search (built, first choice once Adaption enables it): keeps an advisory only if its link was really returned by the search; would add ScamShield, MAS and CSA.
 
 ### "Is this a scam?" checker (`/check`)
 - Paste a suspicious message (up to 2,000 characters, with a paste button and a counter), or upload a screenshot (WhatsApp, SMS, email or social media).
 - **Link checks in code, before the AI answers.** Each link (up to 5) is checked from its text alone: lookalike of a known brand, a brand name in the wrong domain, link shorteners, risky domain endings, IP addresses and punycode, the `@` trick, no https, many subdomains, and long random labels. Links on gov.sg or a known brand get a note, never a "safe" label. The link is never opened.
 - Links are shown defanged (for example `hxxps://example[.]com`) so a tap cannot open them.
 - **Phone number checks:** up to 5 numbers (Singapore and overseas formats) are checked for patterns. Numbers are shown masked. The ScamShield number 1799 is recognised.
-- **Official alerts search:** for a suspicious domain, an Adaption web search looks at official Singapore sites for an alert about it. The search only reads official sites; it does not visit the link.
+- **Official alerts search (built, inactive):** for a suspicious domain, an Adaption web search would look at official Singapore sites for an alert about it. It is skipped because web search is disabled on our account, so link checks are static only. It never visits the link.
 - Verdict rules in code: a dangerous link (for example a lookalike of a known brand) makes the verdict "likely scam", and a risky link stops the AI from answering "looks legitimate".
 - The answer comes in the learner's language:
   - a verdict: likely scam, looks legitimate, or not sure
@@ -117,7 +117,8 @@ ScamSense teaches people to spot scams, tests them with messages the AI writes f
 - **Groq** (main): English questions, the checker and the phone caller.
 - **Adaption** (hackathon partner):
   - **SEA-LION models** write and check the Chinese, Malay and Tamil questions and run the phone caller, falling back to Groq if Adaption fails.
-  - **Web search** for the scam alerts board and for the official-alert lookup in `/check`.
+  - **SEA-LION summaries and translations** for the scam alerts board (official police advisories).
+  - **Web search** (built, disabled on our account) for other official sources on the board and the official-alert lookup in `/check`.
   - **A vision model** that reads screenshots for "Is this a scam?".
   - **Adaptive Data (Invent and Localize):** built 1,185 Singapore-style practice messages in 4 languages. Our own checks kept 264, and after recovering rows with an unknown brand, 503 (English 162, Chinese 122, Malay 120, Tamil 99). These were added to the backup bank. Custom Evals scored the rows 8.32 out of 10.
 
