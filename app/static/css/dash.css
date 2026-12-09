@@ -134,6 +134,7 @@
   align-items: center;
   gap: 0.75rem 1rem;
   padding: 1.25rem 1.5rem 0.5rem;
+  background: var(--dash-panel); /* white bar, like the sidebar, above the grey canvas */
 }
 /* Wide screens: the top bar (title, search, language, user) stays at the top
    of the scrolling main column, with a line under it. */
@@ -143,7 +144,6 @@
     top: 0;
     z-index: 5;
     padding-bottom: 1rem;
-    background: var(--dash-canvas);
     border-bottom: 1px solid var(--dash-line);
   }
   .dash-panel .dash-main main.container,
@@ -157,7 +157,7 @@
   min-height: 44px;
   padding: 0.5rem 1rem;
   color: var(--dash-ink);
-  background: var(--dash-card);
+  background: var(--dash-soft);
   border: 1px solid var(--dash-line);
   border-radius: 999px;
 }
@@ -167,8 +167,7 @@
   gap: 0.6rem;
   margin-left: auto;
   padding: 0.3rem 0.9rem 0.3rem 0.35rem;
-  background: var(--dash-card);
-  border: 1px solid var(--dash-line);
+  background: var(--dash-soft);
   border-radius: 999px;
 }
 .dash-search + .user-chip { margin-left: 0; }
