@@ -116,6 +116,15 @@
 
 /* ---------- Main column and top bar ---------- */
 .dash-main { display: flex; flex-direction: column; min-width: 0; }
+
+/* Wide screens: the panel fills the window exactly. The sidebar stays put and only
+   the main column scrolls (it scrolls on its own if the window is very short). */
+@media (min-width: 901px) {
+  .dash-bg { height: 100vh; height: 100dvh; }
+  .dash-panel { height: 100%; min-height: 0; }
+  .dash-sidebar { overflow-y: auto; }
+  .dash-main { overflow-y: auto; }
+}
 .dash-top {
   display: flex;
   flex-wrap: wrap;

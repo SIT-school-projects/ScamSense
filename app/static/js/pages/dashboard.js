@@ -280,15 +280,23 @@ function buildTabs(list) {
 const navLinks = Array.from(document.querySelectorAll(".dash-nav a[data-dash-tab]"));
 const tabFromHash = () => (location.hash === "#testing" ? "testing" : "training");
 const hashPicksTab = () => location.hash === "#training" || location.hash === "#testing";
+const mainColumn = document.querySelector(".dash-main");
+
+// On wide screens the main column scrolls (dash.css); on narrow ones the window does.
+function scroller() {
+  if (!mainColumn) return null;
+  const overflow = getComputedStyle(mainColumn).overflowY;
+  return overflow === "auto" || overflow === "scroll" ? mainColumn : null;
+}
 
 function updateNav() {
   if (!activities || !navLinks.length) return;
-  const root = document.documentElement;
+  const box = scroller() || document.documentElement;
   const current = pinnedNav || activeNavItem({
     sectionTop: activities.getBoundingClientRect().top,
     viewportHeight: window.innerHeight,
-    scrollY: window.scrollY,
-    maxScroll: root.scrollHeight - window.innerHeight,
+    scrollY: box.scrollTop,
+    maxScroll: box.scrollHeight - box.clientHeight,
     selectedTab,
     picked: hashPicksTab(),
   });
@@ -313,7 +321,7 @@ function goToTab(id) {
     updateNav();
   };
   if (smooth && "onscrollend" in window) {
-    window.addEventListener("scrollend", release, { once: true });
+    (scroller() || window).addEventListener("scrollend", release, { once: true });
     setTimeout(release, 1500); // if the page was already in place, no scrollend fires
   } else {
     setTimeout(release, smooth ? 800 : 0);
@@ -331,6 +339,7 @@ for (const link of navLinks) {
   });
 }
 window.addEventListener("scroll", updateNav, { passive: true });
+if (mainColumn) mainColumn.addEventListener("scroll", updateNav, { passive: true });
 window.addEventListener("resize", updateNav);
 window.addEventListener("hashchange", () => {
   if (selectTab) goToTab(tabFromHash());
