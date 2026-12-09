@@ -1,9 +1,10 @@
 {% extends "base.html" %}
 {% block title %}{{ t("nav.certificate") }} · {{ t("brand.name") }}{% endblock %}
 {% block page_id %}certificate{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="/static/css/certificate.css">{% endblock %}
 {% block content %}
 <h2 id="certificate-heading" class="visually-hidden">{{ t("cert.h1") }}</h2>
-<p>{{ t("cert.intro") }}</p>
+<p class="cert-intro">{{ t("cert.intro") }}</p>
 <div id="certificate" class="stack">
   <p class="muted">{{ t("cert.loading") }}</p>
 </div>
