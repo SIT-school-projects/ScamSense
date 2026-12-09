@@ -78,10 +78,10 @@
   "callapi.gave_details": "您识破了骗局，但在通话中透露了资料，所以这次算不及格。",
   "callapi.well_done_scam": "做得好：您识破了骗局，也保护好了自己的资料。",
   "callapi.well_done_real": "做得好：这是一通真实来电，您处理得很安全。",
-  "call.hangup": "Hang up",
-  "call.back_to_call": "Back to call",
-  "call.mic": "Speak",
-  "call.decide_prompt": "Was this call a scam or real? Your answer ends the call.",
-  "call.side_waiting": "Answer the call to start. What you and the caller say will appear here.",
-  "call.silence": "Silence"
+  "call.hangup": "挂断",
+  "call.back_to_call": "返回通话",
+  "call.mic": "说话",
+  "call.decide_prompt": "这通电话是诈骗还是真实来电？您的回答会结束通话。",
+  "call.side_waiting": "接听电话即可开始。您和来电者说的话会显示在这里。",
+  "call.silence": "静音"
 }

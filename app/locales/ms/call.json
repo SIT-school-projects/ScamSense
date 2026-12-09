@@ -78,10 +78,10 @@
   "callapi.gave_details": "Anda dapat mengesan penipuan itu, tetapi anda memberi butiran semasa panggilan, jadi ini dikira tidak lulus.",
   "callapi.well_done_scam": "Tahniah: anda mengesan penipuan itu dan menjaga butiran anda dengan selamat.",
   "callapi.well_done_real": "Tahniah: ini panggilan sebenar, dan anda mengendalikannya dengan selamat.",
-  "call.hangup": "Hang up",
-  "call.back_to_call": "Back to call",
-  "call.mic": "Speak",
-  "call.decide_prompt": "Was this call a scam or real? Your answer ends the call.",
-  "call.side_waiting": "Answer the call to start. What you and the caller say will appear here.",
-  "call.silence": "Silence"
+  "call.hangup": "Letak telefon",
+  "call.back_to_call": "Kembali ke panggilan",
+  "call.mic": "Cakap",
+  "call.decide_prompt": "Adakah panggilan ini penipuan atau sebenar? Jawapan anda akan menamatkan panggilan.",
+  "call.side_waiting": "Jawab panggilan untuk bermula. Apa yang anda dan pemanggil katakan akan dipaparkan di sini.",
+  "call.silence": "Senyap"
 }
