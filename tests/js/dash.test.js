@@ -8,6 +8,7 @@ import {
   groupActivities,
   filterActivities,
   certificateCardText,
+  activeNavItem,
 } from "../../app/static/js/lib/dash.js";
 import { setCatalog } from "../../app/static/js/lib/i18n.js";
 import { catalogOf } from "./catalog.js";
@@ -115,4 +116,22 @@ test("zh catalog gives Chinese card text and a display-name search", () => {
   assert.equal(groupActivities(list, "test", (c) => names[c]).todo[0].bestText, "还没测试");
   assert.ok(!/[A-Za-z]{3,}/.test(certificateCardText("none")));
   setCatalog(catalogOf("en"));
+});
+test("activeNavItem: Dashboard until the card's top reaches mid-screen, then the open tab", () => {
+  const base = { viewportHeight: 1000, scrollY: 0, maxScroll: 800, selectedTab: "training", picked: false };
+  assert.equal(activeNavItem({ ...base, sectionTop: 501 }), "dashboard");
+  assert.equal(activeNavItem({ ...base, sectionTop: 500 }), "training");
+  assert.equal(activeNavItem({ ...base, sectionTop: -200, selectedTab: "testing" }), "testing");
+});
+
+test("activeNavItem: a short page counts once scrolled to the bottom", () => {
+  const base = { sectionTop: 700, viewportHeight: 1000, maxScroll: 100, selectedTab: "testing", picked: false };
+  assert.equal(activeNavItem({ ...base, scrollY: 50 }), "dashboard");
+  assert.equal(activeNavItem({ ...base, scrollY: 100 }), "testing");
+});
+
+test("activeNavItem: a page that can't scroll follows the picked tab", () => {
+  const base = { sectionTop: 700, viewportHeight: 1000, scrollY: 0, maxScroll: 0, selectedTab: "training" };
+  assert.equal(activeNavItem({ ...base, picked: false }), "dashboard");
+  assert.equal(activeNavItem({ ...base, picked: true }), "training");
 });

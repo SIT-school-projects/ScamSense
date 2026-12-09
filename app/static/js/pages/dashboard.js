@@ -12,6 +12,7 @@ import {
   groupActivities,
   filterActivities,
   certificateCardText,
+  activeNavItem,
   PASS_MARK,
 } from "../lib/dash.js";
 import { el, clear, showError, announce } from "../ui/dom.js";
@@ -38,6 +39,10 @@ const sidebarCard = document.getElementById("sidebar-card");
 
 let query = "";
 let panelFillers = [];
+let selectTab = null; // set by buildTabs
+let activities = null; // the Training / Testing card
+let selectedTab = "training";
+let pinnedNav = null; // keeps a clicked link highlighted while the page scrolls to the card
 
 function svgIcon(name) {
   const svg = document.createElementNS(NS, "svg");
@@ -195,6 +200,7 @@ function buildTabs(list) {
   panelFillers = [];
 
   function select(id, { focus = false, updateHash = true } = {}) {
+    selectedTab = id;
     TABS.forEach((tab, i) => {
       const selected = tab.id === id;
       tabButtons[i].setAttribute("aria-selected", selected ? "true" : "false");
@@ -205,6 +211,7 @@ function buildTabs(list) {
     if (updateHash && location.hash !== `#${id}`) {
       history.replaceState(null, "", `${location.pathname}${location.search}#${id}`);
     }
+    updateNav();
   }
 
   function onKeydown(event) {
@@ -259,17 +266,75 @@ function buildTabs(list) {
   });
   panelFillers.forEach((fill) => fill());
 
-  const fromHash = () => (location.hash === "#testing" ? "testing" : "training");
-  select(fromHash(), { updateHash: false });
-  window.addEventListener("hashchange", () => select(fromHash(), { updateHash: false }));
-
-  return el(
+  selectTab = select;
+  activities = el(
     "section",
     { class: "dash-card dash-activities" },
     el("div", { role: "tablist", "aria-label": t("dash.tabs_label") }, tabButtons),
     panels,
   );
+  return activities;
 }
+
+// ---------- Sidebar highlight (spec section 5, Dash layout) ----------
+const navLinks = Array.from(document.querySelectorAll(".dash-nav a[data-dash-tab]"));
+const tabFromHash = () => (location.hash === "#testing" ? "testing" : "training");
+const hashPicksTab = () => location.hash === "#training" || location.hash === "#testing";
+
+function updateNav() {
+  if (!activities || !navLinks.length) return;
+  const root = document.documentElement;
+  const current = pinnedNav || activeNavItem({
+    sectionTop: activities.getBoundingClientRect().top,
+    viewportHeight: window.innerHeight,
+    scrollY: window.scrollY,
+    maxScroll: root.scrollHeight - window.innerHeight,
+    selectedTab,
+    picked: hashPicksTab(),
+  });
+  for (const link of navLinks) {
+    const id = link.dataset.dashTab;
+    if (id !== current) link.removeAttribute("aria-current");
+    else link.setAttribute("aria-current", id === "dashboard" ? "page" : "location");
+  }
+}
+
+// Opens a tab and scrolls to the card. The clicked link stays highlighted until
+// the scroll ends, so it doesn't flicker back to "Dashboard" on the way down.
+function goToTab(id) {
+  if (!selectTab || !activities) return;
+  selectTab(id);
+  pinnedNav = id;
+  updateNav();
+  const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const release = () => {
+    if (pinnedNav !== id) return;
+    pinnedNav = null;
+    updateNav();
+  };
+  if (smooth && "onscrollend" in window) {
+    window.addEventListener("scrollend", release, { once: true });
+    setTimeout(release, 1500); // if the page was already in place, no scrollend fires
+  } else {
+    setTimeout(release, smooth ? 800 : 0);
+  }
+  activities.scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "auto" });
+}
+
+for (const link of navLinks) {
+  const id = link.dataset.dashTab;
+  if (id === "dashboard") continue;
+  link.addEventListener("click", (event) => {
+    if (!activities) return; // still loading: let the link set the hash as usual
+    event.preventDefault();
+    goToTab(id);
+  });
+}
+window.addEventListener("scroll", updateNav, { passive: true });
+window.addEventListener("resize", updateNav);
+window.addEventListener("hashchange", () => {
+  if (selectTab) goToTab(tabFromHash());
+});
 
 function render(me) {
   const user = (me && me.user) || {};
@@ -282,12 +347,16 @@ function render(me) {
   container.appendChild(summaryPanel(data, list));
   container.appendChild(el("div", { class: "dash-charts" }, progressCard(list), scoresCard(list)));
   container.appendChild(buildTabs(list));
+  // Arriving from another page's "Training" / "Testing" link: open that tab and go to it.
+  if (hashPicksTab()) goToTab(tabFromHash());
+  else selectTab(tabFromHash(), { updateHash: false });
 }
 
 if (searchInput) {
   searchInput.addEventListener("input", () => {
     query = searchInput.value;
     panelFillers.forEach((fill) => fill());
+    updateNav(); // filtering changes the page height
     if (query.trim() && document.querySelector(".dash-empty")) announce(t("dashv2.no_matches"));
   });
 }

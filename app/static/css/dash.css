@@ -82,7 +82,8 @@
   transition: background-color 0.15s;
 }
 .dash-nav a:hover { color: var(--dash-ink); background: var(--dash-soft); }
-.dash-nav a[aria-current="page"] { color: var(--dash-accent-ink); background: var(--dash-accent); }
+.dash-nav a[aria-current="page"],
+.dash-nav a[aria-current="location"] { color: var(--dash-accent-ink); background: var(--dash-accent); }
 .dash-sidebar #logout {
   margin-top: auto;
   align-self: flex-start;
@@ -344,6 +345,7 @@
 }
 
 /* ---------- Tabs and activity cards ---------- */
+.dash-activities { scroll-margin-top: 1.5rem; }
 .dash-activities [role="tablist"] { margin-top: 0; border-bottom: 1px solid var(--dash-line); }
 .dash-activities [role="tab"] {
   color: var(--dash-muted);
@@ -504,7 +506,8 @@
 [data-theme="contrast"] .stat-tile,
 [data-theme="contrast"] .user-chip,
 [data-theme="contrast"] .dash-search input { border: 2px solid #000000; }
-[data-theme="contrast"] .dash-nav a[aria-current="page"] { color: #ffffff; background: #0033cc; outline: 2px solid #000000; }
+[data-theme="contrast"] .dash-nav a[aria-current="page"],
+[data-theme="contrast"] .dash-nav a[aria-current="location"] { color: #ffffff; background: #0033cc; outline: 2px solid #000000; }
 [data-theme="contrast"] .sidebar-card { color: #ffffff; background: #000000; border: 2px solid #000000; }
 [data-theme="contrast"] .sidebar-card__button { color: #000000; background: #ffffff; border: 2px solid #ffffff; }
 [data-theme="contrast"] .stat-tile__icon { background: #ffffff; border: 2px solid #000000; }

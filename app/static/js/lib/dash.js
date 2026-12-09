@@ -86,3 +86,13 @@ export function certificateCardText(state, expires) {
   if (state === "eligible") return t("dashv2.card_ready");
   return t("dashv2.card_locked");
 }
+
+// Which sidebar link to highlight on the dashboard: "dashboard" until the top of
+// the Training / Testing card reaches the middle of the screen, then the open tab.
+// A page too short for that counts once scrolled to the bottom; a page that can't
+// scroll at all counts once the learner picked a tab (`picked`, from the URL hash).
+export function activeNavItem({ sectionTop, viewportHeight, scrollY, maxScroll, selectedTab, picked }) {
+  const reached = sectionTop <= viewportHeight / 2;
+  const atEnd = maxScroll > 1 ? scrollY >= maxScroll - 1 : Boolean(picked);
+  return reached || atEnd ? selectedTab : "dashboard";
+}

@@ -76,9 +76,9 @@
           <li><a href="/admin"{% if nav_active == "admin" %} aria-current="page"{% endif %}>{{ t("nav.admin") }}</a></li>
           <li><a href="/admin/generate"{% if nav_active == "generate" %} aria-current="page"{% endif %}>{{ t("nav.generate") }}</a></li>
           {% else %}
-          <li><a href="/dashboard"{% if nav_active == "dashboard" %} aria-current="page"{% endif %}>{{ t("nav.dashboard") }}</a></li>
-          <li><a href="/dashboard#training">{{ t("nav.training") }}</a></li>
-          <li><a href="/dashboard#testing">{{ t("nav.testing") }}</a></li>
+          <li><a href="/dashboard" data-dash-tab="dashboard"{% if nav_active == "dashboard" %} aria-current="page"{% endif %}>{{ t("nav.dashboard") }}</a></li>
+          <li><a href="/dashboard#training" data-dash-tab="training">{{ t("nav.training") }}</a></li>
+          <li><a href="/dashboard#testing" data-dash-tab="testing">{{ t("nav.testing") }}</a></li>
           <li><a href="/certificate"{% if nav_active == "certificate" %} aria-current="page"{% endif %}>{{ t("nav.certificate") }}</a></li>
           <li><a href="/advisories"{% if nav_active == "advisories" %} aria-current="page"{% endif %}>{{ t("nav.advisories") }}</a></li>
           <li><a href="/check"{% if check_active %} aria-current="page"{% endif %}>{{ t("check.nav") }}</a></li>
