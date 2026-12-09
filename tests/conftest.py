@@ -5,6 +5,11 @@ Override with TEST_DATABASE_URL if needed. Tests never touch DATABASE_URL (which
 """
 import os
 
+# Tests talk to the app over plain http. With ENVIRONMENT=production (e.g. from a local .env)
+# the session cookie is Secure and never sent back, so every logged-in test would fail.
+# Set before importing app: load_dotenv() does not override variables that already exist.
+os.environ["ENVIRONMENT"] = "development"
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, text
