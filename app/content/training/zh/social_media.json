@@ -35,9 +35,10 @@
     },
     {
       "verdict": "scam",
-      "brand_name": "Unknown account",
-      "message_text": "天啊，这个视频里的人是你吗？？在这里看：clip-view.example/watch",
-      "why": "一个让人吃惊的问题，加上“观看”的链接，是要把你骗到假的登录页面。"
+      "brand_name": "FriendSphere Security",
+      "official_domain": "friendsphere.example",
+      "message_text": "FriendSphere：有人试图登录您的账户。请立即保护账户：friendsphere-secure.example/login",
+      "why": "这个链接不是 friendsphere.example。要检查你的账户，请自己打开应用程序，不要用私信里的链接。"
     },
     {
       "verdict": "legit",

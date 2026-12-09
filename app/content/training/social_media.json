@@ -35,9 +35,10 @@
     },
     {
       "verdict": "scam",
-      "brand_name": "Unknown account",
-      "message_text": "OMG is this you in this video?? watch here: clip-view.example/watch",
-      "why": "A shocking question and a link to \"watch\" is a trick to get you to a fake login page."
+      "brand_name": "FriendSphere Security",
+      "official_domain": "friendsphere.example",
+      "message_text": "FriendSphere: Someone tried to log in to your account. Secure it now: friendsphere-secure.example/login",
+      "why": "The link is not friendsphere.example. To check your account, open the app yourself instead of using a link in a DM."
     },
     {
       "verdict": "legit",

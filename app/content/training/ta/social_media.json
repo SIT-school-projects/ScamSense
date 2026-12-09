@@ -35,9 +35,10 @@
     },
     {
       "verdict": "scam",
-      "brand_name": "Unknown account",
-      "message_text": "அடடா, இந்த வீடியோவில் இருப்பது நீங்களா?? இங்கே பாருங்கள்: clip-view.example/watch",
-      "why": "அதிர்ச்சி தரும் கேள்வியும் \"பார்க்க\" ஒரு இணைப்பும், உங்களைப் போலி உள்நுழைவுப் பக்கத்திற்குக் கொண்டு செல்லும் தந்திரம்."
+      "brand_name": "FriendSphere Security",
+      "official_domain": "friendsphere.example",
+      "message_text": "FriendSphere: யாரோ உங்கள் கணக்கில் உள்நுழைய முயன்றார்கள். இப்போதே பாதுகாக்கவும்: friendsphere-secure.example/login",
+      "why": "இணைப்பு friendsphere.example அல்ல. உங்கள் கணக்கைச் சரிபார்க்க, DM-இல் உள்ள இணைப்பைப் பயன்படுத்தாமல், செயலியை நீங்களே திறங்கள்."
     },
     {
       "verdict": "legit",

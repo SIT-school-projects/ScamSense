@@ -35,9 +35,10 @@
     },
     {
       "verdict": "scam",
-      "brand_name": "Unknown account",
-      "message_text": "Ya ampun, ini awak dalam video ini?? tonton di sini: clip-view.example/watch",
-      "why": "Soalan yang mengejutkan dan pautan untuk \"menonton\" ialah helah untuk membawa anda ke halaman log masuk palsu."
+      "brand_name": "FriendSphere Security",
+      "official_domain": "friendsphere.example",
+      "message_text": "FriendSphere: Seseorang cuba log masuk ke akaun anda. Lindungi akaun sekarang: friendsphere-secure.example/login",
+      "why": "Pautan itu bukan friendsphere.example. Untuk menyemak akaun anda, buka aplikasi itu sendiri dan jangan guna pautan dalam DM."
     },
     {
       "verdict": "legit",
