@@ -1662,7 +1662,9 @@ button.call-mic--on { background: var(--bad-fg); border-color: var(--bad-fg); co
     margin-bottom: 0;
   }
   main[data-page="training"] .app:not(.app--plain) .app__pane { min-height: 0; }
-  /* If the quiz answers don't fit under the messages, the thread scrolls
-     rather than cutting them off. */
+  /* The open conversation scrolls as one piece (messages, then the quiz
+     answers and Send button), so the quiz question is never squeezed into
+     a separate little scroll area above the answers. */
   main[data-page="training"] .app:not(.app--plain) .app__thread { overflow-y: auto; }
+  main[data-page="training"] .app:not(.app--plain) .app__messages { flex: 0 0 auto; overflow: visible; }
 }
