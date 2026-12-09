@@ -29,30 +29,16 @@
     },
     {
       "verdict": "legit",
-      "brand_name": "Maple Savings",
-      "official_domain": "maplesavings.example",
-      "message_text": "Subject: Penyata bulanan anda sudah sedia\nHello Ann, penyata bulanan anda sudah sedia. Buka aplikasi Maple Savings, atau taip maplesavings.example dalam pelayar anda, untuk melihatnya. Kami tidak akan meminta kata laluan anda melalui e-mel.",
-      "why": "Tiada desakan, tiada lampiran dan tiada pautan untuk diketik. Ia menyuruh anda pergi sendiri ke aplikasi atau domain rasmi."
+      "brand_name": "SwiftParcel",
+      "official_domain": "swiftparcel.example",
+      "message_text": "Subject: Bungkusan anda dalam perjalanan\nBungkusan anda SP-77120 akan tiba esok. Tiada bayaran diperlukan. Anda boleh menjejakinya pada bila-bila masa di swiftparcel.example/track.",
+      "why": "Pautan ini sama tepat dengan swiftparcel.example, dan e-mel ini tidak meminta bayaran atau kata laluan."
     },
     {
       "verdict": "scam",
       "brand_name": "Ms Lim (your manager)",
       "message_text": "Subject: Bantuan segera\nAdakah awak di meja awak? Saya dalam mesyuarat dan tidak boleh menelefon. Tolong beli lima kad hadiah $100 untuk seorang pelanggan dan hantar kod kepada saya. Rahsiakan hal ini antara kita.",
       "why": "Bos tidak meminta kod kad hadiah secara rahsia. Telefon pengurus anda pada nombor yang anda sudah tahu."
-    },
-    {
-      "verdict": "scam",
-      "brand_name": "BazaarHub",
-      "official_domain": "bazaarhub.example",
-      "message_text": "Subject: Anda menang baucar $500!\nTahniah! Sahkan nama dan nombor kad anda untuk menerima baucar anda: bazaarhub-rewards.example/claim",
-      "why": "Hadiah mengejut yang meminta nombor kad anda ialah perangkap. Pautan ini menyerupai bazaarhub.example."
-    },
-    {
-      "verdict": "legit",
-      "brand_name": "SwiftParcel",
-      "official_domain": "swiftparcel.example",
-      "message_text": "Subject: Bungkusan anda dalam perjalanan\nBungkusan anda SP-77120 akan tiba esok. Tiada bayaran diperlukan. Anda boleh menjejakinya pada bila-bila masa di swiftparcel.example/track.",
-      "why": "Pautan ini sama tepat dengan swiftparcel.example, dan e-mel ini tidak meminta bayaran atau kata laluan."
     }
   ],
   "mini_question": {

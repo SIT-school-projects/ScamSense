@@ -29,30 +29,16 @@
     },
     {
       "verdict": "legit",
-      "brand_name": "Maple Savings",
-      "official_domain": "maplesavings.example",
-      "message_text": "Subject: Your monthly statement is ready\nHello Ann, your monthly statement is ready. Open the Maple Savings app, or type maplesavings.example into your browser, to view it. We will never ask for your password by email.",
-      "why": "There is no rush, no attachment and no link to tap. It tells you to go to the official app or domain yourself."
+      "brand_name": "SwiftParcel",
+      "official_domain": "swiftparcel.example",
+      "message_text": "Subject: Your parcel is on its way\nYour parcel SP-77120 will arrive tomorrow. No payment is needed. You can track it any time at swiftparcel.example/track.",
+      "why": "The link matches swiftparcel.example exactly, and the email asks for no payment and no password."
     },
     {
       "verdict": "scam",
       "brand_name": "Ms Lim (your manager)",
       "message_text": "Subject: Urgent favour\nAre you at your desk? I am in a meeting and cannot call. Please buy five $100 gift cards for a client and send me the codes. Keep this between us.",
       "why": "Bosses do not ask for gift card codes in secret. Call your manager on a number you already know."
-    },
-    {
-      "verdict": "scam",
-      "brand_name": "BazaarHub",
-      "official_domain": "bazaarhub.example",
-      "message_text": "Subject: You won a $500 voucher!\nCongratulations! Confirm your name and card number to receive your voucher: bazaarhub-rewards.example/claim",
-      "why": "A surprise prize that asks for your card number is a trap. The link is a lookalike of bazaarhub.example."
-    },
-    {
-      "verdict": "legit",
-      "brand_name": "SwiftParcel",
-      "official_domain": "swiftparcel.example",
-      "message_text": "Subject: Your parcel is on its way\nYour parcel SP-77120 will arrive tomorrow. No payment is needed. You can track it any time at swiftparcel.example/track.",
-      "why": "The link matches swiftparcel.example exactly, and the email asks for no payment and no password."
     }
   ],
   "mini_question": {

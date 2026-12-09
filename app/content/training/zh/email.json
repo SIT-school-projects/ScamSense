@@ -29,30 +29,16 @@
     },
     {
       "verdict": "legit",
-      "brand_name": "Maple Savings",
-      "official_domain": "maplesavings.example",
-      "message_text": "Subject: 您的每月结单已备好\n您好 Ann，您的每月结单已备好。请打开 Maple Savings 应用程序，或在浏览器输入 maplesavings.example 来查看。我们绝不会通过电邮向您要密码。",
-      "why": "没有催促，没有附件，也没有要点的链接。它叫你自己去官方应用程序或官方域名。"
+      "brand_name": "SwiftParcel",
+      "official_domain": "swiftparcel.example",
+      "message_text": "Subject: 您的包裹正在送来\n您的包裹 SP-77120 明天会送到。无需付款。您可以随时在 swiftparcel.example/track 追踪。",
+      "why": "链接和 swiftparcel.example 完全一样，而且电邮没有要你付款，也没有要密码。"
     },
     {
       "verdict": "scam",
       "brand_name": "Ms Lim (your manager)",
       "message_text": "Subject: 紧急请求\n你在座位上吗？我在开会，不能打电话。请帮我为客户买五张$100的礼品卡，把密码传给我。这件事只有我们两人知道。",
       "why": "老板不会偷偷要礼品卡密码。请用你本来就知道的号码打电话给你的经理。"
-    },
-    {
-      "verdict": "scam",
-      "brand_name": "BazaarHub",
-      "official_domain": "bazaarhub.example",
-      "message_text": "Subject: 您赢得了$500礼券！\n恭喜！请确认您的姓名和银行卡号，以领取礼券：bazaarhub-rewards.example/claim",
-      "why": "突然中奖，还要你的银行卡号，是个陷阱。这个链接是 bazaarhub.example 的假冒版。"
-    },
-    {
-      "verdict": "legit",
-      "brand_name": "SwiftParcel",
-      "official_domain": "swiftparcel.example",
-      "message_text": "Subject: 您的包裹正在送来\n您的包裹 SP-77120 明天会送到。无需付款。您可以随时在 swiftparcel.example/track 追踪。",
-      "why": "链接和 swiftparcel.example 完全一样，而且电邮没有要你付款，也没有要密码。"
     }
   ],
   "mini_question": {
