@@ -50,9 +50,13 @@ function verdictNote(example) {
   );
 }
 
-function addExample(thread, example) {
+// The example arrives as an incoming message. In the chat-style lessons (SMS, social
+// media, phone) the Scam/Legitimate verdict is the learner's reply on the right;
+// in mail (and the plain fallback) it stays a reply block from the sender.
+function addExample(thread, example, asReply = false) {
   thread.incoming(example, { from: exampleSender(example) });
-  thread.note(verdictNote(example));
+  if (asReply) thread.outgoing(verdictNote(example));
+  else thread.note(verdictNote(example));
 }
 
 // Quiz thread: the mini-question, the prompt and the Reply_Cards form.
@@ -159,7 +163,8 @@ function renderChat(shell, data) {
     preview: examples.length ? exampleSender(examples[0]) : "",
     unread: examples.length,
   });
-  for (const example of examples) addExample(exampleThread, example);
+  const asReply = shell.kind !== "plain";
+  for (const example of examples) addExample(exampleThread, example, asReply);
 
   const quiz = shell.addConversation({
     id: "quiz",
