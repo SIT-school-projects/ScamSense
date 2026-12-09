@@ -31,7 +31,7 @@ const synth = window.speechSynthesis || null;
 
 // Ringtone while the phone rings (app/static/audio). Browsers may block sound that
 // starts without a click; the call still works silently if they do.
-const RINGTONE_URL = "/static/audio/cyberpunk-2077-phone-call.mp3";
+const RINGTONE_URL = "/static/audio/phone-calling.mp3";
 let ringtone = null;
 
 function startRingtone() {
