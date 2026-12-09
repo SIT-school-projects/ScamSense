@@ -5,6 +5,7 @@
      nav active  #fff on #4338ca            ~8.6:1 | dark #fff on #4f46e5  ~6.3:1
      ink         #0f172a on #fff            ~17:1  | dark #f1f5f9 on #1b2230 ~14:1
      muted       #475569 on #fff            ~7.6:1 | dark #b4bdcb on #1b2230 ~8:1
+     on canvas   #475569 on #f3f5f9         ~7.0:1 (grey behind the cards)
      tiles       #0f172a on pastel >=#fbd5e4 ~13:1 | dark #f1f5f9 on #3a2230 ~12:1
      sidebar card #fff on #4338ca..#6d28d9  >=7:1  | button #3730a3 on #fff ~10:1 */
 
@@ -14,6 +15,7 @@
   --dash-panel: light-dark(#ffffff, #1b2230);
   --dash-card: light-dark(#ffffff, #232b3b);
   --dash-soft: light-dark(#f4f6fb, #2a3346);
+  --dash-canvas: light-dark(#f3f5f9, #1b2230); /* main column behind the cards */
   --dash-line: light-dark(#e2e8f0, #384358);
   --dash-accent: light-dark(#4338ca, #4f46e5);
   --dash-accent-ink: #ffffff;
@@ -115,7 +117,7 @@
 .sidebar-card :focus-visible { outline-color: #ffffff; }
 
 /* ---------- Main column and top bar ---------- */
-.dash-main { display: flex; flex-direction: column; min-width: 0; }
+.dash-main { display: flex; flex-direction: column; min-width: 0; background: var(--dash-canvas); }
 
 /* Wide screens: the panel fills the window exactly. The sidebar stays put and only
    the main column scrolls (it scrolls on its own if the window is very short). */
@@ -140,7 +142,7 @@
   min-height: 44px;
   padding: 0.5rem 1rem;
   color: var(--dash-ink);
-  background: var(--dash-soft);
+  background: var(--dash-card);
   border: 1px solid var(--dash-line);
   border-radius: 999px;
 }
@@ -150,7 +152,8 @@
   gap: 0.6rem;
   margin-left: auto;
   padding: 0.3rem 0.9rem 0.3rem 0.35rem;
-  background: var(--dash-soft);
+  background: var(--dash-card);
+  border: 1px solid var(--dash-line);
   border-radius: 999px;
 }
 .dash-search + .user-chip { margin-left: 0; }
@@ -449,7 +452,7 @@
 .activity-card--locked:hover { transform: none; box-shadow: var(--dash-shadow); }
 
 /* ---------- Other pages inside the dash layout ---------- */
-.dash-main .stat-card { background: var(--dash-soft); border-color: var(--dash-line); border-radius: 14px; }
+.dash-main .stat-card { background: var(--dash-card); border-color: var(--dash-line); border-radius: 14px; }
 .dash-main .table-wrap { border-color: var(--dash-line); border-radius: 14px; }
 .dash-main th { background: var(--dash-soft); }
 .dash-main .panel { border-radius: 14px; }
@@ -495,6 +498,7 @@
   --dash-panel: #ffffff;
   --dash-card: #ffffff;
   --dash-soft: #ffffff;
+  --dash-canvas: #ffffff;
   --dash-line: #000000;
   --dash-accent: #0033cc;
   --dash-shadow: none;
