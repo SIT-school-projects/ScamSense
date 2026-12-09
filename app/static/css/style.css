@@ -1626,50 +1626,59 @@ button.call-mic--on { background: var(--bad-fg); border-color: var(--bad-fg); co
 .advisory-card h3 { font-size: 1rem; margin-bottom: 0.25rem; }
 
 /* =====================================================================
-   Training pages fit the window (added 9 Dec)
+   Training and test pages fit the window (added 9 Dec)
    Above 600px the browser or tablet frame is exactly the window height:
    the toolbar and status bar stay put and only the inside scrolls. In the
-   chat and mail apps (SMS, Social Media, Email) the app fills the frame,
-   so the conversation list and the open thread each scroll on their own.
-   The phone lesson (.app--plain) is a single column, so the frame's
-   viewport scrolls instead. Phones (600px and below) keep page scrolling.
+   chat and mail apps (SMS, Social Media, Email) the app fills the frame:
+   the conversation list and the open conversation each scroll on their
+   own, with the conversation header pinned at the top. The phone lesson
+   (.app--plain), the test's start screen and the phone call have no app
+   to fill, so the frame's viewport scrolls instead. Phones (600px and
+   below) keep page scrolling.
    ===================================================================== */
 @media (min-width: 601px) {
-  .browser:has(main[data-page="training"]) {
+  .browser:has(main[data-page="training"]),
+  .browser:has(main[data-page="test"]) {
     height: calc(100vh - 3rem);
     height: calc(100dvh - 3rem);
     min-height: 0;
   }
-  .browser:has(main[data-page="training"]) .browser__viewport {
+  .browser:has(main[data-page="training"]) .browser__viewport,
+  .browser:has(main[data-page="test"]) .browser__viewport {
     min-height: 0;
     overflow-y: auto;
   }
-  main[data-page="training"]:has(.app:not(.app--plain)) {
+  main[data-page="training"]:has(#training-root > .app:not(.app--plain)),
+  main[data-page="test"]:has(#test-app > .app:not(.app--plain)) {
     display: flex;
     flex-direction: column;
     flex: 1 1 0;
     min-height: 0;
   }
-  main[data-page="training"] #training-root:has(> .app:not(.app--plain)) {
+  #training-root:has(> .app:not(.app--plain)),
+  #test-app:has(> .app:not(.app--plain)) {
     display: flex;
     flex-direction: column;
     flex: 1 1 0;
     min-height: 0;
   }
-  main[data-page="training"] #training-root > .app:not(.app--plain) {
+  /* The test's h1 and progress line keep their height; the app takes the rest. */
+  main[data-page="test"]:has(#test-app > .app:not(.app--plain)) > :not(#test-app) { flex: 0 0 auto; }
+  #training-root > .app:not(.app--plain),
+  #test-app > .app:not(.app--plain) {
     flex: 1 1 0;
     min-height: 20rem; /* on a very short window the frame scrolls instead */
     margin-bottom: 0;
   }
-  main[data-page="training"] .app:not(.app--plain) .app__pane { min-height: 0; }
-  /* The open conversation scrolls as one piece (messages, then the quiz
-     answers and Send button), so the quiz question is never squeezed into
-     a separate little scroll area above the answers. */
-  main[data-page="training"] .app:not(.app--plain) .app__thread { overflow-y: auto; }
-  main[data-page="training"] .app:not(.app--plain) .app__messages { flex: 0 0 auto; overflow: visible; }
-  /* The conversation header (avatar, name, @handle) stays at the top while the
-     rest of the conversation scrolls under it. */
-  main[data-page="training"] .app:not(.app--plain) .app__header {
+  :is(#training-root, #test-app) > .app:not(.app--plain) .app__pane { min-height: 0; }
+  /* The open conversation scrolls as one piece (messages, then the answers
+     and Send button), so a question is never squeezed into a separate
+     little scroll area above the answers. */
+  :is(#training-root, #test-app) > .app:not(.app--plain) .app__thread { overflow-y: auto; }
+  :is(#training-root, #test-app) > .app:not(.app--plain) .app__messages { flex: 0 0 auto; overflow: visible; }
+  /* The conversation header (avatar, name, @handle) stays at the top while
+     the rest of the conversation scrolls under it. */
+  :is(#training-root, #test-app) > .app:not(.app--plain) .app__header {
     position: sticky;
     top: 0;
     z-index: 2;
