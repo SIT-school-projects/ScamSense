@@ -9,7 +9,11 @@
 <form id="check-form" class="check-form stack" novalidate data-max-text="{{ max_text }}" data-max-mb="{{ max_image_mb }}">
   <div class="check-field">
     <label for="check-text" class="check-label">{{ t("check.text_label") }}</label>
-    <textarea id="check-text" name="text" rows="7" maxlength="{{ max_text }}" placeholder="{{ t('check.text_placeholder') }}"></textarea>
+    <textarea id="check-text" name="text" rows="7" maxlength="{{ max_text }}" placeholder="{{ t('check.text_placeholder') }}" aria-describedby="check-count"></textarea>
+    <div class="check-tools">
+      <button type="button" id="check-paste" class="button button--secondary" hidden>{{ t("check.paste") }}</button>
+      <p id="check-count" class="muted check-count"></p>
+    </div>
   </div>
 
   <div class="check-field">
@@ -27,7 +31,7 @@
   <p id="check-loading" class="check-loading" role="status" hidden>{{ t("check.checking") }}</p>
 </form>
 
-<section id="check-result" class="check-result" aria-live="polite" tabindex="-1" hidden></section>
+<section id="check-result" class="check-result" hidden></section>
 
 <p class="check-privacy"><strong>{{ t("check.privacy") }}</strong></p>
 <p class="muted check-disclaimer">{{ t("check.disclaimer") }}</p>

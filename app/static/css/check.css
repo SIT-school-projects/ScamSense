@@ -32,3 +32,55 @@
 .check-result .button { margin-top: 1.25rem; color: var(--text); background: var(--bg); }
 .check-privacy { max-width: 46rem; font-size: 1.1rem; margin-top: 1.5rem; }
 .check-disclaimer { max-width: 46rem; font-size: 1rem; }
+
+/* Links and phone numbers found in the message */
+.check-tools { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.5rem; }
+.check-tools .button { font-size: 1.1rem; padding: 0.6rem 1.1rem; }
+.check-tools [hidden] { display: none; }
+.check-count { margin: 0; font-size: 1rem; }
+.check-result h2:focus { outline: 3px solid var(--focus); outline-offset: 4px; }
+.check-items { margin-top: 1.25rem; }
+.check-items h3 { margin-top: 0; }
+.check-note { margin: 0.25rem 0 0.75rem; font-size: 1rem; }
+.check-items__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.check-item { background: var(--bg); color: var(--text); border: 2px solid var(--border); border-radius: var(--radius); padding: 0.75rem 1rem; }
+.check-item--danger { border-color: var(--bad-fg); border-width: 3px; }
+.check-item--warning { border-color: var(--warn-fg); }
+.check-item__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+.check-item__address { font-family: ui-monospace, Consolas, "Courier New", monospace; font-size: 1.05rem; overflow-wrap: anywhere; word-break: break-all; user-select: text; }
+.check-item__none { margin: 0.5rem 0 0; }
+.check-item .check-list { margin-top: 0.5rem; }
+.check-pill { display: inline-flex; align-items: center; gap: 0.4rem; flex: none; padding: 0.2rem 0.75rem 0.2rem 0.3rem; border: 2px solid currentColor; border-radius: 999px; font-weight: 700; font-size: 1.05rem; }
+.check-pill__mark { display: inline-flex; align-items: center; justify-content: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; border: 2px solid currentColor; font-weight: 800; font-size: 1rem; }
+.check-pill--danger { color: var(--bad-fg); background: var(--bad-bg); }
+.check-pill--warning { color: var(--warn-fg); background: var(--warn-bg); }
+.check-pill--info { color: var(--text); background: var(--bg); }
+.check-pill--unknown { color: var(--text); background: var(--bg); border-style: dashed; }
+
+/* What to do if the person already acted */
+.check-recover { margin-top: 1.25rem; padding: 0.75rem 1rem; background: var(--bg); color: var(--text); border: 3px solid var(--border); border-radius: var(--radius); }
+.check-recover summary { cursor: pointer; font-size: 1.25rem; font-weight: 700; min-height: 2.75rem; display: flex; align-items: center; }
+.check-recover summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.check-steps { margin: 0; padding-left: 1.6rem; }
+.check-steps li { margin: 0.5rem 0; }
+.check-recover a { color: inherit; }
+
+/* High-contrast theme: black on white, borders instead of tints */
+[data-theme="contrast"] .check-result,
+[data-theme="contrast"] .check-result--scam,
+[data-theme="contrast"] .check-result--legit,
+[data-theme="contrast"] .check-result--unsure,
+[data-theme="contrast"] .check-error { color: #000; background: #fff; border: 3px solid #000; }
+[data-theme="contrast"] .check-item,
+[data-theme="contrast"] .check-recover { color: #000; background: #fff; border: 3px solid #000; }
+[data-theme="contrast"] .check-item--danger { border-width: 5px; }
+[data-theme="contrast"] .check-item--warning { border-style: dashed; }
+[data-theme="contrast"] .check-pill,
+[data-theme="contrast"] .check-pill--danger,
+[data-theme="contrast"] .check-pill--warning,
+[data-theme="contrast"] .check-pill--info,
+[data-theme="contrast"] .check-pill--unknown { color: #000; background: #fff; border: 2px solid #000; }
+[data-theme="contrast"] .check-pill--danger { border-width: 4px; }
+[data-theme="contrast"] .check-pill--unknown { border-style: dashed; }
+[data-theme="contrast"] .check-result a,
+[data-theme="contrast"] .check-recover a { color: #000; text-decoration: underline; }
