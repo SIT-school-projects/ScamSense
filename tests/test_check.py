@@ -6,7 +6,7 @@ from markupsafe import escape
 from sqlalchemy import func, select
 
 from app import config, i18n
-from app.ai import scan
+from app.ai import linkcheck, scan
 from app.db import Advisory, Base
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 64
@@ -35,8 +35,17 @@ def ai(client, monkeypatch):
         state.calls.append({"system": system, "text": text, "image": image})
         return state.reply
 
+    state.searches = []
+    state.search_reply = {"output": []}
+
+    def fake_search(payload):  # the official-source search: never a real call
+        state.searches.append(payload)
+        return state.search_reply
+
     monkeypatch.setattr(config, "ADAPTION_API_KEYS", ["test-key"])
     monkeypatch.setattr(scan, "_ask", fake)
+    monkeypatch.setattr(linkcheck, "_call_search", fake_search)
+    linkcheck.clear_cache()
     return state
 
 
@@ -253,3 +262,103 @@ def test_page_in_each_language(client, lang):
 def test_nav_link_on_other_pages(client):
     assert 'href="/check"' in client.get("/advisories").text
     assert "check.css" not in client.get("/advisories").text
+
+
+# ---------- links and phone numbers ----------
+
+BAD = "DBS: account locked, verify at https://dbs-sg-secure.com/login or call +44 20 7946 0958"
+
+
+def test_response_has_links_and_phones(client, ai):
+    body = post(client, text=BAD).json()
+    link = body["links"][0]
+    assert set(link) == {"display", "host", "registered_domain", "verdict", "findings"}
+    assert link["display"] == "hxxps://dbs-sg-secure[.]com/login" and link["host"] == "dbs-sg-secure.com"
+    assert {"code": "brand_elsewhere", "param": "DBS"} in link["findings"]
+    assert body["phones"][0]["display"] == "+44 •••• 0958"
+    assert body["phones"][0]["findings"] == [{"code": "overseas", "param": "+44"}]
+    assert "https://" not in json.dumps(body)  # never a clickable URL
+
+
+def test_no_links_gives_empty_lists(client, ai):
+    body = post(client).json()
+    assert body["links"] == [] and body["phones"] == []
+
+
+def test_link_findings_go_into_the_prompt_as_data(client, ai):
+    post(client, text="see https://paypa1.com/x")
+    text = ai.calls[0]["text"]
+    assert "Code-level link checks" in text and "lookalike: paypal.com" in text
+    assert "Code-level link checks" not in ai.calls[0]["system"].split("Rules:")[0]
+
+
+def test_danger_link_forces_scam(client, ai):
+    ai.reply = reply(verdict="legit", signs=["Looks like a normal notice"])
+    assert post(client, text=BAD).json()["verdict"] == "scam"
+    ai.reply = reply(verdict="unsure")
+    assert post(client, text=BAD).json()["verdict"] == "scam"
+
+
+def test_warning_link_turns_legit_into_unsure(client, ai):
+    ai.reply = reply(verdict="legit", signs=["Plain notice"])
+    assert post(client, text="shop at https://some-shop.org/about").json()["verdict"] == "legit"  # no flags
+    assert post(client, text="shop at http://some-shop.org/about").json()["verdict"] == "unsure"  # no https
+    ai.reply = reply(verdict="scam")
+    assert post(client, text="shop at http://some-shop.org/about").json()["verdict"] == "scam"
+
+
+def test_known_brand_link_never_makes_it_legit(client, ai):
+    ai.reply = reply(verdict="unsure")
+    body = post(client, text="DBS notice https://www.dbs.com.sg/help").json()
+    assert body["verdict"] == "unsure" and body["links"][0]["verdict"] == "info"
+    ai.reply = reply(verdict="scam")
+    assert post(client, text="DBS notice https://www.dbs.com.sg/help").json()["verdict"] == "scam"
+
+
+def test_image_path_analyses_the_text_the_model_read(client, ai):
+    ai.reply = reply(verdict="legit", signs=["Looks fine"], extracted_text="Verify at dbs-sg-secure.com/login now")
+    body = post(client, text="", files={"image": ("a.png", PNG, "image/png")}).json()
+    assert body["links"][0]["host"] == "dbs-sg-secure.com"
+    assert body["verdict"] == "scam"
+    assert "Code-level link checks" not in ai.calls[0]["text"]  # nothing to check before the model read it
+
+
+def test_official_search_runs_and_adds_finding(client, ai):
+    good = "https://www.police.gov.sg/alert/1"
+    ai.search_reply = {"output": [{"type": "web_search_call",
+                                   "results": [{"url": good, "text": "fake site some-shop.org reported"}]}]}
+    ai.reply = reply(verdict="unsure")
+    body = post(client, text="buy at https://some-shop.org/x").json()
+    assert {"code": "reported_official", "param": good} in body["links"][0]["findings"]
+    assert body["verdict"] == "scam"
+    assert len(ai.searches) == 1
+
+
+def test_no_search_for_known_or_without_key(client, ai, monkeypatch):
+    post(client, text="see https://www.dbs.com.sg and https://x.gov.sg")
+    assert ai.searches == []
+    monkeypatch.setattr(config, "ADAPTION_API_KEYS", [])
+    assert linkcheck.start_search(linkcheck.analyze("see https://some-shop.org")) == {}
+
+
+def test_search_failure_does_not_break_the_check(client, ai, monkeypatch):
+    def boom(payload):
+        raise RuntimeError("down")
+
+    monkeypatch.setattr(linkcheck, "_call_search", boom)
+    r = post(client, text="buy at https://some-shop.org/x")
+    assert r.status_code == 200 and r.json()["links"][0]["verdict"] == "unknown"
+
+
+def test_submitted_host_is_never_contacted(client, ai, monkeypatch):
+    posted = []
+    monkeypatch.setattr(scan.httpx, "post", lambda url, **kw: posted.append(url))
+    monkeypatch.setattr(linkcheck, "_call_search", lambda p: linkcheck.httpx.post(linkcheck.advisories.RESPONSES_URL) and {})
+    post(client, text="open https://evil-host.xyz/a http://10.0.0.1/ and bit.ly/z")
+    assert set(posted) <= {linkcheck.advisories.RESPONSES_URL}
+
+
+def test_links_are_not_logged(client, ai, caplog):
+    with caplog.at_level("DEBUG"):
+        post(client, text=BAD)
+    assert "dbs-sg-secure" not in caplog.text

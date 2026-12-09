@@ -14,7 +14,7 @@ import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
 import { catalogOf } from "./catalog.js";
 import { install, FakeEvent } from "./fake_dom.js";
-import { createApi, CATEGORIES } from "./fake_api.js";
+import { createApi, CATEGORIES, CHECK_LINKS, CHECK_PHONES } from "./fake_api.js";
 import { setCatalog } from "../../app/static/js/lib/i18n.js";
 
 const PAGES_DIR = new URL("../../app/static/js/pages/", import.meta.url);
@@ -186,3 +186,34 @@ for (const run of RUNS) {
     }
   }
 }
+
+test("check page: link and phone addresses are never inside an <a>, except official pages", async () => {
+  // Drive the page by hand: the generic runner also clicks "Check another message", which clears the result.
+  const catalog = catalogOf("en");
+  const env = install({ pathname: "/check", search: "", lang: "en", catalog, categoryNames: {}, templateFiles: ["check.html"], mainData: {} });
+  const api = createApi({ lang: "en", variant: "done" });
+  Object.defineProperty(globalThis, "fetch", { value: api.fetch, configurable: true, writable: true });
+  setCatalog(catalog);
+  await import(new URL("../../app/static/js/pages/check.js?run=links-test", import.meta.url).href);
+  env.document.getElementById("check-text").value = "Pay now at hxxps://dbs-sg-secure.com/login";
+  env.document.getElementById("check-form").dispatchEvent(new FakeEvent("submit"));
+  await settle(api);
+  env.teardown();
+  const result = env.document.getElementById("check-result");
+  const text = result.textContent;
+  for (const item of [...CHECK_LINKS, ...CHECK_PHONES]) assert.ok(text.includes(item.display), `missing ${item.display}`);
+  const codes = result.querySelectorAll("code.check-item__address");
+  assert.equal(codes.length, CHECK_LINKS.length + CHECK_PHONES.length);
+  for (const code of codes) {
+    for (let n = code; n; n = n.parentNode) assert.notEqual(n.localName, "a", `address inside a link: ${code.textContent}`);
+  }
+  const anchors = result.querySelectorAll("a");
+  for (const a of anchors) {
+    for (const item of [...CHECK_LINKS, ...CHECK_PHONES]) assert.ok(!a.textContent.includes(item.display), "link text is an address");
+    const href = a.getAttribute("href");
+    assert.ok(href.startsWith("/training/") || /^https:\/\/([a-z.]*\.gov\.sg|www\.scamalert\.sg)(\/|$)/.test(href), `unexpected href ${href}`);
+    if (href.startsWith("https://")) assert.match(a.getAttribute("rel"), /noopener/);
+  }
+  assert.ok(anchors.some((a) => a.getAttribute("href").includes("scamalert.sg")), "reported_official page should be linked");
+  assert.ok(result.querySelector("details.check-recover"), "recovery panel missing");
+});

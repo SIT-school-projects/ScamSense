@@ -64,6 +64,23 @@ function json(status, body) {
 }
 
 // createApi({lang, variant}) -> {fetch, calls, inflight()}. Unknown routes answer 404 and are recorded in `missing`.
+// Links and phone numbers in the /api/check reply: every verdict, plus a reported_official link.
+export const CHECK_LINKS = [
+  { display: "hxxps://dbs-sg-secure[.]com/login", host: "dbs-sg-secure.com", registered_domain: "dbs-sg-secure.com", verdict: "danger",
+    findings: [{ code: "lookalike", param: "dbs.com.sg" }, { code: "no_https", param: null }] },
+  { display: "hxxps://scam-site[.]example/pay", host: "scam-site.example", registered_domain: "scam-site.example", verdict: "danger",
+    findings: [{ code: "reported_official", param: "https://www.scamalert.sg/fraud-alert/example" }] },
+  { display: "hxxp://bit[.]ly/abc123", host: "bit.ly", registered_domain: "bit.ly", verdict: "warning",
+    findings: [{ code: "shortener", param: null }, { code: "message_brand_mismatch", param: "SingPost" }] },
+  { display: "hxxps://www[.]singpass[.]gov[.]sg", host: "www.singpass.gov.sg", registered_domain: "singpass.gov.sg", verdict: "info",
+    findings: [{ code: "gov_sg", param: null }, { code: "known_brand", param: "Singpass" }] },
+  { display: "hxxps://example[.]org/page", host: "example.org", registered_domain: "example.org", verdict: "unknown", findings: [] },
+];
+export const CHECK_PHONES = [
+  { display: "+65 \u2022\u2022\u2022\u2022 1234", verdict: "info", findings: [{ code: "sg_mobile", param: null }] },
+  { display: "+44 \u2022\u2022\u2022\u2022 5678", verdict: "warning", findings: [{ code: "overseas", param: "44" }] },
+  { display: "+65 \u2022\u2022\u2022\u2022 0000", verdict: "unknown", findings: [] },
+];
 export function createApi({ lang = "en", variant = "done" } = {}) {
   const done = variant !== "fresh";
   const calls = [];
@@ -124,7 +141,8 @@ export function createApi({ lang = "en", variant = "done" } = {}) {
     if (method === "POST" && path === "/api/check") {
       return json(200, done
         ? { verdict: "scam", signs: ["lookalike link"], what_to_do: ["Do not click"], read_text: "Pay a fee now",
-          lesson: "sms", advisory: { title: "Parcel fee texts", summary: "Fake courier texts.", source_url: "https://www.police.gov.sg/x", lang } }
+          lesson: "sms", advisory: { title: "Parcel fee texts", summary: "Fake courier texts.", source_url: "https://www.police.gov.sg/x", lang },
+          links: CHECK_LINKS, phones: CHECK_PHONES }
         : { verdict: "unsure", signs: [], what_to_do: [] });
     }
     if (method === "GET" && path === "/api/admin/summary") {

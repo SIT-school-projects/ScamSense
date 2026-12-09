@@ -1,4 +1,4 @@
-﻿"""Is this a scam? Public page /check and POST /api/check (see app/ai/scan.py).
+"""Is this a scam? Public page /check and POST /api/check (see app/ai/scan.py).
 
 Nothing the person sends is stored or logged, and nothing is written to the database.
 """
@@ -78,4 +78,6 @@ def check_api(request: Request, text: str = Form(""), image: UploadFile | None =
         "advisory": _advisory_view(db, result["advisory_url"], lang),
         "lesson": category if category in scan.LESSON_CATEGORIES else None,
         "read_text": result["read_text"] if picture else "",
+        "links": result["links"],
+        "phones": result["phones"],
     }
