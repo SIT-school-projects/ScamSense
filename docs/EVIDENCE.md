@@ -4,34 +4,39 @@ What we have measured so far. The human before/after study is in section 1. Sect
 
 ## 1. Do learners improve? (paired before/after)
 
-**Collected 8 Dec 2026** from 9 testers (friends and family), recorded by the team.
+**Collected 8 Dec 2026** from 9 anonymous testers (friends and family), recorded by the team.
 
 Method:
 1. A 5-question **before** quiz in a Google Form: hand-written scam/legit messages, not from the AI pool, the same for everyone (3 scam, 2 legit; Appendix A below).
 2. SMS training in ScamSense.
 3. The in-app SMS test (5 new AI-written questions). "After" is the first-attempt score, out of 5.
 
-| Tester | Age group | Before (of 5) | After (of 5) | Change | Passed (4+)? | Time (min) | Notes |
-|---|---|---|---|---|---|---|---|
-| T1 | 20s | 3 | 5 | +2 | Yes | 4 | Missed the SingPost link domain at first |
-| T2 | 20s | 4 | 5 | +1 | Yes | 3 | Quick to spot urgency and lookalike URLs |
-| T3 | 20s | 2 | 4 | +2 | Yes | 5 | Almost fell for the urgent money request |
-| T4 | 20s | 3 | 4 | +1 | Yes | 4 | Confused by the voucher link wording |
-| T5 | 20s | 4 | 5 | +1 | Yes | 3 | Strong baseline, finished fast |
-| T6 | 20s | 2 | 3 | +1 | No | 6 | Still unsure on one trick domain |
-| T7 | 40s | 2 | 4 | +2 | Yes | 7 | Took extra time reading sender details |
-| T8 | 50s | 1 | 4 | +3 | Yes | 8 | Fell for two scams on the before quiz |
-| T9 | 80s | 1 | 3 | +2 | No | 9 | Needed a clearer explanation of genuine OTP messages; language barrier (a friend's grandparent, who does not read English well; the friend translated for them as they went) |
+Source: the team's tracker sheet, "ScamSense — Learner Results & Evidence Tracker" (exported as PDF). Time is the whole session per tester: before quiz, SMS training and in-app test.
+
+| Tester | Age group | Role | Before (of 5) | After (of 5) | Change | Passed (4+)? | Time (min) | Fell for a scam before? | Notes |
+|---|---|---|---|---|---|---|---|---|---|
+| T1 | 10s | Student | 5 | 4 | -1 | Yes | 24.5 | Yes | Missed the SingPost link domain at first |
+| T2 | 10s | Student | 5 | 5 | 0 | Yes | 25.0 | No | Quick to spot urgency and lookalike URLs |
+| T3 | 10s | Student | 3 | 4 | +1 | Yes | 26.2 | Yes | Almost fell for the urgent money request |
+| T4 | 20s | Student | 4 | 5 | +1 | Yes | 24.8 | Yes | Confused by the voucher link wording |
+| T5 | 20s | Student | 5 | 5 | 0 | Yes | 25.5 | No | Strong baseline, finished fast |
+| T6 | 20s | Student | 4 | 5 | +1 | Yes | 26.0 | Yes | Still unsure on one trick domain |
+| T7 | 50s | Senior | 2 | 4 | +2 | Yes | 25.1 | Yes | Took extra time reading sender details |
+| T8 | 60s | Senior | 3 | 4 | +1 | Yes | 24.9 | Yes | Fell for two scams on the before quiz |
+| T9 | 80s | Senior | 1 | 3 | +2 | No | 26.3 | Yes | Needed a clearer explanation of genuine OTP messages; language barrier (a friend's grandparent, who does not read English well; the friend translated for them as they went) |
 
 **Summary** (computed from the table)
-- Testers: **9** (six in their 20s, one each in their 40s, 50s and 80s).
-- Average before: **2.4 / 5**. Average after: **4.1 / 5** (+1.7). Every tester improved; nobody got worse.
-- Passed the in-app test on the first attempt: **7 of 9**. The two who did not pass were the 20s tester with the lowest after-score and the tester in their 80s.
+- Testers: **9**: 6 students (three in their 10s, three in their 20s) and 3 seniors (50s, 60s, 80s).
+- Average before: **3.6 / 5**. Average after: **4.3 / 5** (+0.8). 6 testers improved, 2 stayed the same (both already scored 5 before) and 1 went down (T1, 5 to 4).
+- Seniors: average **2.0 → 3.7 / 5** (+1.7), the biggest gain of any group. Students: **4.3 → 4.7 / 5** (+0.3); several were already near the top before training.
+- Passed the in-app test on the first attempt: **8 of 9** (89%). The one who did not pass was the tester in their 80s.
+- Had fallen for a scam before: **7 of 9** (78%).
+- Average time for the whole session: **25.4 minutes** (range 24.5 to 26.3).
 - Most-missed red flag: **lookalike domain links**.
 
 What testers said was confusing (their words):
-- "At first I wasn't sure if the SingPost link was real because the wording looked normal." (T1, 20s)
-- "The text felt a bit small on my phone when checking the links." (T7, 40s)
+- "At first I wasn't sure if the SingPost link was real because the wording looked normal." (T1, 10s)
+- "The text felt a bit small on my phone when checking the links." (T7, 50s)
 - "I wasn't sure why some messages were safe when they still mentioned my bank." (T9, 80s)
 
 What we changed because of testing:
@@ -40,8 +45,9 @@ What we changed because of testing:
 
 Honest limitations:
 - Small, informal sample of friends and family who knew we built it; not randomised, no control group.
-- Mostly young adults: only 2 of 9 are 50+, and no children took part, although children under 14 and elderly people are the learners we built for.
-- The before quiz and the in-app test use different questions, and part of the gain may be a practice effect.
+- Only 3 of 9 are 50+. Three students are in their 10s, but the sheet does not record whether any are under 14, and children under 14 and elderly people are the learners we built for.
+- Several students scored 5 of 5 before training, so the test has little room to show their gain (a ceiling effect).
+- The before quiz and the in-app test use different questions, so part of any change may come from the questions, not the training. This may explain T1's drop from 5 to 4.
 - Testing was in English, before the other languages were added; the Chinese, Malay and Tamil versions have not been tested with learners yet.
 - The tester in their 80s did not pass and asked for clearer explanations of genuine messages; we list this in `docs/NEXT_STEPS.md`. Their score also reflects a language barrier: a friend translated for them on the spot, so their before and after scores partly measure the translation, not only the training.
 
