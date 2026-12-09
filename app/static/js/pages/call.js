@@ -1,4 +1,9 @@
 // Call_Page: the phone call test (the call category, added 8 Dec; spec.md sections 3, 4 and 7).
+// Reworked 9 Dec to look like a real phone call. The phone on the left shows the caller,
+// the call state, a call clock and round call buttons (answer, mute, speak, hang up).
+// Hanging up opens the "scam or real?" choice on the phone screen. The transcript, the
+// reply box and any notices sit in a panel beside the phone.
+//
 // One AI phone call: the phone rings, the learner answers, talks (microphone where the
 // browser supports speech recognition, or typing), then hangs up with a verdict:
 // scam or real. The caller's lines are spoken with the browser's speech synthesis.
@@ -7,6 +12,7 @@
 // All text is in the learner's language (t, plural). Voice and microphone use speechLang().
 // If the device has no voice for that language the call is text-only.
 import { api, errorText } from "../lib/api.js";
+import { initialOf } from "../lib/apps.js";
 import { lang, plural, speechLang, t } from "../lib/i18n.js";
 import { loginUrl } from "../lib/nav.js";
 import { allPassed } from "../lib/views.js";
@@ -43,6 +49,99 @@ function pickVoice() {
     || null;
 }
 
+// ---------- Call screen pieces ----------
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+const ICON = {
+  phone: ["M5 4h3.5l1.8 4.5-2.3 1.4a11.5 11.5 0 0 0 6.1 6.1l1.4-2.3L19 15.5V19a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"],
+  speaker: ["M11 5 6 9H3v6h3l5 4z", "M15.5 8.5a5 5 0 0 1 0 7", "M18.5 5.5a9 9 0 0 1 0 13"],
+  speakerOff: ["M11 5 6 9H3v6h3l5 4z", "M16 9.5l5 5", "M21 9.5l-5 5"],
+  mic: ["M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z", "M5 11a7 7 0 0 0 14 0", "M12 18v3"],
+};
+
+// A small line icon. Decorative: every button also has a visible text label.
+function icon(paths) {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  for (const [name, value] of [["viewBox", "0 0 24 24"], ["width", "26"], ["height", "26"],
+    ["aria-hidden", "true"], ["focusable", "false"]]) {
+    svg.setAttribute(name, value);
+  }
+  for (const d of paths) {
+    const path = document.createElementNS(SVG_NS, "path");
+    for (const [name, value] of [["d", d], ["fill", "none"], ["stroke", "currentColor"], ["stroke-width", "2"],
+      ["stroke-linecap", "round"], ["stroke-linejoin", "round"]]) {
+      path.setAttribute(name, value);
+    }
+    svg.appendChild(path);
+  }
+  return svg;
+}
+
+// A round call button with its label underneath, like a phone's call screen.
+function roundButton(text, paths, kind) {
+  const iconBox = el("span", { class: "call-btn__icon", "aria-hidden": "true" }, icon(paths));
+  const label = el("span", { class: "call-btn__label" }, text);
+  const button = el("button", { type: "button", class: ["call-btn", `call-btn--${kind}`] }, iconBox, label);
+  return { button, label, iconBox };
+}
+
+function setIcon(control, paths) {
+  clear(control.iconBox);
+  control.iconBox.appendChild(icon(paths));
+}
+
+// The phone: caller avatar and name, call state, call clock, call buttons, and a sheet
+// that slides up for the scam-or-real choice.
+function buildPhone(call) {
+  const avatar = el("span", { class: "call-avatar", "aria-hidden": "true" }, initialOf(call.caller_id));
+  const state = el("p", { class: "call-phone__state" });
+  const clock = el("p", { class: "call-phone__clock", "aria-hidden": "true" });
+  const controls = el("div", { class: "call-phone__controls" });
+  const sheet = el("div", { class: "call-sheet", role: "group", "aria-label": t("call.hangup") });
+  sheet.hidden = true;
+  const box = el("div", { class: "call-phone" },
+    el("div", { class: "call-phone__screen" },
+      el("span", { class: "call-phone__notch", "aria-hidden": "true" }),
+      el("div", { class: "call-phone__who" }, avatar,
+        el("p", { class: "call-phone__name" }, call.caller_id), state, clock),
+      controls, sheet));
+  return { box, avatar, state, clock, controls, sheet };
+}
+
+// The panel beside the phone: transcript, reply box, notices, then the debrief.
+function buildSide(title) {
+  const body = el("div", { class: "call-side__body stack" });
+  const panel = el("aside", { class: "call-side", "aria-label": title || t("call.result") },
+    title ? el("h2", { class: "call-side__title" }, title) : null, body);
+  return { panel, body };
+}
+
+function layout(phone, side) {
+  clear(root);
+  root.appendChild(el("div", { class: "call-layout" }, phone.box, side.panel));
+}
+
+// The call clock (mm:ss) on the phone screen. Decorative, so hidden from screen readers.
+function startClock(node) {
+  const began = Date.now();
+  let stopped = false;
+  const show = () => {
+    const s = Math.floor((Date.now() - began) / 1000);
+    node.textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+  };
+  show();
+  const id = setInterval(show, 1000);
+  return {
+    stop() {
+      if (stopped) return;
+      stopped = true;
+      clearInterval(id);
+    },
+  };
+}
+
+// ---------- Flow ----------
+
 async function start() {
   startButton.disabled = true;
   clear(startMessage);
@@ -70,18 +169,22 @@ async function start() {
 function ring(call) {
   startSection.hidden = true;
   root.hidden = false;
-  clear(root);
-  const answer = el("button", { type: "button" }, t("call.answer"));
-  root.appendChild(
-    el("div", { class: "call-screen stack" },
-      el("div", { class: "call-head" },
-        el("div", {}, el("span", { class: "call-head__id" }, call.caller_id),
-          el("p", { class: "call-head__state call-ringing" }, t("call.incoming"))),
-        el("div", { class: "actions" }, answer)),
-      el("p", { class: "muted" }, t("call.id_note"))));
-  answer.focus();
+  const phone = buildPhone(call);
+  phone.avatar.classList.add("call-avatar--ringing");
+  phone.state.classList.add("call-phone__state--ringing");
+  phone.state.textContent = t("call.incoming");
+  const answer = roundButton(t("call.answer"), ICON.phone, "answer");
+  phone.controls.appendChild(answer.button);
+
+  const side = buildSide(t("call.transcript"));
+  side.body.append(
+    el("p", { class: "muted" }, t("call.side_waiting")),
+    el("p", { class: "muted" }, t("call.id_note")));
+
+  layout(phone, side);
+  answer.button.focus();
   announce(t("call.incoming_from", { name: call.caller_id }));
-  answer.addEventListener("click", () => inCall(call), { once: true });
+  answer.button.addEventListener("click", () => inCall(call), { once: true });
 }
 
 function inCall(call) {
@@ -93,31 +196,42 @@ function inCall(call) {
 
   window.addEventListener("beforeunload", guard);
 
-  const state = el("p", { class: "call-head__state" }, t("call.on_call"));
-  const muteButton = el("button", { type: "button", class: "button--secondary", "aria-pressed": "false" }, t("call.mute"));
+  // Phone: state, clock and call buttons.
+  const phone = buildPhone(call);
+  phone.state.textContent = t("call.on_call");
+  const clock = startClock(phone.clock);
+  const mute = synth ? roundButton(t("call.mute"), ICON.speaker, "mute") : null;
+  if (mute) mute.button.setAttribute("aria-pressed", "false");
+  const mic = Recognition ? roundButton(t("call.mic"), ICON.mic, "mic") : null;
+  if (mic) mic.button.setAttribute("aria-pressed", "false");
+  const hangup = roundButton(t("call.hangup"), ICON.phone, "end");
+  for (const control of [mute, mic, hangup]) {
+    if (control) phone.controls.appendChild(control.button);
+  }
+
+  // The scam-or-real choice, shown on the phone when the learner hangs up.
+  const scamButton = el("button", { type: "button" }, t("call.hangup_scam"));
+  const realButton = el("button", { type: "button", class: "button--secondary" }, t("call.hangup_real"));
+  const backButton = el("button", { type: "button", class: "button--link" }, t("call.back_to_call"));
+  phone.sheet.append(
+    el("p", {}, el("strong", {}, t("call.decide_prompt"))),
+    el("div", { class: "actions" }, scamButton, realButton, backButton));
+
+  // Side panel: transcript, reply box and notices.
   const transcript = el("ol", { class: "call-transcript", "aria-live": "polite", "aria-label": t("call.transcript") });
   const input = el("input", { type: "text", id: "call-input", maxlength: "500", autocomplete: "off",
     "aria-label": t("call.reply_aria") });
   const send = el("button", { type: "submit" }, t("call.send"));
-  const mic = Recognition ? el("button", { type: "button", class: "button--secondary" }, t("call.speak")) : null;
-  const replyForm = el("form", { class: "call-reply", novalidate: true }, input, send, mic);
+  const replyForm = el("form", { class: "call-reply", novalidate: true }, input, send);
   const turnsText = el("p", { class: "muted" });
   const message = el("div", { class: "form-message" });
-  const scamButton = el("button", { type: "button" }, t("call.hangup_scam"));
-  const realButton = el("button", { type: "button", class: "button--secondary" }, t("call.hangup_real"));
-  const decide = el("div", { class: "call-decide stack" },
-    el("p", {}, el("strong", {}, t("call.ready")), " ", t("call.hangup_any")),
-    el("div", { class: "actions" }, scamButton, realButton));
+  const side = buildSide(t("call.transcript"));
+  side.body.append(
+    transcript,
+    el("label", { for: "call-input" }, mic ? t("call.reply_label_speak") : t("call.reply_label_type")),
+    replyForm, turnsText, message);
 
-  clear(root);
-  root.appendChild(
-    el("div", { class: "call-screen stack" },
-      el("div", { class: "call-head" },
-        el("div", {}, el("span", { class: "call-head__id" }, call.caller_id), state),
-        synth ? muteButton : null),
-      transcript,
-      el("label", { for: "call-input" }, mic ? t("call.reply_label_speak") : t("call.reply_label_type")),
-      replyForm, turnsText, message, decide));
+  layout(phone, side);
 
   // The browser has no voice for this language: say so once, and carry on as text.
   if (synth && lang() !== "en" && synth.getVoices().length > 0 && !pickVoice()) {
@@ -143,15 +257,31 @@ function inCall(call) {
     if (who === "caller") speak(text);
   }
 
+  function openSheet() {
+    phone.sheet.hidden = false;
+    backButton.hidden = ended; // once the caller has hung up there is no call to go back to
+    scamButton.focus();
+  }
+
+  function closeSheet() {
+    if (ended || busy) return;
+    phone.sheet.hidden = true;
+    hangup.button.focus();
+  }
+
   function refresh(turnsLeft) {
     const canTalk = !ended && !busy;
     input.disabled = !canTalk;
     send.disabled = !canTalk;
-    if (mic) mic.disabled = !canTalk;
+    if (mic) mic.button.disabled = !canTalk;
+    hangup.button.disabled = busy;
     scamButton.disabled = busy;
     realButton.disabled = busy;
+    backButton.disabled = busy;
     if (ended) {
-      state.textContent = t("call.ended");
+      phone.state.textContent = t("call.ended");
+      phone.box.classList.add("call-phone--ended");
+      clock.stop();
       turnsText.textContent = t("call.hung_up");
     } else if (typeof turnsLeft === "number") {
       turnsText.textContent = plural("call.turns_left", turnsLeft);
@@ -164,10 +294,10 @@ function inCall(call) {
     busy = true;
     refresh();
     clear(message);
-    state.textContent = t("call.speaking");
+    phone.state.textContent = t("call.speaking");
     const { ok, status, data } = await api("POST", `${base}/say`, { text }, { onUnauthorized, timeoutMs: 45000 });
     busy = false;
-    state.textContent = t("call.on_call");
+    phone.state.textContent = t("call.on_call");
     if (ok && data) {
       input.value = "";
       addLine("you", data.heard);
@@ -178,11 +308,17 @@ function inCall(call) {
       addLine("caller", data.line);
       ended = Boolean(data.ended);
       refresh(data.turns_left);
-      if (!ended) input.focus();
+      if (ended) openSheet();
+      else input.focus();
       return;
     }
     if (status === 401) return;
-    if (status === 409) { ended = true; refresh(); return; }
+    if (status === 409) {
+      ended = true;
+      refresh();
+      openSheet();
+      return;
+    }
     const failText = status === 410 ? t("call.lost") : errorText(status, data);
     showError(message, failText, status === 410 ? null : () => reply(text));
     refresh();
@@ -194,7 +330,13 @@ function inCall(call) {
   });
 
   if (mic) {
-    mic.addEventListener("click", () => {
+    const micOff = () => {
+      listening = null;
+      mic.label.textContent = t("call.mic");
+      mic.button.classList.remove("call-btn--listening");
+      mic.button.setAttribute("aria-pressed", "false");
+    };
+    mic.button.addEventListener("click", () => {
       if (listening) {
         listening.stop();
         return;
@@ -224,29 +366,35 @@ function inCall(call) {
         }
       };
       rec.onend = () => {
-        listening = null;
-        mic.textContent = t("call.speak");
-        mic.classList.remove("call-mic--on");
+        micOff();
         if (finalText.trim()) reply(finalText);
       };
       listening = rec;
-      mic.textContent = t("call.listening");
-      mic.classList.add("call-mic--on");
+      mic.label.textContent = t("call.listening");
+      mic.button.classList.add("call-btn--listening");
+      mic.button.setAttribute("aria-pressed", "true");
       try {
         rec.start();
       } catch {
-        listening = null;
-        mic.textContent = t("call.speak");
-        mic.classList.remove("call-mic--on");
+        micOff();
       }
     });
   }
 
-  muteButton.addEventListener("click", () => {
-    muted = !muted;
-    if (muted && synth) synth.cancel();
-    muteButton.textContent = muted ? t("call.unmute") : t("call.mute");
-    muteButton.setAttribute("aria-pressed", String(muted));
+  if (mute) {
+    mute.button.addEventListener("click", () => {
+      muted = !muted;
+      if (muted && synth) synth.cancel();
+      mute.label.textContent = muted ? t("call.unmute") : t("call.mute");
+      setIcon(mute, muted ? ICON.speakerOff : ICON.speaker);
+      mute.button.setAttribute("aria-pressed", String(muted));
+    });
+  }
+
+  hangup.button.addEventListener("click", openSheet);
+  backButton.addEventListener("click", closeSheet);
+  phone.sheet.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeSheet();
   });
 
   async function decideCall(verdict) {
@@ -255,16 +403,17 @@ function inCall(call) {
     refresh();
     if (listening) listening.stop();
     if (synth) synth.cancel();
-    state.textContent = t("call.hanging_up");
+    phone.state.textContent = t("call.hanging_up");
     const { ok, status, data } = await api("POST", `${base}/verdict`, { verdict }, { onUnauthorized, timeoutMs: 45000 });
     if (ok && data) {
       window.removeEventListener("beforeunload", guard);
-      debrief(data);
+      clock.stop();
+      debrief(data, call, phone.clock.textContent);
       return;
     }
     if (status === 401) return;
     busy = false;
-    state.textContent = ended ? t("call.ended") : t("call.on_call");
+    phone.state.textContent = ended ? t("call.ended") : t("call.on_call");
     refresh();
     showError(message, status === 410 ? t("call.lost") : errorText(status, data),
       status === 410 ? null : () => decideCall(verdict));
@@ -274,11 +423,13 @@ function inCall(call) {
 
   addLine("caller", call.line);
   refresh(call.turns_left);
-  input.focus();
+  if (ended) openSheet();
+  else input.focus();
   announce(t("call.answered", { name: call.caller_id, line: call.line }));
 }
 
-async function debrief(r) {
+// After the verdict: the phone shows the ended call, the panel shows the result.
+async function debrief(r, call, duration) {
   const passed = Boolean(r.passed);
   const wasScam = r.caller_was === "scam";
   const flags = Array.isArray(r.red_flags) ? r.red_flags : [];
@@ -299,8 +450,14 @@ async function debrief(r) {
   const callerWas = wasScam
     ? t("call.caller_was_scam", { name: r.caller_id })
     : t("call.caller_was_real", { name: r.caller_id });
-  clear(root);
-  root.appendChild(
+
+  const phone = buildPhone({ caller_id: r.caller_id || call.caller_id });
+  phone.box.classList.add("call-phone--ended");
+  phone.state.textContent = t("call.ended");
+  phone.clock.textContent = duration || "";
+
+  const side = buildSide(null);
+  side.body.appendChild(
     el("section", { class: ["qreview", "stack", passed ? "qcard--correct" : "qcard--incorrect"] },
       el("h2", { tabindex: "-1" }, t("call.result"), " ",
         el("span", { class: ["status", passed ? "status--ok" : "status--bad"] }, resultText)),
@@ -318,7 +475,9 @@ async function debrief(r) {
       r.tip ? el("p", {}, el("strong", {}, t("call.tip")), " ", r.tip) : null,
       el("p", { class: "muted" }, t("call.unsure")),
       el("div", { class: "actions" }, links)));
-  const heading = root.querySelector("h2");
+
+  layout(phone, side);
+  const heading = root.querySelector(".call-side h2");
   if (heading) heading.focus();
   announce(t("call.result_announce", { result: resultText, summary: r.summary }));
 }

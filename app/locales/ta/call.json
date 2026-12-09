@@ -77,5 +77,10 @@
   "callapi.wrong_real": "இது உண்மையான அழைப்பு. உங்கள் பதில் சரியில்லை.",
   "callapi.gave_details": "மோசடியைக் கண்டுபிடித்தீர்கள், ஆனால் அழைப்பின்போது விவரங்களைக் கொடுத்துவிட்டீர்கள். அதனால் இது தேர்ச்சி இல்லை.",
   "callapi.well_done_scam": "நன்று: மோசடியைக் கண்டுபிடித்து, உங்கள் விவரங்களைப் பாதுகாத்தீர்கள்.",
-  "callapi.well_done_real": "நன்று: இது உண்மையான அழைப்பு, நீங்கள் பாதுகாப்பாகக் கையாண்டீர்கள்."
+  "callapi.well_done_real": "நன்று: இது உண்மையான அழைப்பு, நீங்கள் பாதுகாப்பாகக் கையாண்டீர்கள்.",
+  "call.hangup": "Hang up",
+  "call.back_to_call": "Back to call",
+  "call.mic": "Speak",
+  "call.decide_prompt": "Was this call a scam or real? Your answer ends the call.",
+  "call.side_waiting": "Answer the call to start. What you and the caller say will appear here."
 }

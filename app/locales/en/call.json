@@ -77,5 +77,10 @@
   "callapi.wrong_real": "This was a real call. Your answer was not right.",
   "callapi.gave_details": "You spotted the scam, but you gave away details during the call, so this counts as not passed.",
   "callapi.well_done_scam": "Well done: you spotted the scam and kept your details safe.",
-  "callapi.well_done_real": "Well done: this was a real call, and you handled it safely."
+  "callapi.well_done_real": "Well done: this was a real call, and you handled it safely.",
+  "call.hangup": "Hang up",
+  "call.back_to_call": "Back to call",
+  "call.mic": "Speak",
+  "call.decide_prompt": "Was this call a scam or real? Your answer ends the call.",
+  "call.side_waiting": "Answer the call to start. What you and the caller say will appear here."
 }

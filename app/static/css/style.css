@@ -1600,24 +1600,199 @@ html:active-view-transition-type(theme)::view-transition-group(*) { animation-du
   }
 }
 
-/* ---------- Phone call simulator (test page, category "phone"; added 8 Dec) ---------- */
-.call-screen { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 1rem; }
-.call-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
-.call-head__id { font-size: 1.25rem; font-weight: 700; }
-.call-head__state { color: var(--muted); }
-.call-ringing { animation: call-ring 1s ease-in-out infinite alternate; }
+/* ---------- Phone call simulator (test page, category "phone"; added 8 Dec, reworked 9 Dec) ----------
+   Looks like a phone call: a phone on the left (caller avatar and name, call state,
+   call clock, round call buttons; hanging up slides up the scam-or-real choice) and
+   the transcript, reply box and notices in a side panel. The phone screen is dark
+   in every theme, like a real call screen (white text on #1f2a4d ~14:1, muted
+   #c9d1e4 on #101528 ~12:1); the contrast theme makes it pure black and white.
+   Answer green #137333 and hang-up red #c5221f carry white icons (>= 5.6:1). */
+.call-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+  margin-top: 1rem;
+}
+@media (max-width: 900px) {
+  .call-layout { grid-template-columns: minmax(0, 1fr); }
+  .call-phone { width: 100%; max-width: 380px; margin-inline: auto; }
+}
+
+.call-phone {
+  --call-fg: #ffffff;
+  --call-muted: #c9d1e4;
+  position: sticky;
+  top: 1rem;
+  padding: 10px;
+  border-radius: 44px;
+  background: #11131a;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.call-phone__screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  min-height: 34rem;
+  padding: 3rem 1.25rem 2rem;
+  border-radius: 36px;
+  overflow: hidden;
+  color: var(--call-fg);
+  text-align: center;
+  background:
+    radial-gradient(120% 70% at 50% 0%, #3b4a7a 0%, transparent 60%),
+    linear-gradient(180deg, #1f2a4d 0%, #101528 100%);
+}
+.call-phone__notch {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  width: 96px;
+  height: 24px;
+  margin-left: -48px;
+  border-radius: 999px;
+  background: #000000;
+}
+.call-phone__who { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; margin-top: 1rem; }
+.call-avatar {
+  display: grid;
+  place-items: center;
+  width: 108px;
+  height: 108px;
+  margin-bottom: 0.75rem;
+  border-radius: 50%;
+  font-size: 2.75rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(145deg, #6c7bd6, #3c4aa0);
+  box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.08);
+}
+.call-avatar--ringing { animation: call-pulse 1.4s ease-out infinite; }
+@keyframes call-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.35); }
+  100% { box-shadow: 0 0 0 26px rgba(255, 255, 255, 0); }
+}
+.call-phone__name { margin: 0; font-size: 1.6rem; font-weight: 600; overflow-wrap: anywhere; }
+.call-phone__state { margin: 0; color: var(--call-muted); }
+.call-phone__state--ringing { animation: call-ring 1s ease-in-out infinite alternate; }
 @keyframes call-ring { from { opacity: 1; } to { opacity: 0.55; } }
-@media (prefers-reduced-motion: reduce) { .call-ringing { animation: none; } }
-.call-transcript { list-style: none; margin: 1rem 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem;
-  max-height: 22rem; overflow-y: auto; }
-.call-line { max-width: 85%; padding: 0.5rem 0.75rem; border-radius: var(--radius); border: 1px solid var(--border); }
-.call-line--caller { align-self: flex-start; background: var(--bg); }
-.call-line--you { align-self: flex-end; background: var(--selected-bg); }
+.call-phone__clock { margin: 0; min-height: 1.5em; color: var(--call-muted); font-variant-numeric: tabular-nums; }
+.call-phone--ended .call-phone__screen { filter: saturate(0.55); }
+
+/* Round call buttons with a label underneath */
+.call-phone__controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.25rem 1.75rem; width: 100%; }
+button.call-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 0;
+  padding: 0;
+  color: var(--call-fg);
+  background: none;
+  border: 0;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+button.call-btn:hover, button.call-btn[disabled], button.call-btn[disabled]:hover {
+  color: var(--call-fg);
+  background: none;
+  border: 0;
+}
+button.call-btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+.call-btn__icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+button.call-btn:hover .call-btn__icon { background: rgba(255, 255, 255, 0.26); }
+button.call-btn:active .call-btn__icon { transform: scale(0.94); }
+button.call-btn[aria-pressed="true"] .call-btn__icon { color: #11131a; background: #ffffff; }
+button.call-btn:focus-visible { outline: none; }
+button.call-btn:focus-visible .call-btn__icon { outline: 3px solid #ffffff; outline-offset: 3px; }
+.call-btn--answer .call-btn__icon, .call-btn--end .call-btn__icon { width: 72px; height: 72px; }
+.call-btn--answer .call-btn__icon { background: #137333; animation: call-pulse 1.4s ease-out infinite; }
+button.call-btn--answer:hover .call-btn__icon { background: #0d5c28; }
+.call-btn--end .call-btn__icon { background: #c5221f; }
+button.call-btn--end:hover .call-btn__icon { background: #a31b18; }
+.call-btn--end .call-btn__icon svg { transform: rotate(135deg); }
+button.call-btn--listening .call-btn__icon,
+button.call-btn--listening[aria-pressed="true"] .call-btn__icon { color: #ffffff; background: #c5221f; }
+
+/* The scam-or-real choice slides up over the bottom of the call screen */
+.call-sheet {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 1.25rem 1.25rem 1.75rem;
+  border-radius: 24px 24px 0 0;
+  color: var(--text);
+  background: var(--bg);
+  text-align: left;
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.35);
+  animation: call-sheet-up 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.call-sheet p { margin: 0 0 0.75rem; }
+.call-sheet .actions { flex-direction: column; align-items: stretch; gap: 0.5rem; margin: 0; }
+.call-sheet .actions button { width: 100%; }
+@keyframes call-sheet-up { from { transform: translateY(100%); } }
+
+/* Side panel: transcript, reply box, notices and the debrief */
+.call-side {
+  min-width: 0;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.call-side__title { margin: 0 0 0.75rem; font-size: 1.15rem; }
+.call-side .qreview { margin: 0; }
+.call-transcript {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: min(28rem, 55vh);
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+}
+.call-line { max-width: 85%; padding: 0.5rem 0.75rem; border: 1px solid var(--border); border-radius: 14px; }
+.call-line--caller { align-self: flex-start; background: var(--bg); border-bottom-left-radius: 4px; }
+.call-line--you { align-self: flex-end; background: var(--selected-bg); border-bottom-right-radius: 4px; }
 .call-line__who { display: block; font-size: 0.8rem; color: var(--muted); }
-.call-reply { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.call-reply { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .call-reply input { flex: 1 1 14rem; }
-.call-decide { border-top: 1px solid var(--border); margin-top: 1rem; padding-top: 1rem; }
-button.call-mic--on { background: var(--bad-fg); border-color: var(--bad-fg); color: var(--bg); }
+
+[data-theme="contrast"] .call-phone { background: #000000; box-shadow: none; }
+[data-theme="contrast"] .call-phone__screen { background: #000000; border: 2px solid #ffffff; }
+[data-theme="contrast"] .call-phone { --call-muted: #ffffff; }
+[data-theme="contrast"] .call-avatar { background: #000000; border: 2px solid #ffffff; box-shadow: none; }
+[data-theme="contrast"] .call-btn__icon { background: #000000; border: 2px solid #ffffff; }
+[data-theme="contrast"] .call-btn--answer .call-btn__icon { background: #004d00; }
+[data-theme="contrast"] .call-btn--end .call-btn__icon,
+[data-theme="contrast"] button.call-btn--listening .call-btn__icon { background: #8b0000; }
+[data-theme="contrast"] .call-sheet { color: #000000; background: #ffffff; border-top: 2px solid #000000; box-shadow: none; }
+[data-theme="contrast"] .call-side { border: 2px solid #000000; }
+
+@media (max-width: 600px) {
+  .call-phone { position: static; }
+  .call-phone__screen { min-height: 28rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .call-avatar--ringing, .call-phone__state--ringing,
+  .call-btn--answer .call-btn__icon, .call-sheet { animation: none; }
+  .call-btn__icon { transition: none; }
+}
 
 /* Scam Advisory Board (/advisories) */
 .advisory-list { list-style: none; padding: 0; }
