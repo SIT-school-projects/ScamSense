@@ -142,8 +142,13 @@ function renderChat(shell, data) {
     description: t("trainingpage.desc_coach"),
     preview: lesson.length ? String(lesson[0].heading ?? "") : "",
   });
+  // SMS and social media: each heading is the learner's question (right bubble)
+  // and the coach answers it. The phone lesson (plain cards) keeps headings as cards.
+  const askAsLearner = shell.kind !== "plain";
   for (const section of lesson) {
-    coach.incoming(String(section.heading ?? ""), { strong: true });
+    const heading = String(section.heading ?? "");
+    if (askAsLearner) coach.outgoing(el("strong", {}, heading));
+    else coach.incoming(heading, { strong: true });
     for (const para of paragraphsOf(section.body)) coach.incoming(para);
   }
 
