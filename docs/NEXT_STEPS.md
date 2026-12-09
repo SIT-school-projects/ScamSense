@@ -50,3 +50,8 @@ What we would do after the hackathon, roughly in order.
 
 - Data-retention settings per organisation, and a PDPA-aligned privacy notice.
 - Learner account deletion on request.
+
+## From our testers (8 Dec)
+- Explain more clearly why some messages are genuine (for example OTP notices that mention the bank), asked for by our oldest tester.
+- Larger message text on phones when checking links.
+- Test with children under 14 and more elderly learners: our sample had none and two respectively.

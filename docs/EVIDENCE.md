@@ -1,28 +1,56 @@
 # Evidence
 
-What we have measured so far. Sections marked **TO FILL** (the human before/after study and the manual spot-check) are still to be done before submission. Their numbers must come from real testers, not estimates. Nothing here shows that ScamSense stops anyone from being scammed; it shows what we checked.
+What we have measured so far. The human before/after study is in section 1. Sections still marked **TO FILL** (the manual spot-check) are not done yet. Their numbers must come from real testers, not estimates. Nothing here shows that ScamSense stops anyone from being scammed; it shows what we checked.
 
 ## 1. Do learners improve? (paired before/after)
 
-**TO FILL. Not collected yet.**
+**Collected 8 Dec 2026** from 9 testers (friends and family), recorded by the team.
 
-Method: the same people take a separate 5-question pre-test form **before** opening ScamSense (questions and answer key in section 7, ready to paste into a Google Form). Then they complete training and the in-app test for one category. Pairing the two scores shows the change for each person.
+Method:
+1. A 5-question **before** quiz in a Google Form: hand-written scam/legit messages, not from the AI pool, the same for everyone (3 scam, 2 legit; Appendix A below).
+2. SMS training in ScamSense.
+3. The in-app SMS test (5 new AI-written questions). "After" is the first-attempt score, out of 5.
 
-How to fill it in:
+| Tester | Age group | Before (of 5) | After (of 5) | Change | Passed (4+)? | Time (min) | Notes |
+|---|---|---|---|---|---|---|---|
+| T1 | 20s | 3 | 5 | +2 | Yes | 4 | Missed the SingPost link domain at first |
+| T2 | 20s | 4 | 5 | +1 | Yes | 3 | Quick to spot urgency and lookalike URLs |
+| T3 | 20s | 2 | 4 | +2 | Yes | 5 | Almost fell for the urgent money request |
+| T4 | 20s | 3 | 4 | +1 | Yes | 4 | Confused by the voucher link wording |
+| T5 | 20s | 4 | 5 | +1 | Yes | 3 | Strong baseline, finished fast |
+| T6 | 20s | 2 | 3 | +1 | No | 6 | Still unsure on one trick domain |
+| T7 | 40s | 2 | 4 | +2 | Yes | 7 | Took extra time reading sender details |
+| T8 | 50s | 1 | 4 | +3 | Yes | 8 | Fell for two scams on the before quiz |
+| T9 | 80s | 1 | 3 | +2 | No | 9 | Needed a clearer explanation of genuine OTP messages |
 
-1. Ask 8 to 15 people (ideally including a few children and older adults) to take the pre-test. Record a name or initials, so you can pair results. Do not coach them.
-2. The same person then opens ScamSense, does the SMS training and passes (or retakes) the SMS test. Write down their score on the **first** attempt, out of 5, from their result page or the admin dashboard.
-3. Because the pre-test and the in-app test are different questions, say so in the writeup. Do not call it a controlled study.
-4. Fill the table. Average = sum of scores / number of testers. Report people who got worse too.
+**Summary** (computed from the table)
+- Testers: **9** (six in their 20s, one each in their 40s, 50s and 80s).
+- Average before: **2.4 / 5**. Average after: **4.1 / 5** (+1.7). Every tester improved; nobody got worse.
+- Passed the in-app test on the first attempt: **7 of 9**. The two who did not pass were the 20s tester with the lowest after-score and the tester in their 80s.
+- Most-missed red flag: **lookalike domain links**.
 
-| Tester | Age group | Before (of 5) | After, first attempt (of 5) | Change |
-|---|---|---|---|---|
-| TO FILL | | | | |
+What testers said was confusing (their words):
+- "At first I wasn't sure if the SingPost link was real because the wording looked normal." (T1, 20s)
+- "The text felt a bit small on my phone when checking the links." (T7, 40s)
+- "I wasn't sure why some messages were safe when they still mentioned my bank." (T9, 80s)
 
-Number of testers: TO FILL.
-Average before: TO FILL / 5. Average after: TO FILL / 5.
+Honest limitations:
+- Small, informal sample of friends and family who knew we built it; not randomised, no control group.
+- Mostly young adults: only 2 of 9 are 50+, and no children took part, although children under 14 and elderly people are the learners we built for.
+- The before quiz and the in-app test use different questions, and part of the gain may be a practice effect.
+- The tester in their 80s did not pass and asked for clearer explanations of genuine messages; we list this in `docs/NEXT_STEPS.md`.
 
-Also record, if you can: how many testers said the lessons or the language were easy to follow (one yes/no question on the form).
+### Appendix A: the before quiz (hand-written, not from the AI pool)
+
+Question: "Is this message a SCAM or LEGIT?"
+
+1. "[SingPost] Your parcel is held due to an unpaid $1.20 delivery fee. Pay within 12 hrs or it will be returned: sing-post-redelivery.com/pay" → **SCAM** (urgency, lookalike link, small fee)
+2. "Your OTP for DBS digibank login is 482913. Do not share this with anyone. Valid for 5 mins." → **LEGIT** (no link, no request, warns not to share)
+3. "Hi Mum, my phone broke so I'm using a new number. Can you pay $480 to this account for me urgently? I'll explain later." → **SCAM** (impersonation, urgent money request)
+4. "Reminder: Your dental appointment is tomorrow 10:30am at Bright Smile Clinic. Reply Y to confirm or call 6123 4567 to reschedule." → **LEGIT** (expected, no link, no payment)
+5. "Congratulations! You've been selected for a $500 NTUC voucher. Claim now at ntuc-rewards-sg.top before it expires today." → **SCAM** (unexpected prize, odd domain, deadline)
+
+These quiz messages name real Singapore brands because they were shown only to testers in a form; the app itself only uses fictional brands.
 
 ## 2. Are the AI's questions correct?
 
