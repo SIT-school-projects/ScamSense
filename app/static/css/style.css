@@ -1718,6 +1718,10 @@ button.call-btn--listening[aria-pressed="true"] .call-btn__icon { color: #ffffff
 .advisory-card { border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.25rem; background: var(--surface); }
 .advisory-card__title { margin-top: 0; font-size: 1.2rem; }
 .advisory-card h3 { font-size: 1rem; margin-bottom: 0.25rem; }
+.advisory-card__actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
+.advisory-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; }
+.advisory-btn__icon { flex: none; }
+@media (max-width: 520px) { .advisory-btn { flex: 1 1 100%; } }
 
 /* =====================================================================
    Training and test pages fit the window (added 9 Dec)

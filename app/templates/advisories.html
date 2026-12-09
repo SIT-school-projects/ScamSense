@@ -23,10 +23,14 @@
     <h3>{{ t("advisory.what_to_do") }}</h3>
     <ul>{% for step in item.what_to_do %}<li>{{ step }}</li>{% endfor %}</ul>
     {% endif %}
-    <p class="advisory-card__links">
-      <a href="{{ item.source_url }}" target="_blank" rel="noopener noreferrer">{{ t("advisory.read_original") }}</a>
-      {% if item.lesson %} · <a href="/training/{{ item.lesson }}">{{ t("advisory.lesson", name=category_names[item.lesson]) }}</a>{% endif %}
-    </p>
+    <div class="advisory-card__actions">
+      <a href="{{ item.source_url }}" target="_blank" rel="noopener noreferrer" class="button advisory-btn">
+        {{ t("advisory.read_original") }}
+        <svg class="advisory-btn__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="visually-hidden">{{ t("advisory.new_tab") }}</span>
+      </a>
+      {% if item.lesson %}<a href="/training/{{ item.lesson }}" class="button button--secondary advisory-btn">{{ t("advisory.lesson", name=category_names[item.lesson]) }}</a>{% endif %}
+    </div>
   </li>
   {% endfor %}
 </ul>

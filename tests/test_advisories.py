@@ -369,3 +369,11 @@ def test_page_shows_newest_12_only(client, Session):
         db.commit()
     items = client.get("/api/advisories").json()["advisories"]
     assert len(items) == 12 and items[0]["title"] == "Item 14"
+
+
+def test_card_links_are_buttons(client, seeded):
+    """The source link and the lesson link are real buttons (9 Dec), and the source opens in a new tab."""
+    html = client.get("/advisories").text
+    assert f'href="{GOOD}" target="_blank" rel="noopener noreferrer" class="button advisory-btn"' in html
+    assert 'href="/training/sms" class="button button--secondary advisory-btn"' in html
+    assert i18n.catalog("en")["advisory.new_tab"] in html
