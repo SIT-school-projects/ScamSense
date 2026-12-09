@@ -86,11 +86,26 @@
 .dash-nav a:hover { color: var(--dash-ink); background: var(--dash-soft); }
 .dash-nav a[aria-current="page"],
 .dash-nav a[aria-current="location"] { color: var(--dash-accent-ink); background: var(--dash-accent); }
+/* Log out: its own full-width button at the bottom of the sidebar. */
 .dash-sidebar #logout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  align-self: stretch;
+  min-height: 44px;
   margin-top: auto;
-  align-self: flex-start;
-  color: var(--dash-muted);
+  padding: 0.55rem 0.9rem;
+  color: var(--dash-ink);
+  background: var(--dash-soft);
+  border: 1px solid var(--dash-line);
+  border-radius: 12px;
+  font-weight: 600;
+  text-decoration: none;
 }
+.dash-sidebar #logout:hover { color: var(--dash-accent-ink); background: var(--dash-accent); border-color: var(--dash-accent); }
+.dash-sidebar #logout svg { flex: 0 0 auto; }
+.dash-sidebar__head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
 
 .sidebar-card {
   margin-top: auto;
@@ -565,4 +580,73 @@
   .progress-bar__fill,
   .score-bar { transition: none; }
   .activity-card:hover { transform: none; }
+}
+
+/* ---------- Small screens: hamburger menu (added 9 Dec) ----------
+   Up to 900px the sidebar slides in from the left, opened by the hamburger
+   button in the top bar (main.js adds .dash-menu-ready, so without JavaScript
+   the scrolling row of links above stays). A backdrop dims the page; Escape,
+   the close button, the backdrop or choosing a link closes it. */
+.dash-menu-btn, .dash-menu-close { display: none; }
+.dash-backdrop[hidden] { display: none; }
+button.dash-menu-btn, button.dash-menu-close {
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  color: var(--dash-ink);
+  background: var(--dash-soft);
+  border: 1px solid var(--dash-line);
+  border-radius: 12px;
+}
+button.dash-menu-btn:hover, button.dash-menu-close:hover {
+  color: var(--dash-accent-ink);
+  background: var(--dash-accent);
+  border-color: var(--dash-accent);
+}
+@media (max-width: 900px) {
+  .dash-menu-ready .dash-menu-btn, .dash-menu-ready .dash-menu-close { display: inline-grid; }
+  .dash-menu-ready .dash-sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 60;
+    width: min(18rem, 85vw);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.25rem;
+    padding: 1.25rem 1rem;
+    border-right: 1px solid var(--dash-line);
+    border-bottom: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+    transform: translateX(-105%);
+    visibility: hidden;
+    transition: transform 220ms ease, visibility 0s linear 220ms;
+  }
+  .dash-menu-open .dash-sidebar { transform: none; visibility: visible; transition: transform 220ms ease; }
+  .dash-menu-ready .dash-brand span { display: inline; }
+  .dash-menu-ready .dash-nav ul { flex-direction: column; }
+  .dash-menu-ready .dash-nav a { white-space: normal; }
+  .dash-menu-ready .sidebar-card:not(:empty) { display: block; }
+  .dash-menu-ready .dash-sidebar #logout { margin: auto 0 0; white-space: normal; }
+  .dash-backdrop { position: fixed; inset: 0; z-index: 55; background: rgba(15, 18, 30, 0.5); }
+  .dash-menu-ready .dash-top { align-items: center; }
+  .dash-menu-ready .dash-title { flex: 1 1 auto; min-width: 0; font-size: 1.35rem; }
+}
+@media (max-width: 640px) {
+  /* Keep the top bar to one row of controls: just the avatar in the user chip. */
+  .dash-menu-ready .user-chip { padding: 0.25rem; }
+  .dash-menu-ready .user-chip__name, .dash-menu-ready .user-chip__role { display: none; }
+  .dash-menu-ready .dash-search { order: 10; flex-basis: 100%; max-width: none; }
+}
+[data-theme="contrast"] button.dash-menu-btn,
+[data-theme="contrast"] button.dash-menu-close,
+[data-theme="contrast"] .dash-sidebar #logout { color: #000000; background: #ffffff; border: 2px solid #000000; }
+[data-theme="contrast"] .dash-backdrop { background: rgba(0, 0, 0, 0.7); }
+@media (prefers-reduced-motion: reduce) {
+  .dash-menu-ready .dash-sidebar, .dash-menu-open .dash-sidebar { transition: none; }
 }

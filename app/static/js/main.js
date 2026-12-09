@@ -158,7 +158,57 @@ function bindLangPicker() {
   });
 }
 
+// ---------- Dashboard menu (small screens) ----------
+// Up to 900px wide the dashboard sidebar becomes a slide-in menu opened by the
+// hamburger button in the top bar. Without JavaScript the sidebar stays a
+// scrolling row of links (dash.css); the "dash-menu-ready" class turns the menu on.
+function bindDashMenu() {
+  const button = document.getElementById("dash-menu");
+  const sidebar = document.getElementById("dash-sidebar");
+  if (!button || !sidebar) return;
+  const closeButton = document.getElementById("dash-menu-close");
+  const backdrop = document.getElementById("dash-backdrop");
+  const content = document.querySelector(".dash-main");
+  const wide = typeof window.matchMedia === "function" ? window.matchMedia("(min-width: 901px)") : null;
+  document.body.classList.add("dash-menu-ready");
+  let open = false;
+
+  function setOpen(next, { focus = true } = {}) {
+    open = next;
+    document.body.classList.toggle("dash-menu-open", open);
+    button.setAttribute("aria-expanded", String(open));
+    if (backdrop) backdrop.hidden = !open;
+    if (content) content.inert = open; // the page behind the menu can't be reached while it is open
+    if (!focus) return;
+    if (open) {
+      const first = sidebar.querySelector("a, button");
+      if (first) first.focus();
+    } else {
+      button.focus();
+    }
+  }
+
+  button.addEventListener("click", () => setOpen(!open));
+  if (closeButton) closeButton.addEventListener("click", () => setOpen(false));
+  if (backdrop) backdrop.addEventListener("click", () => setOpen(false));
+  // Choosing a link closes the menu (the Training/Testing links stay on the same page).
+  sidebar.addEventListener("click", (event) => {
+    const target = event.target;
+    if (open && target && typeof target.closest === "function" && target.closest("a")) setOpen(false, { focus: false });
+  });
+  document.addEventListener("keydown", (event) => {
+    if (open && event.key === "Escape") setOpen(false);
+  });
+  // Growing past 900px shows the normal sidebar, so drop the open state.
+  if (wide && typeof wide.addEventListener === "function") {
+    wide.addEventListener("change", (event) => {
+      if (event.matches && open) setOpen(false, { focus: false });
+    });
+  }
+}
+
 bindLogout();
+bindDashMenu();
 bindLangPicker();
 bindBrowserControls();
 bindThemePicker();

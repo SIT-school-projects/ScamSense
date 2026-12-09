@@ -106,5 +106,7 @@
   "login.new_to": "初次使用识骗通？",
   "login.create_account": "创建账户",
   "form.show_password": "显示密码",
-  "dashboard.search": "搜索培训和测试"
+  "dashboard.search": "搜索培训和测试",
+  "base.menu_open": "打开菜单",
+  "base.menu_close": "关闭菜单"
 }

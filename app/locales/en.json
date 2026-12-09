@@ -106,5 +106,7 @@
   "login.new_to": "New to ScamSense?",
   "login.create_account": "Create an account",
   "form.show_password": "Show password",
-  "dashboard.search": "Search training and tests"
+  "dashboard.search": "Search training and tests",
+  "base.menu_open": "Open menu",
+  "base.menu_close": "Close menu"
 }

@@ -106,5 +106,7 @@
   "login.new_to": "Baru di Celik Penipuan?",
   "login.create_account": "Buat akaun",
   "form.show_password": "Tunjukkan kata laluan",
-  "dashboard.search": "Cari latihan dan ujian"
+  "dashboard.search": "Cari latihan dan ujian",
+  "base.menu_open": "Buka menu",
+  "base.menu_close": "Tutup menu"
 }

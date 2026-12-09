@@ -106,5 +106,7 @@
   "login.new_to": "மோசடி விழிப்புக்குப் புதியவரா?",
   "login.create_account": "கணக்கை உருவாக்குங்கள்",
   "form.show_password": "கடவுச்சொல்லைக் காட்டு",
-  "dashboard.search": "பயிற்சி, தேர்வுகளைத் தேடுங்கள்"
+  "dashboard.search": "பயிற்சி, தேர்வுகளைத் தேடுங்கள்",
+  "base.menu_open": "மெனுவைத் திற",
+  "base.menu_close": "மெனுவை மூடு"
 }
