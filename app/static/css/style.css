@@ -1667,4 +1667,11 @@ button.call-mic--on { background: var(--bad-fg); border-color: var(--bad-fg); co
      a separate little scroll area above the answers. */
   main[data-page="training"] .app:not(.app--plain) .app__thread { overflow-y: auto; }
   main[data-page="training"] .app:not(.app--plain) .app__messages { flex: 0 0 auto; overflow: visible; }
+  /* The conversation header (avatar, name, @handle) stays at the top while the
+     rest of the conversation scrolls under it. */
+  main[data-page="training"] .app:not(.app--plain) .app__header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
 }
