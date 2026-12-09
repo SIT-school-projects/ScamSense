@@ -159,9 +159,10 @@ def admin_export(admin: User = Depends(admin_user), db: Session = Depends(get_db
 class GenerateIn(BaseModel):
     category: str | None = None
     difficulty: str | None = None
-    save: bool = False
 
 
+# Generate live (9 Dec): inspect-only. It runs one pipeline pass and returns the trace; it never
+# saves a question, so no admin can add content that learners see.
 @router.post("/api/admin/generate")
 @limiter.limit(config.GENERATE_RATE_LIMIT)
 def admin_generate(
@@ -180,32 +181,4 @@ def admin_generate(
     trace = pipeline.run_pipeline(
         category=body.category, difficulty=body.difficulty, existing_texts=list(db.scalars(texts_q))
     )
-    trace["saved_question_id"] = None
-    if body.save:
-        if trace.get("mock"):
-            raise HTTPException(409, "The AI pipeline is still a mock, so nothing was saved")
-        if not trace.get("approved"):
-            raise HTTPException(409, "The question did not pass validation and the checker, so it was not saved")
-        qd = trace["question"]
-        q = Question(
-            category=qd["category"],
-            kind=qd["kind"],
-            scam_subtype=qd.get("scam_subtype"),
-            brand_name=qd["brand_name"],
-            official_domain=qd["official_domain"],
-            message_text=qd["message_text"],
-            options=qd["options"],
-            correct_index=qd["correct_index"],
-            red_flags=qd.get("red_flags", []),
-            explanation=qd.get("explanation", ""),
-            difficulty=qd.get("difficulty", "medium"),
-            generator_model=trace.get("generator_model"),
-            checker_model=trace["checker"].get("model"),
-            checker_agrees=trace["checker"].get("agrees"),
-            status="approved",
-            flag_tags=pipeline.flag_tags(trace),
-        )
-        db.add(q)
-        db.commit()
-        trace["saved_question_id"] = q.id
     return trace

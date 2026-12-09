@@ -1,4 +1,4 @@
-﻿// Shared helper: the merged catalog of one language (app/locales/<lang>.json + <lang>/*.json).
+// Shared helper: the merged catalog of one language (app/locales/<lang>.json + <lang>/*.json).
 import { readFileSync, readdirSync } from "node:fs";
 
 export function catalogOf(lang) {

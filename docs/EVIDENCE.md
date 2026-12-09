@@ -175,7 +175,7 @@ What this does not show: 10 runs is a small sample, the advisories were written 
 
 ## 4. "Is this a scam?" checker
 
-Source: `data/eval/check_report.json` (with `check_set.jsonl` and `check_results.jsonl`). Reproduce: `.\.venv\Scripts\python.exe -m scripts.eval_check`.
+Source: `data/eval/check_report.json` (with `check_set.jsonl` and `check_results.jsonl`). Reproduce: `.\.venv\Scripts\python.exe -m scripts.eval_check run` (`invent`, `fetch` and `build` make the set).
 
 Set: 118 fictional messages (92 scam, 26 genuine) made with Adaption Invent, so the labels are AI-invented (cost about 12 credits). Model: `qwen-SEA-LION-v5-397b-a17b-plus`, with read-only advisory grounding. All 118 got an answer, with 0 errors (3 failed calls were retried).
 
@@ -211,25 +211,25 @@ Not yet re-measured on the live Render deployment, in Chinese, Malay or Tamil (t
 
 Run on the final code:
 
-- `.\.venv\Scripts\python.exe -m pytest -q -W ignore`: **845 passed** (local Docker Postgres on port 5433). The tests share one throwaway test database, so two runs at the same time interfere with each other; run them one at a time.
+- `.\.venv\Scripts\python.exe -m pytest -q -W ignore`: **874 passed** (local Docker Postgres on port 5433). The tests share one throwaway test database (`scamsense_test`), so two runs at the same time interfere with each other; run them one at a time, or give each run its own `TEST_DB_NAME`.
 - `npm test` (`node --test`): **186 passed**.
 
 They cover the static link and phone checks (`tests/test_linkcheck.py`), the eval scripts (`tests/test_eval_scripts.py`, `tests/test_eval_quality.py`), every page rendering (`tests/test_pages_render_all.py`), and a smoke test that loads every page script against a fake DOM and fake API (`tests/js/pages_smoke.test.js`). They also cover the code rules (including the 2 Scam / 2 Legitimate split), grading, answer hiding, certificate issue and verification, the call simulator's number masking, translations (every key in all 4 languages), trending slots and source-after-answer, the scam checker (reply validation, link and phone removal, invented advisory links dropped, nothing written to the database, upload limits), the Adaption import, and the advisory board. AI calls in tests use fake models, so results do not depend on an API. These tests check behaviour, not whether the AI's content is right; that is what sections 1 to 4 are for.
 
-## 8. Reproduce the measurements
+## 7. Reproduce the measurements
 
 ```powershell
-.\.venv\Scripts\python.exe -m scripts.eval_check                          # section 4
+.\.venv\Scripts\python.exe -m scripts.eval_check run                      # section 4
 .\.venv\Scripts\python.exe -m scripts.eval_trending                       # section 3
 .\.venv\Scripts\python.exe -m scripts.eval_adaption_quality run           # Custom Evals score (resumable)
 .\.venv\Scripts\python.exe -m scripts.import_adaption_dataset --fix-domains   # domain recovery
 ```
 
-## 7. Ready-to-use 5-question pre-test
+## 8. Ready-to-use 5-question pre-test
 
 Paste into a Google Form (multiple choice, one correct answer each). Use the settings "Shuffle option order" and "Required". Show the question text and the official website, exactly as below. Tell testers: "These are made-up companies. The official website of each company is given."
 
-The questions come from `data/backup_questions.json`. They are also in the app's backup bank, so a tester may see the same question again in ScamSense; say so when you report results, or replace them with other questions from the same file.
+This template was not used for the study in section 1, which used the hand-written quiz in Appendix A. The questions come from `data/backup_questions.json`. They are also in the app's backup bank, so a tester may see the same question again in ScamSense; say so when you report results, or replace them with other questions from the same file.
 
 **Form intro text:** "Decide whether each message is a scam or genuine. All companies are made up. Answer on your own."
 

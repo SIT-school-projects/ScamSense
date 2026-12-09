@@ -677,9 +677,9 @@ button.browser__close:focus-visible { outline: 2px solid var(--focus); outline-o
 .browser__btn, button.browser__btn {
   display: inline-grid;
   place-items: center;
-  width: 40px;
-  min-height: 40px;
-  height: 40px;
+  width: 44px;
+  min-height: 44px;
+  height: 44px;
   padding: 0;
   color: var(--chrome-icon);
   background: transparent;
@@ -806,7 +806,7 @@ html:active-view-transition-type(back)::view-transition-new(page) { animation-na
 .theme-picker select {
   display: inline-block;
   width: auto;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0.3rem 0.5rem;
   font-size: 0.9rem;
   border-width: 1px;
@@ -815,7 +815,7 @@ html:active-view-transition-type(back)::view-transition-new(page) { animation-na
 }
 @media (max-width: 600px) {
   .theme-picker label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
-  .theme-picker select { min-height: 36px; max-width: 7.5rem; }
+  .theme-picker select { min-height: 44px; max-width: 7.5rem; }
 }
 
 /* =====================================================================
@@ -1535,7 +1535,7 @@ html:active-view-transition-type(theme)::view-transition-group(*) { animation-du
    call clock, round call buttons; hanging up slides up the scam-or-real choice) and
    the transcript, reply box and notices in a side panel. The phone screen is dark
    in every theme, like a real call screen (white text on #1f2a4d ~14:1, muted
-   #c9d1e4 on #101528 ~12:1); the contrast theme makes it pure black and white.
+   #c9d1e4 on #101528 ~12:1).
    Answer green #137333 and hang-up red #c5221f carry white icons (>= 5.6:1). */
 .call-layout {
   display: grid;
@@ -1791,7 +1791,7 @@ button.call-btn--listening[aria-pressed="true"] .call-btn__icon { color: #ffffff
    lines are transcript cards with a call-blue edge; your questions and
    answers are green, like the answer button.
    White on #1f2a4d ~14:1; white on #137333 ~6.2:1; --text on --in-bg
-   ~15:1 light, ~12:1 dark. The contrast theme keeps its black and white.
+   ~15:1 light, ~12:1 dark.
    ===================================================================== */
 .app--phone {
   --in-bg: light-dark(#eef1f8, #262b3a);

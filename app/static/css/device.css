@@ -96,8 +96,6 @@
 .browser[data-device="tablet"] #theme-cycle { order: 4; }
 .browser[data-device="tablet"] .browser__loading { order: 5; }
 
-/* ---------- Contrast theme: plain black 4px bezel, no decoration ---------- */
-
 /* ---------- Narrow screens: tablet fills the viewport, no bezel ---------- */
 @media (max-width: 600px) {
   body.has-browser:has(.browser[data-device="tablet"]) { padding: 0; }

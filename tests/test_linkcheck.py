@@ -321,3 +321,29 @@ def test_only_the_adaption_url_is_ever_posted(monkeypatch):
     analysis = lc.analyze("see https://evil-host.xyz/login and http://10.0.0.1/x and bit.ly/a")
     lc.finish_search(analysis, lc.start_search(analysis))
     assert urls == [lc.advisories.RESPONSES_URL]
+
+
+# ---- fixer B: IP validation, cache cap ----
+
+@pytest.mark.parametrize("text", ["on 15.03.24.10 we met", "version 10.20.30.400 is out", "build 1.2.3.4 done",
+                                  "see 10.20.30.400/login", "date 15.03.24.10/5"])
+def test_dates_and_versions_are_not_ip_links(text):
+    assert lc.extract_urls(text) == []
+
+
+@pytest.mark.parametrize("text, host", [("go to http://192.168.1.10/login", "192.168.1.10"),
+                                        ("pay at 8.8.8.8/pay now", "8.8.8.8")])
+def test_real_ip_links_are_found(text, host):
+    urls = lc.extract_urls(text)
+    assert len(urls) == 1 and lc.parse_url(urls[0])["host"] == host and lc.parse_url(urls[0])["is_ip"]
+
+
+def test_search_cache_is_capped(monkeypatch):
+    monkeypatch.setattr(lc, "_call_search", lambda payload: {})
+    monkeypatch.setattr(lc, "official_match", lambda data, domain: None)
+    lc.clear_cache()
+    for i in range(lc.CACHE_MAX + 25):
+        lc.search_official(f"d{i}.example")
+    assert len(lc._cache) == lc.CACHE_MAX
+    assert "d0.example" not in lc._cache and f"d{lc.CACHE_MAX + 24}.example" in lc._cache
+    lc.clear_cache()

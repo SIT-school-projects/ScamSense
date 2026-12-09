@@ -1,4 +1,4 @@
-﻿"""Backup question banks in zh, ms and ta match the English bank (see docs/I18N_PLAN.md section 8)."""
+"""Backup question banks in zh, ms and ta match the English bank (see docs/I18N_PLAN.md section 8)."""
 import json
 import re
 from pathlib import Path

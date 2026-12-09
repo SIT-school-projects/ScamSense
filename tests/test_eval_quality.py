@@ -1,4 +1,4 @@
-﻿from scripts import eval_adaption_quality as m
+from scripts import eval_adaption_quality as m
 
 
 def test_sample_shape():

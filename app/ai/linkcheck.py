@@ -123,7 +123,11 @@ _SCHEME_RE = re.compile(rf"(?<![A-Za-z0-9])https?://[{_URL_CHARS}]+", re.I)
 _BARE_RE = re.compile(
     r"(?<![A-Za-z0-9@._\-/])(?:www\.)?(?:[A-Za-z0-9](?:[A-Za-z0-9\-]{0,61}[A-Za-z0-9])?\.)+"
     rf"(?:{'|'.join(BARE_TLDS)})(?![A-Za-z0-9\-@])(?::\d{{1,5}})?(?:/[{_URL_CHARS}]*)?", re.I)
-_IP_RE = re.compile(rf"(?<![\d.])(?:\d{{1,3}}\.){{3}}\d{{1,3}}(?![\d@]|\.\d)(?::\d{{1,5}})?(?:/[{_URL_CHARS}]*)?")
+# Only real IPv4 addresses (each octet 0-255, no leading zeros) written like a URL host, i.e.
+# followed by a :port or a /path. Dates and versions such as 15.03.24.10 are not links.
+_OCTET = r"(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)"
+_IP_RE = re.compile(rf"(?<![\d.]){_OCTET}(?:\.{_OCTET}){{3}}(?![\d@]|\.\d)"
+                    rf"(?::\d{{1,5}}(?:/[{_URL_CHARS}]*)?|/[{_URL_CHARS}]*)")
 _DOT_RE = re.compile(r"\s?[\[({]\s*(?:\.|dot)\s*[\])}]\s?", re.I)
 _HXXP_RE = re.compile(r"(?<![A-Za-z0-9])hxxp(s?)(?:\[:\]|:)?(?:\[:\]|//)", re.I)
 _NUMERIC_HOST_RE = re.compile(r"^(?:0x[0-9a-f]+|\d+)(?:\.(?:0x[0-9a-f]+|\d+)){0,3}$", re.I)
@@ -489,6 +493,7 @@ def prompt_notes(analysis: dict) -> str:
 # ---------- official-source search (optional, the only network call) ----------
 
 _cache: dict[str, tuple[float, str | None]] = {}
+CACHE_MAX = 500  # domains come from user text, so the cache is capped (oldest evicted first)
 _cache_lock = threading.Lock()
 _pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="linkcheck")
 
@@ -557,7 +562,10 @@ def search_official(domain: str) -> str | None:
         log.info("official search skipped (%s)", exc.__class__.__name__)
         return None
     with _cache_lock:
+        _cache.pop(domain, None)
         _cache[domain] = (now, url)
+        while len(_cache) > CACHE_MAX:
+            del _cache[next(iter(_cache))]
     return url
 
 

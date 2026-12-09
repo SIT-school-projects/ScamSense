@@ -22,7 +22,8 @@ LLM_MODEL_CHECK = os.getenv("LLM_MODEL_CHECK", "")
 # Adaption (hackathon partner) is used for SPECIFIC jobs only; Groq stays the main provider:
 #   - AI text in Chinese, Malay and Tamil (test questions, checker, phone caller), with the
 #     SEA-LION models built for South-East Asian languages; falls back to Groq if Adaption fails
-#   - the Scam Advisory Board (web search of official sources, and its translations)
+#   - the Scam Advisory Board: tries web search (disabled on our account), then reads the police
+#     sitemap (app/ai/advisory_pages.py); also its translations
 ADAPTION_API_KEY = os.getenv("ADAPTION_API_KEY", "")
 ADAPTION_API_KEYS = [k.strip() for k in os.getenv("ADAPTION_API_KEYS", "").split(",") if k.strip()] or (
     [ADAPTION_API_KEY] if ADAPTION_API_KEY else [])

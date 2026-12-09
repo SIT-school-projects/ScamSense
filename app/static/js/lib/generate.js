@@ -4,11 +4,10 @@
 export const NOT_RUN_TEXT = "Not run";
 
 // Builds the POST /api/admin/generate body. "random" maps to null.
-export function buildGenerateRequest({ category, difficulty, save } = {}) {
+export function buildGenerateRequest({ category, difficulty } = {}) {
   return {
     category: category === "random" ? null : category,
     difficulty: difficulty === "random" ? null : difficulty,
-    save: Boolean(save),
   };
 }
 

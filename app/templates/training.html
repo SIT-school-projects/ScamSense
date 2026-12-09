@@ -4,6 +4,7 @@
 {% block main_attrs %}data-category="{{ category }}"{% endblock %}
 {% block content %}
 <div id="training-root" class="stack">
+  <h1>{{ category_names[category] }}</h1>
   <p class="muted">{{ t("training.loading") }}</p>
 </div>
 {% endblock %}

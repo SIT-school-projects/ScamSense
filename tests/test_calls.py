@@ -207,7 +207,9 @@ def test_call_is_in_the_learners_language(client, Session, lang):
 def test_prompts_name_the_language(lang):
     seen = []
     original = call_sim._ask
-    call_sim._ask = lambda system, user, model: (seen.append(system + "\n" + user) or original(system, user, model))
+    from tests.conftest import fake_call_ai  # never the real AI: tests must run offline and cost nothing
+    fake_call_ai.prompts = []
+    call_sim._ask = lambda system, user, model: (seen.append(system + "\n" + user) or fake_call_ai(system, user, model))
     try:
         call = call_sim.new_call(9001, "scam", lang)
         call_sim.caller_line(call)
@@ -260,3 +262,51 @@ def test_link_glued_to_chinese_text_is_cleaned():
     # needs the validators._DOMAIN_RE fix for non-English text (agent 4)
     line = call_sim.clean_line("请到harbor-pay.com查看，或访问harborbank.example了解")
     assert "harbor-pay.com" not in line and "harborbank.example" in line
+
+# ---- fixer B: masking and strict parsing ----
+
+@pytest.mark.parametrize("text", ["it is 1,2,3,4,5,6", "pin 1/2/3/4", "code 4.5.6.7", "num 12 34-56.78",
+                                  "my cvv is 123", "the 3-digit security code is 987", "CVC 456 ok"])
+def test_separated_digits_and_cvv_are_hidden(text):
+    masked, hidden = call_sim.mask_numbers(text)
+    assert hidden and not any(d in masked for d in ("1,2", "1/2", "4.5", "123", "987", "456", "34-56"))
+
+
+@pytest.mark.parametrize("text", ["I have 2 kids", "I am 67", "see you at 10:30", "it costs $5.50", "123 is my number",
+                                  "I paid $1,250 today", "I have 3 kids, 2 dogs"])
+def test_small_numbers_times_and_prices_stay(text):
+    assert call_sim.mask_numbers(text) == (text, False)
+
+
+def _call_with(monkeypatch, reply):
+    import json
+    monkeypatch.setattr(call_sim, "_ask", lambda s, u, m: reply if isinstance(reply, str) else json.dumps(reply))
+    return call_sim.new_call(987001, "scam")
+
+
+def test_null_or_empty_line_uses_fallback(monkeypatch):
+    from app.i18n import translate
+    for line in (None, "", "   "):
+        call = _call_with(monkeypatch, {"line": line, "hang_up": False})
+        assert call_sim.caller_line(call) == translate("en", "call.hello")
+    call_sim.end_call(987001)
+
+
+def test_hang_up_is_parsed_strictly(monkeypatch):
+    for value, expected in ((True, True), ("true", True), ("false", False), ("no", False), (False, False), (None, False)):
+        call = _call_with(monkeypatch, {"line": "Hi", "hang_up": value})
+        call_sim.caller_line(call)
+        assert bool(call.get("ended")) is expected, value
+    call_sim.end_call(987001)
+
+
+def test_judge_strict_bool_and_string_list(monkeypatch):
+    call = _call_with(monkeypatch, {"line": "Hi"})
+    call_sim.caller_line(call)
+    call_sim.add_learner_line(call, "hello")
+    import json
+    reply = {"gave_details": "false", "what_they_gave": "my code", "red_flags": ["x"], "good_moves": [], "tip": ""}
+    monkeypatch.setattr(call_sim, "_ask", lambda s, u, m: json.dumps(reply))
+    out = call_sim.judge(call)
+    assert out["gave_details"] is False and out["what_they_gave"] == ["my code"]
+    call_sim.end_call(987001)

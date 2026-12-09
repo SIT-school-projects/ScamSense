@@ -1,9 +1,11 @@
 """Insert obviously-fake PLACEHOLDER questions so the test flow can be tried before A's pool exists.
 
-Run:  python -m scripts.seed_dev_questions
+Run:  python -m scripts.seed_dev_questions [--yes]
 They are tagged generator_model='dev-placeholder'. Never use them for the demo or real evidence.
 Safe to re-run (skips ones already stored).
 """
+import argparse
+
 from sqlalchemy import select
 
 from app import config
@@ -17,6 +19,24 @@ BRANDS = [
 ]
 SCAM_PER_CATEGORY = 8
 LEGIT_PER_CATEGORY = 5
+
+
+
+def confirm_target(yes: bool, action: str, input_fn=input) -> bool:
+    """Print the target DB (password hidden); ask first unless --yes or the host is local."""
+    from sqlalchemy.engine import make_url
+
+    from app import config
+
+    try:
+        url = make_url(config.DATABASE_URL)
+        shown, host = url.render_as_string(hide_password=True), url.host or ""
+    except Exception:
+        shown, host = "(DATABASE_URL could not be read)", ""
+    print(f"Target database: {shown}")
+    if yes or host in ("localhost", "127.0.0.1", "::1"):
+        return True
+    return input_fn(f"{action} on this database? [y/N] ").strip().lower() == "y"
 
 
 def build(category: str, kind: str, n: int) -> dict:
@@ -54,7 +74,12 @@ def build(category: str, kind: str, n: int) -> dict:
     }
 
 
-def main() -> None:
+def main(argv=None) -> None:
+    parser = argparse.ArgumentParser(description="Insert fake PLACEHOLDER questions into the DATABASE_URL database (dev only).")
+    parser.add_argument("--yes", action="store_true", help="skip the confirmation prompt for a non-local database")
+    args = parser.parse_args(argv)
+    if not confirm_target(args.yes, "Insert placeholder questions"):
+        raise SystemExit("Nothing written.")
     init_db()
     added = 0
     with get_session_factory()() as db:

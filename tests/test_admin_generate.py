@@ -67,37 +67,6 @@ def admin_client(client):
     return client
 
 
-def test_generate_saves_approved_question(admin_client, Session, monkeypatch):
-    monkeypatch.setattr("app.ai.generator.complete", fake_generator)
-    monkeypatch.setattr("app.ai.checker.complete", make_checker(True))
-    r = admin_client.post("/api/admin/generate", json={"category": "sms", "difficulty": "easy", "save": True})
-    assert r.status_code == 200, r.text
-    trace = r.json()
-    assert trace["approved"] is True and trace["mock"] is False
-    assert trace["validation"]["passed"] is True and trace["checker"]["agrees"] is True
-    with Session() as db:
-        q = db.get(Question, trace["saved_question_id"])
-        assert q.status == "approved" and q.category == "sms" and q.checker_agrees is True
-
-
-def test_generate_without_save_stores_nothing(admin_client, Session, monkeypatch):
-    monkeypatch.setattr("app.ai.generator.complete", fake_generator)
-    monkeypatch.setattr("app.ai.checker.complete", make_checker(True))
-    r = admin_client.post("/api/admin/generate", json={"category": "email"})
-    assert r.status_code == 200 and r.json()["saved_question_id"] is None
-    with Session() as db:
-        assert db.scalars(select(Question)).all() == []
-
-
-def test_checker_disagreement_is_not_saved(admin_client, Session, monkeypatch):
-    monkeypatch.setattr("app.ai.generator.complete", fake_generator)
-    monkeypatch.setattr("app.ai.checker.complete", make_checker(False))
-    r = admin_client.post("/api/admin/generate", json={"category": "sms", "save": True})
-    assert r.status_code == 409  # spec section 7: save of an unapproved question is refused
-    with Session() as db:
-        assert db.scalars(select(Question)).all() == []
-
-
 def test_llm_outage_returns_trace_not_500(admin_client, monkeypatch):
     def boom(*a, **k):
         raise LLMError("down")
@@ -106,13 +75,34 @@ def test_llm_outage_returns_trace_not_500(admin_client, monkeypatch):
     r = admin_client.post("/api/admin/generate", json={"category": "sms"})
     assert r.status_code == 200
     assert r.json()["approved"] is False and r.json()["question"] is None
-    assert admin_client.post("/api/admin/generate", json={"category": "sms", "save": True}).status_code == 409
 
 
-def test_stored_questions_feed_the_duplicate_rule(admin_client, monkeypatch):
-    """Repeated runs must eventually be refused as near-duplicates of what is already stored."""
+def test_stored_questions_feed_the_duplicate_rule(admin_client, Session, monkeypatch):
+    """Stored English questions (of the chosen category) are passed to the near-duplicate rule."""
+    from app.ai import pipeline
+    from app.db import Question
+    with Session() as db:
+        for lang, cat, text in (("en", "sms", "EN SMS stored"), ("en", "email", "EN EMAIL stored"), ("zh", "sms", "ZH SMS stored")):
+            db.add(Question(category=cat, kind="scam", brand_name="SwiftParcel", official_domain="swiftparcel.example",
+                            message_text=text, options=["a", "b", "c", "d"], correct_index=0, lang=lang, status="approved"))
+        db.commit()
+    seen = {}
+    monkeypatch.setattr(pipeline, "run_pipeline", lambda **kw: seen.update(kw) or {"mock": False, "approved": False})
+    assert admin_client.post("/api/admin/generate", json={"category": "sms"}).status_code == 200
+    assert seen["existing_texts"] == ["EN SMS stored"]  # same category, English only
+
+def test_generate_never_saves_a_question(admin_client, Session, monkeypatch):
+    """Generate live is inspect-only (9 Dec): even an approved run, or an old client sending
+    save=true, adds nothing to the question bank."""
+    from app.db import Question
     monkeypatch.setattr("app.ai.generator.complete", fake_generator)
     monkeypatch.setattr("app.ai.checker.complete", make_checker(True))
-    assert admin_client.post("/api/admin/generate", json={"category": "sms", "save": True}).status_code == 200
-    codes = [admin_client.post("/api/admin/generate", json={"category": "sms", "save": True}).status_code for _ in range(15)]
-    assert 409 in codes  # refused by the near-duplicate rule once a similar question is stored
+    with Session() as db:
+        before = db.query(Question).count()
+    for body in ({"category": "sms"}, {"category": "sms", "save": True}):
+        r = admin_client.post("/api/admin/generate", json=body)
+        assert r.status_code == 200 and r.json()["approved"] is True
+        assert "saved_question_id" not in r.json()
+    with Session() as db:
+        assert db.query(Question).count() == before
+

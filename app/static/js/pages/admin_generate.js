@@ -13,7 +13,6 @@ const form = document.getElementById("generate-form");
 const categorySelect = document.getElementById("gen-category");
 const categoryNotice = document.getElementById("category-notice");
 const difficultySelect = document.getElementById("gen-difficulty");
-const saveBox = document.getElementById("gen-save");
 const submit = document.getElementById("gen-submit");
 const progress = document.getElementById("gen-progress");
 const root = document.getElementById("generate-root");
@@ -171,8 +170,6 @@ function panel(title, state, buildContent) {
 function renderTrace(trace) {
   const states = panelStates(trace);
   const status = finalStatus(trace);
-  const savedId = trace.saved_question_id;
-  const savedText = savedId !== null && savedId !== undefined ? `Yes (question #${savedId})` : "No";
 
   clear(root);
   root.appendChild(
@@ -180,7 +177,6 @@ function renderTrace(trace) {
       "div",
       { class: "stack" },
       el("p", {}, el("strong", {}, "Final status: "), badge(status, FINAL_STATUS_CLASS[status] || "status--bad")),
-      el("p", {}, el("strong", {}, "Saved to pool: "), savedText),
       trace.generator_model ? el("p", {}, el("strong", {}, "Generator model: "), String(trace.generator_model)) : null,
       trace.mock ? el("p", { class: "notice" }, "This is a mock pipeline run. The real AI pipeline is not connected yet.") : null,
     ),
@@ -195,7 +191,7 @@ function renderTrace(trace) {
       panel("4. Checker Verdict", states.checker, () => checkerContent(trace.checker, trace.question)),
     ),
   );
-  announce(`Pipeline finished: ${status}. Saved to pool: ${savedText}.`);
+  announce(`Pipeline finished: ${status}.`);
 }
 
 // ---------- Generate ----------
@@ -213,7 +209,6 @@ async function generate() {
   const body = buildGenerateRequest({
     category: categorySelect.value,
     difficulty: difficultySelect.value,
-    save: saveBox.checked,
   });
   clear(root);
   startProgress();

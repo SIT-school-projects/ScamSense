@@ -116,7 +116,9 @@ _MS_WORDS = r"(?:kosong|sifar|satu|dua|tiga|empat|lima|enam|tujuh|lapan|sembilan
 _TA_WORDS = (r"(?:பூஜ்ஜியம்|பூஜ்யம்|சுழியம்|சைபர்|ஜீரோ|ஒன்று|ஒண்ணு|இரண்டு|ரெண்டு|மூன்று|மூணு|நான்கு|நாலு"
              r"|ஐந்து|அஞ்சு|ஆறு|ஏழு|எட்டு|ஒன்பது|ஒம்பது)")
 _TAMIL = "\u0B80-\u0BFF"  # \b does not work next to Tamil vowel signs, so use lookarounds
-_DIGITS_RE = re.compile(r"\d[\d\s-]{2,}\d")                    # 4+ digits, spaces/dashes allowed
+_DIGITS_RE = re.compile(r"(?<![$\d,./-])\d[\d\s,/.-]{2,}\d(?![\d])")  # 4+ digits, with spaces, dashes, commas, dots or slashes between
+_CVV_HINT_RE = re.compile(r"cvv|cvc|security\s+code|3[\s-]*digit|three[\s-]*digit", re.I)
+_CVV_RE = re.compile(r"(?<![\d$.,:/-])\d{3}(?![\d.,:/%-])")
 _SPOKEN_RE = re.compile(rf"\b{_NUMBER_WORDS}(?:[\s,-]+{_NUMBER_WORDS}){{3,}}\b", re.I)
 _SPOKEN_ZH_RE = re.compile(rf"{_ZH_DIGIT}(?:[\s,，、-]*{_ZH_DIGIT}){{3,}}")
 _SPOKEN_MS_RE = re.compile(rf"\b{_MS_WORDS}(?:[\s,-]+{_MS_WORDS}){{3,}}\b", re.I)
@@ -140,9 +142,16 @@ def _brand_for(group: str) -> str:
     return random.choice(_brands[group])
 
 
+def _is_price_or_small(run: str) -> bool:
+    """True for a lone decimal such as 5.50 or 12.75 (a price), which is not secret."""
+    return re.fullmatch(r"\d{1,3}\.\d{2}", run) is not None
+
+
 def mask_numbers(text: str) -> tuple[str, bool]:
     """Hide digit runs (4+) and 4+ spoken digits, so real OTPs or card numbers never reach the AI."""
-    masked = _DIGITS_RE.sub(HIDDEN, text)
+    masked = _DIGITS_RE.sub(lambda m: m.group(0) if _is_price_or_small(m.group(0)) else HIDDEN, text)
+    if _CVV_HINT_RE.search(text):
+        masked = _CVV_RE.sub(HIDDEN, masked)
     for pattern in (_SPOKEN_RE, _SPOKEN_ZH_RE, _SPOKEN_MS_RE, _SPOKEN_TA_RE):
         masked = pattern.sub(HIDDEN, masked)
     return masked, masked != text
@@ -195,6 +204,11 @@ def _transcript(call: dict) -> str:
     return "\n".join(f"{'Caller' if who == 'caller' else 'Learner'}: {text}" for who, text in call["turns"])
 
 
+def _strict_bool(value) -> bool:
+    """True only for JSON true or the string "true" (bool("false") would be True)."""
+    return value is True or (isinstance(value, str) and value.strip().lower() == "true")
+
+
 def caller_line(call: dict) -> str:
     """Ask the AI for the caller's next line, append it, and return it. Raises llm.LLMError."""
     scam = call["kind"] == "scam"
@@ -214,8 +228,10 @@ def caller_line(call: dict) -> str:
         raw = _ask(system, user, config.LLM_MODEL_GENERATE)
     try:
         data = json.loads(raw)
-        line, hang_up = str(data["line"]), bool(data.get("hang_up", False))
-    except (ValueError, KeyError, TypeError):
+        raw_line = data["line"]
+        line = "" if raw_line is None else str(raw_line)
+        hang_up = _strict_bool(data.get("hang_up", False))
+    except (ValueError, KeyError, TypeError, AttributeError):
         raise llm.LLMError("caller reply was not the expected JSON")
     line = clean_line(line) or translate(lang, "call.hello")
     call["turns"].append(("caller", line))
@@ -236,6 +252,12 @@ def _tricks_in(call: dict, lang: str) -> list[str]:
     return [translate(lang, f"call.trick.{call['subtype']}.{i}") for i in (1, 2)]
 
 
+def _as_list(value) -> list:
+    if value is None:
+        return []
+    return [value] if isinstance(value, str) else list(value)
+
+
 def judge(call: dict) -> dict:
     """Second AI reads the masked transcript. Falls back to a simple rule if the AI fails."""
     lang = call.get("lang", DEFAULT_LANG)
@@ -252,8 +274,8 @@ def judge(call: dict) -> dict:
                        config.LLM_MODEL_CHECK)
         data = json.loads(raw)
         out = {
-            "gave_details": bool(data.get("gave_details")) or fallback["gave_details"],
-            "what_they_gave": [str(x) for x in data.get("what_they_gave", [])][:3],
+            "gave_details": _strict_bool(data.get("gave_details")) or fallback["gave_details"],
+            "what_they_gave": [str(x) for x in _as_list(data.get("what_they_gave"))][:3],
             "red_flags": [str(x) for x in data.get("red_flags", [])][:3] or fallback["red_flags"],
             "good_moves": [str(x) for x in data.get("good_moves", [])][:2],
             "tip": str(data.get("tip", ""))[:300],

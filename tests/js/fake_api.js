@@ -169,10 +169,10 @@ export function createApi({ lang = "en", variant = "done" } = {}) {
           explanation: "The link does not match." },
         validation: { passed: true, errors: [] },
         checker: { model: "m", best_index: 0, ambiguous: false, none_correct: false, reason: "ok", agrees: true },
-        generator_model: "m", approved: true, saved_question_id: null }
+        generator_model: "m", approved: true }
         : { mock: true, recipe: { category: "sms", kind: "scam", scam_subtype: "parcel_fee", difficulty: "easy",
           brand_name: "QuickBox", official_domain: "quickbox.example", red_flags: [] },
-        question: null, validation: null, checker: null, generator_model: null, approved: false, saved_question_id: null });
+        question: null, validation: null, checker: null, generator_model: null, approved: false });
     }
     return null;
   }

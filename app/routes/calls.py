@@ -5,14 +5,14 @@ dashboard, admin stats and certificates work unchanged. The call itself (scenari
 transcript) lives only in memory in app/ai/call_sim.py and is dropped at the verdict.
 """
 from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app import config, progress
 from app.ai import call_sim
 from app.ai.llm import LLMError
-from app.auth import current_user
+from app.auth import current_user, has_control_chars
 from app.db import TestAttempt, User, get_db, utcnow
 from app.i18n import lang_of, translate
 from app.limiter import learner_key, limiter
@@ -24,6 +24,13 @@ UNAVAILABLE = "The call simulator is not available right now. Please try again l
 
 class SayIn(BaseModel):
     text: str = Field(min_length=1, max_length=call_sim.MAX_REPLY_CHARS)
+
+    @field_validator("text")
+    @classmethod
+    def _no_control_chars(cls, value: str) -> str:
+        if has_control_chars(value):
+            raise ValueError("Text contains control characters")
+        return value
 
 
 class VerdictIn(BaseModel):

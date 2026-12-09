@@ -506,9 +506,9 @@
   }
   .dash-brand span { display: none; }
   .dash-nav ul { flex-direction: row; }
-  .dash-nav a { white-space: nowrap; }
+  .dash-nav a { white-space: normal; }
   .sidebar-card { display: none; }
-  .dash-sidebar #logout { margin: 0 0 0 auto; white-space: nowrap; }
+  .dash-sidebar #logout { margin: 0 0 0 auto; }
   .dash-search { margin-left: 0; max-width: none; }
 }
 @media (max-width: 640px) {

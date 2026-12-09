@@ -27,5 +27,6 @@
   "error.verdict_values": "verdict must be 'scam' or 'real'",
   "error.cert_not_found": "Certificate not found",
   "error.cert_pass_all": "Pass every category before requesting a certificate",
-  "error.test_not_prepared": "Could not prepare this test. Please start the test again."
+  "error.test_not_prepared": "Could not prepare this test. Please start the test again.",
+  "error.bad_characters": "Please remove unusual control characters and try again."
 }

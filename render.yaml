@@ -42,3 +42,6 @@ services:
         sync: false
       - key: ADVISORY_MODEL
         sync: false
+      # Model for the /check scanner (app/ai/scan.py). Defaults to qwen-SEA-LION-v5-397b-a17b-plus when unset.
+      - key: CHECK_MODEL
+        sync: false

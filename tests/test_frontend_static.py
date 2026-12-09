@@ -149,3 +149,17 @@ def test_scripts_import_the_i18n_helpers_they_use():
             if re.search(rf"(?<![\w.$]){helper}\(", code) and helper not in have:
                 missing.append(f"{path.relative_to(JS)}: {helper}()")
     assert missing == []
+
+
+CSS_FILES = sorted((ROOT / "app" / "static" / "css").glob("*.css"))
+
+
+def test_no_dead_contrast_theme_css():
+    for path in CSS_FILES:
+        assert '[data-theme="contrast"]' not in _read(path), _id(path)
+
+
+@pytest.mark.parametrize("path", TEMPLATE_FILES, ids=_id)
+def test_svgs_hidden_or_labelled(path):
+    for tag in re.findall(r"<svg\b[^>]*>", _read(path)):
+        assert re.search(r'aria-hidden="true"|role=|aria-label', tag), f"{_id(path)}: {tag[:80]}"

@@ -28,7 +28,8 @@ ScamSense teaches people to spot scams, tests them with messages the AI writes f
   - a second AI that answers without seeing the answer key and must agree with it
 - Each question shows the brand's official domain, so links can be compared fairly.
 - One question at a time. After each answer the learner sees whether it was right, the correct answer, the red flags and the explanation.
-- **Tests built from real scams:** up to 2 of the scam questions follow a recent official Singapore advisory, using the same trick with a fictional brand. After answering, the learner sees "Based on a real scam reported on <date>" with a link to the source.
+- **Adaptive questions:** up to 2 of the 3 scam questions practise the red flags this learner has missed most often in earlier tests (any category), most-missed first. It is plain code with no extra AI call, and the learner is not told. A learner with no misses gets a normal test.
+- **Tests built from real scams:** up to 2 of the scam questions left after the adaptive ones follow a recent official Singapore advisory, using the same trick with a fictional brand. After answering, the learner sees "Based on a real scam reported on <date>" with a link to the source.
 - Pass mark is 4 out of 5. Retakes are unlimited, and every attempt gets new questions.
 - No time limit.
 - If the AI is slow, a backup bank of 623 checked questions fills in, in the test's language (English 192, Chinese 152, Malay 150, Tamil 129).
@@ -67,7 +68,7 @@ ScamSense teaches people to spot scams, tests them with messages the AI writes f
 - The latest scam advisories from official Singapore sources: police.gov.sg, scamshield.gov.sg, scamalert.sg, gov.sg, mas.gov.sg and csa.gov.sg.
 - Each one is explained simply, with red flags and what to do, in the learner's language.
 - Each links to the original advisory and to the matching lesson.
-- Status: the board refreshes itself. When the page is opened and the newest alert is over 12 hours old, a background refresh (at most every 12 hours, retry no sooner than 30 minutes after an attempt) tries Adaption web search first. It is disabled on our account, so it falls back to the official police sitemap: up to 3 new advisory pages per run, newest first, last 365 days, real date from the URL, allowlisted hosts only. SEA-LION writes the summary, red flags, what-to-do, category and zh/ms/ta translations. 15 real police advisories (Mar to Dec 2026) are stored. Manual: `scripts/add_advisory.py --discover N`, `--file`, or `--url ... --published`.
+- Status: the board refreshes itself. When the page is opened and the newest alert is over 12 hours old, a background refresh (at most every 12 hours, retry no sooner than 30 minutes after an attempt) tries Adaption web search first. It is disabled on our account, so it falls back to the official police sitemap: up to 3 new advisory pages per run, newest first, last 365 days, real date from the URL, allowlisted hosts only. It keeps a page only if the address has a scam word (scam, phishing, fraud and similar), the page text mentions scams, and the model confirms it is a scam warning (`is_scam_advisory`); festival or road-closure notices are skipped. SEA-LION writes the summary, red flags, what-to-do, category and zh/ms/ta translations. 14 real police advisories (Mar to Dec 2026) are stored; the board shows the newest 12. Manual: `scripts/add_advisory.py --discover N`, `--file`, or `--url ... --published`.
 - Web search (built, first choice once Adaption enables it): keeps an advisory only if its link was really returned by the search; would add ScamShield, MAS and CSA.
 
 ### "Is this a scam?" checker (`/check`)
@@ -133,6 +134,6 @@ ScamSense teaches people to spot scams, tests them with messages the AI writes f
 
 ## Under the hood
 - Python FastAPI, Postgres (Neon), plain HTML, CSS and JavaScript. Deployed on Render.
-- 845 Python tests and 186 JavaScript tests, including tests that run every page script in a fake browser (`tests/js/pages_smoke.test.js`) and render every page in all 4 languages (`tests/test_pages_render_all.py`).
+- 874 Python tests and 186 JavaScript tests, including tests that run every page script in a fake browser (`tests/js/pages_smoke.test.js`) and render every page in all 4 languages (`tests/test_pages_render_all.py`).
 - Evaluation scripts: `eval_check.py`, `eval_trending.py` and `eval_adaption_quality.py` (see `docs/EVIDENCE.md`).
 

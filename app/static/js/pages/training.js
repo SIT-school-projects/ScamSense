@@ -1,5 +1,5 @@
 // Training_Page: lesson, examples and the mini-question drawn as conversations
-// in the App_Shell for the category's app (Requirements 4.1â€“4.11).
+// in the App_Shell for the category's app (Requirements 4.1-4.11).
 import { api, errorText } from "../lib/api.js";
 import { loginUrl } from "../lib/nav.js";
 import { appKind, optionText, paragraphsOf } from "../lib/apps.js";

@@ -8,13 +8,14 @@ from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import delete, func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
 from app import config, progress
 from app.ai import advisories, live_test
-from app.auth import current_user
+from app.auth import current_user, has_control_chars
 from app.i18n import lang_of
 from app.db import (
     Advisory,
@@ -97,6 +98,14 @@ def _own_attempt(db: Session, attempt_id: int, user: User) -> TestAttempt:
     return attempt
 
 
+def _mcq_attempt(db: Session, attempt_id: int, user: User) -> TestAttempt:
+    """Like _own_attempt, but a phone-call attempt (no question ids) is not a question test."""
+    attempt = _own_attempt(db, attempt_id, user)
+    if attempt.category == config.CALL_CATEGORY or not attempt.question_ids:
+        raise HTTPException(404, "Attempt not found")
+    return attempt
+
+
 class AnswerIn(BaseModel):
     n: int
     choice: int
@@ -104,6 +113,13 @@ class AnswerIn(BaseModel):
 
 class ReportIn(BaseModel):
     reason: str = Field(default="", max_length=500)
+
+    @field_validator("reason")
+    @classmethod
+    def _no_control_chars(cls, value: str) -> str:
+        if has_control_chars(value):
+            raise ValueError("Text contains control characters")
+        return value
 
 
 @router.post("/api/tests/{category}/start")
@@ -148,7 +164,7 @@ def start_test(
 @router.get("/api/tests/{attempt_id}/status")
 def attempt_status(attempt_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
     """How many question slots are filled. No question or answer data."""
-    attempt = _own_attempt(db, attempt_id, user)
+    attempt = _mcq_attempt(db, attempt_id, user)
     live_test.fill_overdue(db, attempt)
     ready = sum(1 for q in attempt.question_ids if q is not None)
     all_ready = ready == attempt.total
@@ -159,7 +175,7 @@ def attempt_status(attempt_id: int, user: User = Depends(current_user), db: Sess
 
 @router.get("/api/tests/{attempt_id}/questions/{n}")
 def get_question(attempt_id: int, n: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
-    attempt = _own_attempt(db, attempt_id, user)
+    attempt = _mcq_attempt(db, attempt_id, user)
     if not 0 <= n < attempt.total:
         raise HTTPException(404, "Question not found")
     if n > 0 and attempt.answers[n - 1] is None:
@@ -175,7 +191,10 @@ def get_question(attempt_id: int, n: int, user: User = Depends(current_user), db
         UserQuestionSeen.user_id == user.id, UserQuestionSeen.question_id == qid))
     if seen is None:
         db.add(UserQuestionSeen(user_id=user.id, question_id=qid))
-        db.commit()
+        try:
+            db.commit()
+        except IntegrityError:  # a parallel request for the same question stored it first
+            db.rollback()
     return {"n": n, **_public(q)}
 
 
@@ -184,7 +203,8 @@ def answer_question(
     attempt_id: int, body: AnswerIn, user: User = Depends(current_user), db: Session = Depends(get_db)
 ):
     attempt = db.scalar(select(TestAttempt).where(TestAttempt.id == attempt_id).with_for_update())
-    if attempt is None or attempt.user_id != user.id:
+    if (attempt is None or attempt.user_id != user.id or attempt.category == config.CALL_CATEGORY
+            or not attempt.question_ids):
         raise HTTPException(404, "Attempt not found")
     n = body.n
     if not 0 <= n < attempt.total or body.choice not in (0, 1, 2, 3):

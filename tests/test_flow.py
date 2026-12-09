@@ -497,7 +497,7 @@ def test_admin_generate_trace_and_save_guard(client):
     assert r.status_code == 200
     trace = r.json()
     assert {"recipe", "question", "validation", "checker"} <= set(trace)
-    assert client.post("/api/admin/generate", json={"save": True}).status_code == 409  # nothing approved without a configured LLM
+    assert "saved_question_id" not in client.post("/api/admin/generate", json={"save": True}).json()  # inspect-only
     assert client.post("/api/admin/generate", json={"category": "bogus"}).status_code == 422
 
 

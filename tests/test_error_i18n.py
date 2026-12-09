@@ -1,4 +1,4 @@
-﻿"""Learner-facing server error texts are in the English catalog and shown in the learner's language."""
+"""Learner-facing server error texts are in the English catalog and shown in the learner's language."""
 import re
 from pathlib import Path
 

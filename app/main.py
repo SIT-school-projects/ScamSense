@@ -1,9 +1,10 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
-from fastapi.exception_handlers import http_exception_handler
+from fastapi.exceptions import RequestValidationError
+from fastapi.exception_handlers import http_exception_handler, request_validation_exception_handler
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
-from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -30,17 +31,62 @@ app = FastAPI(
     openapi_url=None if IS_PROD else "/openapi.json",
 )
 app.state.limiter = limiter
-app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+
+async def rate_limited(request: Request, exc: RateLimitExceeded):
+    """429 as {"detail": ...} in the learner's language, with Retry-After like the other errors."""
+    return JSONResponse(
+        {"detail": i18n.translate(i18n.lang_of(request), "api.wait")},
+        status_code=429,
+        headers={"Retry-After": "60"},  # every limit is per minute
+    )
+
+
+app.add_exception_handler(RateLimitExceeded, rate_limited)
+
+
+def _wants_html_page(request: Request) -> bool:
+    return not request.url.path.startswith("/api/") and "text/html" in request.headers.get("accept", "")
+
+
+def _not_found_page(request: Request):
+    from app.routes.pages import render  # late: pages imports a lot
+
+    return render(request, "404.html", None, status_code=404)
 
 
 @app.exception_handler(StarletteHTTPException)
 async def translated_http_error(request: Request, exc: StarletteHTTPException):
     """Error messages in the learner's language (texts listed under error.* in app/locales)."""
+    if exc.status_code == 404 and _wants_html_page(request):
+        return _not_found_page(request)
     if isinstance(exc.detail, str):
         exc.detail = i18n.translate_error(i18n.lang_of(request), exc.detail)
     return await http_exception_handler(request, exc)
 
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request: Request, exc: RequestValidationError):
+    """A bad path value on a page (GET /result/abc) is a missing page for a browser."""
+    if _wants_html_page(request):
+        return _not_found_page(request)
+    return await request_validation_exception_handler(request, exc)
+
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
+
+@app.middleware("http")
+async def refuse_oversized_check(request, call_next):
+    """Refuse a huge /api/check upload from its Content-Length, before the body is parsed."""
+    if request.method == "POST" and request.url.path == "/api/check":
+        try:
+            size = int(request.headers.get("content-length", "0"))
+        except ValueError:
+            size = 0
+        if size > check.MAX_REQUEST_BYTES:
+            detail = i18n.translate_error(i18n.lang_of(request), check.TOO_BIG)
+            return JSONResponse({"detail": detail}, status_code=413)
+    return await call_next(request)
+
 
 @app.middleware("http")
 async def security_headers(request, call_next):

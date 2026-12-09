@@ -77,7 +77,7 @@ The admin dashboard shows which red flags learners miss most (spec sections 6 an
 
 | Source | Tags |
 |---|---|
-| AI questions (live tests, `generate_pool.py`, Generate live "save") | The recipe's red flags (`pipeline.flag_tags`); `[]` for legit |
+| AI questions (live tests, `generate_pool.py`, and, before 9 Dec, Generate live "save") | The recipe's red flags (`pipeline.flag_tags`); `[]` for legit |
 | Backup bank | Hand-tagged in `data/backup_questions.json`, same tags copied to the zh, ms and ta files (a test checks they match). `python -m scripts.seed_backup` fills in tags on backup questions already in the database |
 | Questions saved before 9 Dec | `NULL`, not counted |
 

@@ -1,4 +1,4 @@
-﻿"""Tests built from this week's real scams: slot picking, prompt, saving, and the source shown after answering.
+"""Tests built from this week's real scams: slot picking, prompt, saving, and the source shown after answering.
 No network: the pipeline and the LLM are faked."""
 import json
 import random

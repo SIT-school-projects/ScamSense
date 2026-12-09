@@ -10,6 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.ai import advisories, llm, scan
+from app.auth import has_control_chars
 from app.db import Advisory, get_db
 from app.i18n import lang_of, translate
 from app.limiter import limiter
@@ -17,6 +18,11 @@ from app.routes.pages import CurrentUser, render, role_of
 
 log = logging.getLogger(__name__)
 router = APIRouter()
+
+# Whole request (one 4 MB screenshot plus the text and multipart framing). Larger is refused
+# from the Content-Length header, before the body is read (see app/main.py).
+MAX_REQUEST_BYTES = 5 * 1024 * 1024
+TOO_BIG = "The screenshot is too big. Please use one under 4 MB."
 
 
 @router.get("/check", response_class=HTMLResponse)
@@ -49,13 +55,15 @@ def check_api(request: Request, text: str = Form(""), image: UploadFile | None =
               db: Session = Depends(get_db)):
     lang = lang_of(request)
     text = (text or "").strip()
+    if has_control_chars(text):
+        raise HTTPException(422, "Please remove unusual control characters and try again.")
     if len(text) > scan.MAX_TEXT:
         raise HTTPException(400, "The message is too long. Paste the first 2000 characters.")
     picture = None
     if image is not None and image.filename:
         data = image.file.read(scan.MAX_IMAGE_BYTES + 1)
         if len(data) > scan.MAX_IMAGE_BYTES:
-            raise HTTPException(413, "The screenshot is too big. Please use one under 4 MB.")
+            raise HTTPException(413, TOO_BIG)
         mime = scan.image_type(data)
         if not data or mime is None:
             raise HTTPException(400, "Please upload a PNG, JPEG or WebP screenshot.")

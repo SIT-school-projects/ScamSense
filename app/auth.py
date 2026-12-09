@@ -8,7 +8,7 @@ from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from itsdangerous import BadSignature, URLSafeTimedSerializer
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -84,16 +84,39 @@ def admin_user(user: User = Depends(current_user)) -> User:
 
 
 # ---------- request models ----------
+# NUL and other C0 control characters (tab, newline and carriage return are fine) make Postgres fail.
+CONTROL_CHARS = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+
+
+def has_control_chars(value: str) -> bool:
+    return bool(CONTROL_CHARS.search(value))
+
+
+def _no_control_chars(value):
+    if isinstance(value, str) and has_control_chars(value):
+        raise ValueError("Text contains control characters")
+    return value
+
+
+def _strip_names(value):
+    return value.strip() if isinstance(value, str) else value
+
+
 class RegisterIn(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     email: str = Field(max_length=254)
     password: str = Field(min_length=8, max_length=200)
     org_code: str | None = Field(default=None, max_length=40)
 
+    _clean = field_validator("name", "email", "password", "org_code", mode="before")(_no_control_chars)
+    _strip = field_validator("name", mode="before")(_strip_names)
+
 
 class LoginIn(BaseModel):
     email: str = Field(max_length=254)
     password: str = Field(max_length=200)
+
+    _clean = field_validator("email", "password", mode="before")(_no_control_chars)
 
 
 class OrgRegisterIn(BaseModel):
@@ -101,6 +124,9 @@ class OrgRegisterIn(BaseModel):
     admin_name: str = Field(min_length=1, max_length=100)
     email: str = Field(max_length=254)
     password: str = Field(min_length=8, max_length=200)
+
+    _clean = field_validator("org_name", "admin_name", "email", "password", mode="before")(_no_control_chars)
+    _strip = field_validator("org_name", "admin_name", mode="before")(_strip_names)
 
 
 def _clean_email(email: str) -> str:
