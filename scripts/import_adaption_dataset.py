@@ -212,6 +212,17 @@ def extract_message(prompt: str, brand: str = "") -> tuple[str | None, str | Non
 
 
 BRAND_PAIRS = {(name, domain) for group in generator.BRANDS.values() for name, domain in group}
+_DOMAINS_BY_BRAND: dict[str, set[str]] = defaultdict(set)
+for _name, _domain in BRAND_PAIRS:
+    _DOMAINS_BY_BRAND[_name].add(_domain)
+_DOMAIN_SHAPE = re.compile(r"^[a-z0-9][a-z0-9.-]*\.[a-z]{2,}$")
+
+
+def fix_domain_in_text(text: str, wrong: str, official: str) -> str:
+    """Replace exact occurrences of the wrong domain (also with a www. or http(s):// prefix) by the official
+    one. A longer domain that merely contains it (shop.wrong.com, wrong.com.sg, x-wrong.com) is left alone."""
+    pattern = re.compile(r"(?<![\w@.-])((?:https?://)?(?:www\.)?)" + re.escape(wrong) + r"(?![\w-]|\.\w)", re.I)
+    return pattern.sub(lambda m: m.group(1) + official, text)
 
 # Free-text red flag -> fixed tag (generator.RED_FLAGS), checked in order, at most 2 tags.
 _FLAG_WORDS = [
@@ -235,7 +246,7 @@ def flag_tags_for(red_flags: list[str]) -> list[str]:
     return tags[:2]
 
 
-def prefilter(row: dict) -> tuple[dict | None, str | None]:
+def prefilter(row: dict, fix_domains: bool = False) -> tuple[dict | None, str | None]:
     """(question without options, None) for a usable row, or (None, drop reason)."""
     lang = map_lang(row)
     if lang is None:
@@ -257,11 +268,17 @@ def prefilter(row: dict) -> tuple[dict | None, str | None]:
         return None, "unknown_kind"
     brand = str(key.get("brand_name") or "").strip()
     domain = str(key.get("official_domain") or "").strip().lower()
+    wrong_domain = None
     if (brand, domain) not in BRAND_PAIRS:
-        return None, "unknown_brand"
+        official = next(iter(_DOMAINS_BY_BRAND[brand])) if len(_DOMAINS_BY_BRAND.get(brand, ())) == 1 else None
+        if not (fix_domains and official and _DOMAIN_SHAPE.match(domain)):
+            return None, "unknown_brand"
+        wrong_domain, domain = domain, official
     message, reason = extract_message(prompt, brand)
     if message is None:
         return None, reason
+    if wrong_domain:
+        message = fix_domain_in_text(message, wrong_domain, domain)
     if brand not in message:
         return None, "brand_not_in_message"
     flags = key.get("red_flags") or []
@@ -279,6 +296,8 @@ def prefilter(row: dict) -> tuple[dict | None, str | None]:
         "brand_name": brand, "official_domain": domain, "message_text": message,
         "red_flags": flags, "explanation": str(key.get("explanation") or "").strip(), "lang": lang,
     }
+    if wrong_domain:
+        question["domain_fixed"] = True
     # Same rules as the live pipeline: only .example links (legit: official domain only) and no
     # phone number except +65 0000 0000.
     if validators._check_links(question, kind):
@@ -410,7 +429,8 @@ def bank_texts() -> dict[str, list[str]]:
 
 class Importer:
     def __init__(self, done: dict[int, dict], existing: dict[str, list[str]], counters: Counters,
-                 options_fn=write_options, check_fn=checker.check):
+                 options_fn=write_options, check_fn=checker.check, fix_domains=False):
+        self.fix_domains = fix_domains
         self.done = done
         self.lock = threading.Lock()
         self.counters = counters
@@ -428,8 +448,16 @@ class Importer:
 
     def process(self, index: int, row: dict) -> dict | None:
         """The progress entry for one row, or None when an AI error should be retried on a rerun."""
-        base, reason = prefilter(row)
+        entry = self._process(index, row)
+        if entry is not None and self.fix_domains:
+            entry["fix_pass"] = True
+        return entry
+
+    def _process(self, index: int, row: dict) -> dict | None:
+        base, reason = prefilter(row, self.fix_domains)
         entry = {"index": index, "lang": (base or {}).get("lang") or map_lang(row)}
+        if base and base.get("domain_fixed"):
+            entry["domain_fixed"] = True
         if base is None:
             return {**entry, "status": "dropped", "reason": reason}
         if self._duplicate(base):  # saves the AI call
@@ -477,7 +505,7 @@ def to_item(q: dict, checker_model: str) -> dict:
 
 def write_outputs(done: dict[int, dict]) -> dict[str, int]:
     by_lang = defaultdict(list)
-    for index in sorted(done):
+    for index in sorted(done, key=lambda i: (bool(done[i].get("domain_fixed")), i)):  # recovered rows go last
         entry = done[index]
         if entry["status"] == "kept":
             by_lang[entry["lang"]].append(entry["question"])
@@ -521,6 +549,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--limit", type=int, default=None, help="process at most N not-yet-done rows")
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--wait-minutes", type=float, default=45)
+    parser.add_argument("--fix-domains", action="store_true",
+                        help="reprocess rows dropped as unknown_brand: swap a wrong domain for the brand's .example one")
     parser.add_argument("--skip-download", action="store_true", help="use the existing raw.jsonl")
     args = parser.parse_args(argv)
 
@@ -530,13 +560,18 @@ def main(argv: list[str] | None = None) -> None:
         download(dataset_id)
     rows = read_rows()
     done = load_progress()
-    todo = [i for i in range(len(rows)) if i not in done]
+    before = build_report(rows, done, 0, 0) if args.fix_domains else None
+    if args.fix_domains:  # only rows dropped as unknown_brand and not yet retried; everything else stays as is
+        todo = [i for i in sorted(done) if done[i]["status"] == "dropped" and done[i]["reason"] == "unknown_brand"
+                and not done[i].get("fix_pass")]
+    else:
+        todo = [i for i in range(len(rows)) if i not in done]
     if args.limit is not None:
         todo = todo[:args.limit]
     print(f"{len(rows)} rows, {len(done)} already done, processing {len(todo)}", flush=True)
 
     counters = Counters()
-    importer = Importer(done, bank_texts(), counters)
+    importer = Importer(done, bank_texts(), counters, fix_domains=args.fix_domains)
     write_lock = threading.Lock()
     finished = 0
 
@@ -559,6 +594,20 @@ def main(argv: list[str] | None = None) -> None:
     report = build_report(rows, done, counters.ai_calls, pending=len(rows) - len(done))
     previous = json.loads(REPORT_FILE.read_text(encoding="utf-8")) if REPORT_FILE.exists() else {}
     report["ai_calls_total"] = previous.get("ai_calls_total", 0) + counters.ai_calls  # over all runs
+    if args.fix_domains:
+        fixed = [e for e in done.values() if e.get("domain_fixed")]
+        checked = [e for e in fixed if e.get("checked")]
+        report["fix_domains"] = {
+            "rows_reprocessed": sum(1 for e in done.values() if e.get("fix_pass")),
+            "recovered_kept": sum(e["status"] == "kept" for e in fixed),
+            "recovered_dropped_per_reason": dict(Counter(e["reason"] for e in fixed if e["status"] == "dropped")),
+            "still_unknown_brand": sum(1 for e in done.values() if e.get("fix_pass") and e.get("reason") == "unknown_brand"),
+            "kept_before": before["kept_per_language"], "kept_after": report["kept_per_language"],
+            "dropped_before": before["dropped_per_reason"], "dropped_after": report["dropped_per_reason"],
+            "checker_agreement_recovered": {"checked": len(checked), "agreed": sum(bool(e["checker_agrees"]) for e in checked),
+                "rate": round(sum(bool(e["checker_agrees"]) for e in checked) / len(checked), 3) if checked else None},
+            "ai_calls_this_run": counters.ai_calls,
+        }
     REPORT_FILE.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=2))
     print(f"Kept {kept}. AI calls made this run: {counters.ai_calls}")

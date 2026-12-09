@@ -29,7 +29,9 @@ MAX_TEXT = 2000
 MAX_IMAGE_BYTES = 4 * 1024 * 1024
 TIMEOUT_SECONDS = 60
 ATTEMPTS = 2
-MAX_TOKENS = 1200
+# The model reasons before it answers, and that reasoning counts toward this cap. At 1200 the
+# reasoning on genuine messages (often ~2,500 tokens) used it all and the answer came back empty.
+MAX_TOKENS = 6000
 MAX_CANDIDATES = 5
 CANDIDATE_POOL = 40  # newest stored advisories to choose from
 VERDICTS = ("scam", "legit", "unsure")
@@ -170,6 +172,7 @@ def _ask(system: str, text: str, image: tuple[str, bytes] | None) -> str:
         "response_format": {"type": "json_object"},
         "temperature": 0.2,
         "max_tokens": MAX_TOKENS,
+        "reasoning_effort": "low",  # shorter hidden reasoning: faster, and leaves room for the answer
     }
     last = None
     for attempt in range(ATTEMPTS):

@@ -1736,5 +1736,1585 @@
     "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
     "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
     "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Maple Savings",
+    "official_domain": "maplesavings.example",
+    "message_text": "[Maple Savings] 您的账户余额为 $1,200.50。感谢您选用我们的银行服务。",
+    "options": [
+      "Scam: 银行不会发短信通知余额",
+      "Legitimate: 短信里有品牌名所以是真的",
+      "Legitimate: 它显示余额但没有索取密码或链接",
+      "Scam: 短信里有具体金额所以是骗局"
+    ],
+    "correct_index": 2,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "这条短信看起来是真实的，因为它提供了具体的账户信息，却没有索取敏感数据。正规银行通常会发送余额更新，但绝不会通过短信索取密码或链接。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Northgate Logistics",
+    "official_domain": "northgatelogistics.example",
+    "message_text": "[Northgate Logistics] 你的包裹延误了。请前往 northgate-update.example 更新你的地址以便收货。",
+    "options": [
+      "Scam: 可疑的链接域名，紧急要求更新地址",
+      "Scam: 短信里有品牌名所以是诈骗",
+      "Legitimate: 短信里有品牌名，所以是真的",
+      "Legitimate: 快递公司常发短信通知，所以是真的"
+    ],
+    "correct_index": 0,
+    "red_flags": [
+      "可疑的链接域名 'northgate-update.example'",
+      "紧急要求更新地址以接收延误包裹"
+    ],
+    "flag_tags": [],
+    "explanation": "这条短信使用了一个与该公司官方网站不符的假域名来窃取你的资料。正规的快递公司绝不会通过短信叫你点击奇怪的链接来更新地址。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "恭喜！你中了 BazaarHub $500 礼券。请在此输入你的银行卡详情来领取：bazaarhub-prize.example/claim",
+    "options": [
+      "Legitimate: 短信提到BazaarHub所以是真的",
+      "Scam: 短信里有英文所以是骗局",
+      "Scam: 未经请求的中奖通知，要求提供银行卡详情",
+      "Legitimate: 链接里有品牌名所以是官方"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "未经请求的中奖通知",
+      "要求提供银行卡详情以领取礼券"
+    ],
+    "flag_tags": [],
+    "explanation": "这是一则网络钓鱼信息，企图通过承诺虚假奖励来窃取财务资料。正规公司绝不会要求用户通过不安全的链接提供信用卡详情来领取奖品。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "SwiftParcel：您的包裹被扣在仓库。请立即在 swiftparcel-pay.example 支付 $2.50 运费，以免包裹被退回。",
+    "options": [
+      "Legitimate: 短信里有品牌名所以是真的",
+      "Scam: 短信里有$符号所以是诈骗",
+      "Scam: 可疑的付款链接，紧急要求缴费",
+      "Legitimate: 短信提到包裹所以是真的"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "可疑的付款链接",
+      "紧急要求缴费"
+    ],
+    "flag_tags": [],
+    "explanation": "正规的快递公司不会通过短信链接要求支付运费来避免包裹被退回。所提供的网址与该公司的官方网站不符。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "NovaTel",
+    "official_domain": "novatel.example",
+    "message_text": "来自 NovaTel 的短信：您的账单已逾期。请立即付款，以免服务被切断。链接：novatel-bill.example/pay-now",
+    "options": [
+      "Scam: 短信里有链接，所以是骗局",
+      "Scam: 可疑域名，紧急威胁切断服务",
+      "Legitimate: 品牌名正确，所以是真的",
+      "Legitimate: 提到账单，所以是真的"
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "可疑域名 novatel-bill.example",
+      "紧急威胁切断服务"
+    ],
+    "flag_tags": [],
+    "explanation": "这条短信使用了与 NovaTel 官方网站不符的欺诈性域名，诱骗您点击。正规公司绝不会通过未经请求的短信中的可疑链接，要求您立即付款。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Maple Savings",
+    "official_domain": "maplesavings.example",
+    "message_text": "最后通知：您有一笔 Maple Savings 包裹的未付送货费。若未在 2 小时内支付$12.50，我们将采取法律行动。立即付款：http://maplesavings.example/debt",
+    "options": [
+      "Scam: 因为短信里有 $12.50，金额很小",
+      "Legitimate: 因为品牌名是 Maple Savings",
+      "Scam: 因为紧急威胁采取法律行动和可疑的付款链接",
+      "Legitimate: 因为短信里有官方域名，并且有品牌名和金额"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "紧急威胁采取法律行动",
+      "可疑的付款链接"
+    ],
+    "flag_tags": [],
+    "explanation": "这条信息利用恐吓手段和紧迫的截止日期，施压您点击恶意链接。正规公司绝不会通过短信要求立即付款，或为了小额送货费而威胁采取法律行动。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "FriendSphere",
+    "official_domain": "friendsphere.example",
+    "message_text": "你好！我是来自 FriendSphere 的。你的账户因违反政策被标记了。在此申诉：friendsphere-appeal.example",
+    "options": [
+      "Legitimate: 品牌名正确所以让人觉得是官方",
+      "Scam: 消息里有链接所以让人觉得不安全",
+      "Scam: 可疑的短链接和紧急的政策违规指控",
+      "Legitimate: 消息有问候所以让人觉得是官方"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "可疑的短链接",
+      "紧急的政策违规指控"
+    ],
+    "flag_tags": [],
+    "explanation": "这条信息使用短链接而非官方域名来隐藏真实去向。正规平台绝不会通过私信链接要求用户申诉违规行为。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "来自 SwiftParcel 的短信：您的包裹被扣留在转运站。请立即支付$2.50 费用以领取包裹。点击此处：swiftparcel-fee.example/pay",
+    "options": [
+      "Scam: 域名里有连字符，所以是钓鱼",
+      "Legitimate: 品牌名字正确，所以是真的",
+      "Scam: 未经请求要求付款才肯放行包裹，可疑域名与官方品牌不符",
+      "Legitimate: 域名包含品牌名，所以可信"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "未经请求要求付款才肯放行包裹",
+      "可疑域名与官方品牌不符"
+    ],
+    "flag_tags": [],
+    "explanation": "这是一则网络钓鱼信息，试图通过索取意外费用来窃取您的财务详情。正规的快递公司绝不会通过短信中的可疑链接要求付款。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Chirply",
+    "official_domain": "chirply.example",
+    "message_text": "恭喜 — 您的 Chirply 个人资料已被标记为官方认证。若要继续，请登录 https://chirply-login.example 输入您的凭据，并填入发送至您手机的验证码。此信息属机密。",
+    "options": [
+      "Legitimate: 链接有https标志，看起来很安全",
+      "Scam: 官方通常不会用恭喜作为消息开头",
+      "Scam: 通过讯息索取验证码，链接非官方域名",
+      "Legitimate: 链接域名包含chirply，所以可信"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "通过讯息索取双重认证验证码",
+      "链接至非官方登录域名"
+    ],
+    "flag_tags": [],
+    "explanation": "这是一则网络钓鱼讯息，旨在窃取您的账户凭据和验证码。正规平台绝不会要求用户通过直接讯息或外部链接输入密码或双重认证码。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Lion Trust Bank",
+    "official_domain": "liontrustbank.example",
+    "message_text": "[Lion Trust Bank] 感谢您使用我们的手机应用。您的一次性密码是 554321。请勿将此代码分享给任何人。",
+    "options": [
+      "Scam: 短信里有密码所以让人怀疑",
+      "Legitimate: 因为短信里有银行名字所以安全",
+      "Legitimate: 提供标准一次性密码和安全警告",
+      "Scam: 短信里有数字代码所以可能是诈骗"
+    ],
+    "correct_index": 2,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "这条信息看起来是合法的，因为它提供了标准的一次性密码，并附有明确的安全警告。使用手机应用的情境与收到此类代码的预期触发条件一致。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "恭喜！你赢得了 BazaarHub 发出的$500 礼券。点击此处兑换：bazaarhub-win.example/voucher。",
+    "options": [
+      "Legitimate: 消息有BazaarHub，所以是真的",
+      "Scam: 消息里有点击此处，所以是诈骗信息",
+      "Scam: 未经请求的中奖通知，可疑的非官方网址",
+      "Legitimate: 消息里有恭喜，所以是真实信息"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "未经请求的中奖通知",
+      "可疑的非官方网址"
+    ],
+    "flag_tags": [],
+    "explanation": "这条信息是诈骗，因为正规公司不会通过随机私信通知中奖者，并附上缩短或不匹配的链接。提供的域名与品牌官方网站不符，旨在窃取个人信息。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "FriendSphere",
+    "official_domain": "friendsphere.example",
+    "message_text": "嗨！这里是 FriendSphere 验证团队。根据您的粉丝数量，您的账户已被选中获得蓝 V 认证。请在 24 小时内完成 https://friendsphere-verify.example 的表格，否则名额将转给其他创作者。",
+    "options": [
+      "Legitimate: 它用了 FriendSphere 的名字",
+      "Scam: 它说'选中'你，这是常见的骗术",
+      "Scam: 要求通过外部链接填表，且设 24 小时期限",
+      "Legitimate: 它提到蓝 V 认证，这是平台的功能"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "要求通过外部链接填写表格",
+      "设定 24 小时紧急期限"
+    ],
+    "flag_tags": [],
+    "explanation": "这是一则网络钓鱼信息，旨在诱骗您访问假冒网站以窃取登录凭证。正规平台绝不会要求用户通过私信或外部表格进行账户验证或输入密码。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Northgate Logistics",
+    "official_domain": "northgatelogistics.example",
+    "message_text": "来自 Northgate Logistics 的短信：您的包裹投递失败。请在此更新您的地址：northgatelogistics-update.example/reschedule",
+    "options": [
+      "Legitimate: 短信里用了‘请’字且有品牌名所以是真的",
+      "Scam: 短信里有品牌名且用了‘请’字所以是诈骗",
+      "Scam: 未经请求的投递失败通知，可疑的非官方域名链接",
+      "Legitimate: 短信里没有错别字且用了‘请’字所以是真的"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "未经请求的投递失败通知",
+      "可疑的非官方域名链接"
+    ],
+    "flag_tags": [],
+    "explanation": "这是骗人的短信。真的物流公司不会用奇怪的链接让你改地址。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "FriendSphere",
+    "official_domain": "friendsphere.example",
+    "message_text": "嗨！我在 FriendSphere 看到你的资料。我有个很棒的投资机会，可以让你本金翻一倍。快私信我！",
+    "options": [
+      "Legitimate: 它显示了官方域名，所以可信",
+      "Scam: 它没有显示官方域名，所以可疑",
+      "Scam: 未经请求的投资邀约，承诺资金翻倍",
+      "Legitimate: 它提到了 FriendSphere"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "未经请求的投资邀约",
+      "承诺资金翻倍"
+    ],
+    "flag_tags": [],
+    "explanation": "这则信息是诈骗，因为它通过未经请求的私讯承诺不切实际的财务回报。正规的投资机会绝不会由陌生人在社交媒体上保证能让你的资金翻倍。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "紧急：您的 SwiftParcel 包裹投递失败，原因是地址无效。请立即支付 0.99 新元重新投递费，否则包裹将被退回。点击 http://swift-parcel-secure.example/update",
+    "options": [
+      "Legitimate: 短信里有品牌名所以是真的",
+      "Scam: 紧急要求支付小额重新投递费，可疑链接域名与官方品牌不符",
+      "Legitimate: 短信里有包裹信息所以是真的",
+      "Scam: 短信里有链接所以是假的"
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "紧急要求支付小额重新投递费",
+      "可疑链接域名与官方品牌不符"
+    ],
+    "flag_tags": [],
+    "explanation": "正规快递公司不会用短信链接收钱。这条信息催你快点付钱，链接也不是官方的，想骗你的银行卡信息。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "NovaTel",
+    "official_domain": "novatel.example",
+    "message_text": "嗨！我是 NovaTel 的代表。你赢得了一部免费的 5G 手机。请发送你的住家地址到 +65 0000 0000 来领取。",
+    "options": [
+      "Legitimate: NovaTel 是知名品牌，不会乱发讯息",
+      "Scam: NovaTel 不会用中文发讯息，这是假的",
+      "Scam: 未经请求的中奖通知，要求通过电话号码提供个人资料",
+      "Legitimate: 讯息里有官方域名和品牌名称 NovaTel"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "未经请求的中奖通知",
+      "要求通过电话号码提供个人资料"
+    ],
+    "flag_tags": [],
+    "explanation": "这条讯息承诺赠送免费手机，诱骗用户透过未经核实的电话号码分享私人资料。正规公司绝不会透过随机电话号码或私信要求用户提供住家地址。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "email",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "来自 Harbor Bank 的邮件：尊敬的客户，我们要提醒您，系统检测到您的账户有异常活动。请立即前往 harborbank-secure.example/login 验证您的账户，以免账户被暂停。",
+    "options": [
+      "Scam: 银行不会用中文发邮件",
+      "Legitimate: 邮件提到Harbor Bank",
+      "Scam: 可疑网址harborbank-secure.example和暂停威胁",
+      "Legitimate: 银行会提醒账户异常"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "可疑网址 harborbank-secure.example",
+      "以暂停账户作威胁的紧急要求"
+    ],
+    "flag_tags": [],
+    "explanation": "这封电邮利用假网址诱骗您交出登录资料。正规银行绝不会透过电邮中的链接，以暂停账户作威胁来要求客户验证账户。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Horizon Mobile",
+    "official_domain": "horizonmobile.example",
+    "message_text": "[Horizon Mobile] 重要提示：您的 SIM 卡将在 3 天后过期。请立即在 horizonmobile-renew.example 更新",
+    "options": [
+      "Scam: 短信里有链接就是诈骗",
+      "Scam: SIM 卡不会过期，更新网址可疑",
+      "Legitimate: 短信里有品牌名所以是真的",
+      "Legitimate: 短信里有重要提示所以是真的"
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "SIM 卡不会过期",
+      "可疑的更新网址"
+    ],
+    "flag_tags": [],
+    "explanation": "SIM 卡一般没有需要用户点击链接更新的过期日期。提供的网址并非 Horizon Mobile 的官方域名，很可能是钓鱼网站。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Horizon Mobile",
+    "official_domain": "horizonmobile.example",
+    "message_text": "来自：Horizon Mobile\n数据用量已达上限。您的网速将被调低，直至下个月。点击此处升级配套：https://horizonmobile-upgrade.example/plans",
+    "options": [
+      "Legitimate: 短信里有Horizon Mobile所以是真的",
+      "Scam: 链接有https所以是骗局",
+      "Scam: 用网速调低威胁，链接是仿冒域名",
+      "Legitimate: 链接域名里有horizonmobile所以安全"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "以网速被调低作为紧急威胁",
+      "链接使用的是仿冒域名，而非官方网站"
+    ],
+    "flag_tags": [],
+    "explanation": "这条信息利用虚假的紧急感，诱骗您点击模仿正规公司的恶意链接。正规的电信业者绝不会通过未经核实的链接，在未经请求的短信中要求客户升级配套。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "FriendSphere",
+    "official_domain": "friendsphere.example",
+    "message_text": "FriendSphere 警报：有陌生设备登录了你的账户。立刻保护账户：http://friendsphere.example/secure。",
+    "options": [
+      "Legitimate: 因为品牌名正确",
+      "Scam: 域名是保留的，催你立刻行动，链接不安全",
+      "Scam: 因为消息太短",
+      "Legitimate: 因为链接有 secure 字样"
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "使用了保留的 .example 域名",
+      "紧急行动号召搭配不安全的 HTTP 链接"
+    ],
+    "flag_tags": [],
+    "explanation": "该域名使用的是 .example，这是保留给文档使用的，真实公司无法拥有。正规的安全警报绝不会施压用户立即点击未加密的链接。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "FriendSphere",
+    "official_domain": "friendsphere.example",
+    "message_text": "来自 FriendSphere 的社交媒体私讯：嗨！我在国外遇困，钱包也丢了。可以转账$500 到 +65 0000 0000 吗？我明天就还你。麻烦快点。",
+    "options": [
+      "Scam: 因为 FriendSphere 是冒牌的",
+      "Legitimate: 因为消息里有 FriendSphere 名字",
+      "Scam: 紧急要求转账至手机号码，声称在国外遇困且丢失钱包",
+      "Legitimate: 因为消息里说明天就还你，这表示对方有诚意"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "紧急要求转账至手机号码",
+      "声称在国外遇困且丢失钱包"
+    ],
+    "flag_tags": [],
+    "explanation": "这条信息具有典型的冒充诈骗特征，骗子假装是遇困的朋友以索取紧急资金。像 FriendSphere 这样的正规平台不会在私讯中通过个人手机号码促成直接转账。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "[SwiftParcel] 您的包裹今天会送到。请在家等候签收。",
+    "options": [
+      "Scam: 没有我的名字，所以是诈骗。",
+      "Legitimate: 只通知送货，没有链接或要资料。",
+      "Scam: 没有追踪号码，所以是诈骗。",
+      "Legitimate: 有品牌名称，所以是真的。"
+    ],
+    "correct_index": 1,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "这则讯息看起来是合法的，因为它只是通知您送货安排，没有索取敏感资料或要求点击链接。正规的快递公司通常会发送这类通知，以确保有人在家接收包裹。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "email",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "National e-Services Portal",
+    "official_domain": "eservices-portal.example",
+    "message_text": "发自：National e-Services Portal <no-reply@eservices-portal.example>。主题：退税。您有一笔$500 的退税款项。请点击 eservices-portal.example/refund 领取。",
+    "options": [
+      "Legitimate: 发件人名称与品牌一致所以真",
+      "Scam: 电邮里有链接就一定是诈骗",
+      "Scam: 发件人域名通用，未经请求的退税声称",
+      "Legitimate: 发件人地址含no-reply所以正式"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "发件人域名通用",
+      "未经请求的退税声称"
+    ],
+    "flag_tags": [],
+    "explanation": "这封电邮的域名不是官方的。政府不会突然发电邮让你点链接领退税。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "National e-Services Portal",
+    "official_domain": "eservices-portal.example",
+    "message_text": "[National e-Services Portal] 您的健康筛查预约是明天上午 10 点。请携带您的身份证。",
+    "options": [
+      "Scam: 它没有链接所以是诈骗",
+      "Legitimate: 它要求带身份证所以安全",
+      "Legitimate: 它确认了预约，没有链接。",
+      "Scam: 政府不会发短信所以是诈骗"
+    ],
+    "correct_index": 2,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "这条短信看起来是合法的，因为它确认了已安排的预约，且未通过链接要求立即采取行动。官方政府通知通常会提醒公民即将到来的服务，而不会要求紧急验证。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "来自：SwiftParcel\n您的包裹 #SP8821 被扣留在集散中心。地址不完整。请立即支付 S$1.50 以释放包裹：https://swiftparcel-pay.example/fix",
+    "options": [
+      "Legitimate: 有品牌名就是真的",
+      "Legitimate: 有包裹编号所以是真的",
+      "Scam: 小额费用诱饵，不明链接要付款",
+      "Scam: 快递公司不会发短信"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "用小额费用做诱饵窃取信用卡资料",
+      "不明链接要求支付送货费"
+    ],
+    "flag_tags": [],
+    "explanation": "这条短信利用小额收费做诱饵，诱骗您在假网站上输入付款资料。正规的快递公司绝不会通过未经请求的短信链接要求支付重新投递费。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "嗨！我是 BazaarHub 团队的。你中了价值$100 的礼券！只要点击这里领取：bazaarhub.example/win",
+    "options": [
+      "Legitimate: 链接域名和品牌名一致，所以是真的",
+      "Scam: 消息里用了‘嗨’，太不正式，所以是骗局",
+      "Scam: 未经请求的中奖通知",
+      "Legitimate: 消息用中文写的，所以是真的"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "未经请求的中奖通知",
+      "可疑的 .example 链接域名"
+    ],
+    "flag_tags": [],
+    "explanation": "这条信息说你不请自来就中奖了，正规公司不会这样送礼物。不要点链接，可能是骗人的。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Lion Trust Bank",
+    "official_domain": "liontrustbank.example",
+    "message_text": "来自 Lion Trust Bank 的警报：我们检测到异常的登录活动。请立即前往 https://liontrustbank-alert.example 验证您的身份，以免账户被暂停。请输入您的完整密码和双重验证码（2FA）。",
+    "options": [
+      "Scam: 链接有https所以是骗局",
+      "Legitimate: 短信有银行名字所以是真的",
+      "Scam: 链接指向非官方域名，要求提供密码和双重验证码",
+      "Legitimate: 链接用https所以安全"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "链接指向非官方域名",
+      "要求提供密码和双重验证码"
+    ],
+    "flag_tags": [],
+    "explanation": "正规银行绝不会通过短信链接要求客户提供密码或双重验证码。这种要求在外部网站紧急验证身份的做法，是典型的网络钓鱼骗局，旨在窃取账户凭证。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "SwiftParcel：由于未缴付费用，我们无法投递您的包裹。请立即在 swiftparcel-pay.example 缴付 $5.90，否则包裹将被退回。",
+    "options": [
+      "Legitimate: 有SwiftParcel就是真的",
+      "Scam: 非官方域名，且紧急威胁包裹退回",
+      "Scam: 短信里有$5.90所以是假的",
+      "Legitimate: 有$5.90费用所以是真的"
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "非官方域名 swiftparcel-pay.example",
+      "以包裹将被退回作为紧急威胁"
+    ],
+    "flag_tags": [
+      "payment request by link"
+    ],
+    "explanation": "正规的快递公司绝不会通过短信链接到非官方域名来索取费用。这条信息利用紧急情况和虚假网址来窃取付款资料。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Lion Trust Bank",
+    "official_domain": "liontrustbank.example",
+    "message_text": "[Lion Trust Bank] 您的户口因安全风险被冻结。请在此登录以验证：liontrustbank-secure.example",
+    "options": [
+      "Scam: 银行不会冻结户口",
+      "Legitimate: 短信里有银行名字",
+      "Scam: 紧急户口冻结威胁，可疑的域名链接",
+      "Legitimate: 银行会用短信通知客户"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "紧急户口冻结威胁",
+      "可疑的 .example 域名链接"
+    ],
+    "flag_tags": [],
+    "explanation": "这条短信吓唬你，说户口被冻结。它让你点一个不是银行的链接，想偷你的密码。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "嗨！我是来自 BazaarHub 的。我们正在招聘兼职测试员，时薪$100。请联系 +65 0000 0000。",
+    "options": [
+      "Legitimate: 信息里有品牌名称 BazaarHub",
+      "Scam: 时薪$100太高，且用个人手机号码联系",
+      "Legitimate: 它提到官方域名和兼职测试员工作，所以是合法的",
+      "Scam: BazaarHub 不是知名品牌，所以是骗局"
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "时薪高得不合理（$100）",
+      "通过个人手机号码而非官方渠道联系"
+    ],
+    "flag_tags": [],
+    "explanation": "这条信息提供高得离谱的薪水来做简单的测试工作，目的是快速引诱受害者上当。正规公司绝不会通过未经请求的私信或个人手机号码进行招聘或敏感沟通。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "来自 BazaarHub 的社交媒体私信：你中了免费礼物！点击这个链接领取：bazaarhub-prize.example/win。赶快，优惠即将过期！",
+    "options": [
+      "Legitimate: 它有品牌名称所以是真的",
+      "Scam: 链接里有拼写错误",
+      "Scam: 未经请求的中奖通知，非官方域名",
+      "Legitimate: 它来自社交媒体所以可信"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "未经请求的中奖通知",
+      "可疑的非官方域名"
+    ],
+    "flag_tags": [],
+    "explanation": "这条信息是诈骗，因为正规公司不会通过未经请求的私信发送紧急链接来宣布中奖。提供的域名与品牌官方网站不符，旨在窃取个人信息。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "Harbor Bank: 您的户口刚被转账了$500。如果不是您操作的，请立刻拨打 +65 0000 0000。",
+    "options": [
+      "Scam: 短信中使用$符号，正规银行只会用中文“元”来写金额",
+      "Legitimate: 短信显示Harbor Bank，品牌名正确所以像官方",
+      "Scam: 紧急要求拨打未经验证的号码，缺乏账户详情的通用称呼",
+      "Legitimate: 短信提到$500，正规银行会写具体金额看起来真实"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "紧急要求拨打未经验证的号码",
+      "缺乏账户详情的通用称呼"
+    ],
+    "flag_tags": [],
+    "explanation": "这条短信制造虚假的紧迫感，诱骗您拨打欺诈电话。正规银行绝不会通过未经请求的短信，要求客户致电核实交易。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "嗨！我是来自 BazaarHub 的。你赢得了一张价值$100 的免费礼券。只需点击这个链接领取奖品：bazaarhub-win.example",
+    "options": [
+      "Legitimate: 消息来自 BazaarHub 所以是真的",
+      "Scam: 消息里提到$100免费礼券所以是骗局",
+      "Scam: 这是未经请求的中奖通知，可疑的非官方链接",
+      "Legitimate: 链接里有 BazaarHub 所以是真的"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "未经请求的中奖通知",
+      "可疑的非官方链接"
+    ],
+    "flag_tags": [],
+    "explanation": "这条信息声称你赢得了一个你从未参与抽奖的奖品。提供的链接与该公司的官方网站域名不符。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "FriendSphere",
+    "official_domain": "friendsphere.example",
+    "message_text": "社交媒体消息 · FriendSphere\n\n嗨！我手机丢了，登不上银行 APP。能不能帮我买 200 块的 iTunes 礼品卡？我明天就还你现金。麻烦快点把代码的照片发给我。",
+    "options": [
+      "Legitimate: 因为消息里有品牌名所以是真的",
+      "Scam: 要求提供礼品卡代码，紧急索要钱财",
+      "Legitimate: 因为消息说会还现金所以是真的",
+      "Scam: 因为消息里有品牌名所以是诈骗"
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "要求提供礼品卡代码",
+      "紧急索要钱财"
+    ],
+    "flag_tags": [],
+    "explanation": "这条信息是诈骗，因为真正的朋友或平台绝不会要求用礼品卡付款。骗子经常黑进账户，发送紧急的索财或索要代码的信息，因为这些款项无法追踪或追回。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Chirply",
+    "official_domain": "chirply.example",
+    "message_text": "工作警报：在 Chirply 点赞视频，每天赚取$300！现在就开始，把您的银行账号发给我们，以便接收第一笔付款。",
+    "options": [
+      "Scam: Chirply是英文品牌，所以是骗局",
+      "Legitimate: 短信里有工作警报，所以是正式通知",
+      "Scam: 还没开始做工就要求提供银行账号，承诺做简单任务就能赚大钱",
+      "Legitimate: 短信里没有链接，所以安全"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "还没开始做工就要求提供银行账号",
+      "承诺做简单任务就能赚大钱"
+    ],
+    "flag_tags": [],
+    "explanation": "正规的雇主绝不会通过短信索要银行资料来安排付款。这条信息利用轻松赚钱的承诺，意图窃取财务信息或进行欺诈交易。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Horizon Mobile",
+    "official_domain": "horizonmobile.example",
+    "message_text": "Horizon Mobile 客服：我们要更新用户徽章。请点击 https://horizonmobile-badges.example 输入您的登录详情和验证码，以确认您的账户所有权。",
+    "options": [
+      "Scam: 短信里有链接，所以是诈骗",
+      "Scam: 链接要求登录详情和验证码，可疑域名与官方品牌不符",
+      "Legitimate: 短信里有品牌名，所以是真的",
+      "Legitimate: 短信要求更新徽章，所以是真的"
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "透过链接要求提供登录详情和验证码",
+      "可疑的域名与官方品牌不符"
+    ],
+    "flag_tags": [],
+    "explanation": "这是一则网络钓鱼信息，旨在窃取您的账户凭证和双重认证代码。正规公司绝不会要求用户透过信息中的外部链接输入密码或验证码来确认所有权。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Chirply",
+    "official_domain": "chirply.example",
+    "message_text": "恭喜！你被选中在 Chirply 做一份兼职，只要点赞视频就能赚钱。每天可赚$300。任务 1：点击 http://chirply-rewards.example/start 并存入$50，以解锁你的第一笔付款。",
+    "options": [
+      "Scam: 品牌名是英文的，所以是诈骗",
+      "Legitimate: 信息是中文的，所以可信",
+      "Scam: 要先存钱才能领钱，每天$300不现实",
+      "Legitimate: Chirply是大公司，所以可信"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "要求先存钱才能解锁付款",
+      "承诺不切实际的每日收入"
+    ],
+    "flag_tags": [],
+    "explanation": "正规的雇主绝不会要求求职者先付钱才能开始工作或领取薪水。这条信息使用假域名，并承诺不可能的收入，以此诱骗受害者汇款。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "警报：Harbor Bank 侦测到您的账户有异常登录。您的账户将在 1 小时后被锁定。请立即前往 http://harborbank-verify.example/login 验证身份，以免账户被冻结。",
+    "options": [
+      "Legitimate: 短信里有Harbor Bank名字所以是真的",
+      "Scam: 银行不会用短信通知客户",
+      "Scam: 网址与官方域名不符，且用紧急封锁威胁",
+      "Legitimate: 短信没有错别字所以是真的"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "可疑网址与官方域名不符",
+      "以紧急封锁账户作为威胁"
+    ],
+    "flag_tags": [],
+    "explanation": "这条短信利用假链接和紧急用语，企图诱骗您泄露登录凭证。真正的银行绝不会通过短信发送未经请求的链接，要求客户验证身份。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "email",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "发件人：Harbor Bank\n检测到您的账户有异常登录。请在 24 小时内验证您的身份，以免账户被暂停：https://harborbank-secure.example/verify",
+    "options": [
+      "Legitimate: 发件人显示银行名称",
+      "Scam: 威胁暂停账户，链接假",
+      "Scam: 这信息里没有我的名字",
+      "Legitimate: 链接有https加密"
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "紧急威胁要暂停账户",
+      "链接使用的是仿冒域名，而非官方网站"
+    ],
+    "flag_tags": [],
+    "explanation": "这条信息通过威胁若不立即行动就会暂停您的账户来制造虚假的紧迫感。提供的链接指向一个欺诈性网站，旨在窃取您的登录凭证，而非银行的官方域名。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "NovaTel",
+    "official_domain": "novatel.example",
+    "message_text": "您的 NovaTel 手机账户今天需要重新验证。请访问 https://novatel-update.example 并提供您当前的密码以及发送至您设备的一次性验证码。",
+    "options": [
+      "Legitimate: 短信里有 NovaTel 名字",
+      "Scam: 短信提到今天需要验证",
+      "Scam: 要求提供密码和一次性验证码，可疑域名 novatel-update",
+      "Legitimate: 链接有 https 所以安全"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "要求提供密码和一次性验证码",
+      "可疑域名 novatel-update.example"
+    ],
+    "flag_tags": [],
+    "explanation": "正规公司绝不会通过短信链接索取您的密码或双重认证码。提供的网址并非 NovaTel 官方域名，旨在窃取您的登录凭证。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "我在 BazaarHub 看到你的物品了。我想买。请点击这个链接确认你的地址：bazaarhub-verify.example/user。",
+    "options": [
+      "Legitimate: 因为对方提到BazaarHub，所以很可信",
+      "Scam: 可疑的外部验证链接，要求在平台外提供个人信息",
+      "Legitimate: 因为对方说在BazaarHub看到物品，所以可信",
+      "Scam: 因为域名里有verify字样，所以很可疑"
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "可疑的外部验证链接",
+      "要求在平台外提供个人信息"
+    ],
+    "flag_tags": [],
+    "explanation": "这条信息引导你前往假冒网站以窃取你的个人资料。正规平台绝不会通过私信中的外部链接要求用户确认地址。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Lion Trust Bank",
+    "official_domain": "liontrustbank.example",
+    "message_text": "Lion Trust Bank：我们侦测到异常登入。立即验证：liontrustbank.example/secure。",
+    "options": [
+      "Scam: 银行不会写‘异常登入’",
+      "Legitimate: 它包含银行名称",
+      "Scam: 通过私讯发出紧急安全警报，使用保留的顶级域名",
+      "Legitimate: 链接看起来像官方域名"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "使用保留的 .example 顶级域名",
+      "通过私讯发出紧急安全警报"
+    ],
+    "flag_tags": [],
+    "explanation": "这条消息假装很紧急，让你快点链接。银行不会用私讯叫你验证。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "您的 Harbor Bank 户口需要立刻验证，才能保留您的蓝色认证徽章。请点击 https://harborbank-secure.example 并输入您的密码以及刚刚收到的短信验证码。",
+    "options": [
+      "Scam: 要求短信验证码，域名与官方不符",
+      "Legitimate: 有蓝色认证徽章所以是真的",
+      "Scam: 短信里有链接就是诈骗",
+      "Legitimate: 短信里有Harbor Bank所以是真的"
+    ],
+    "correct_index": 0,
+    "red_flags": [
+      "要求提供短信验证码",
+      "可疑域名与银行官方网址不符"
+    ],
+    "flag_tags": [],
+    "explanation": "正规银行绝不会通过短信链接索要密码或双重认证码。这条信息利用紧急感和虚假域名来窃取您的户口凭证。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Chirply",
+    "official_domain": "chirply.example",
+    "message_text": "Hello，我是 Chirply 合作伙伴支援团队的。我们这周正在推出徽章计划，您符合资格。我只需要您的用户名和您刚收到的 6 位数验证码。请不要把验证码告诉任何人。",
+    "options": [
+      "Legitimate: Chirply 的支援团队会私信用户",
+      "Scam: 索取 6 位数验证码并要保密",
+      "Legitimate: 它提到徽章计划，所以是官方活动",
+      "Scam: Chirply 不会用私信联系用户"
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "索取 6 位数验证码",
+      "指示对过程保密"
+    ],
+    "flag_tags": [],
+    "explanation": "正规的支援团队绝不会通过私信要求用户分享双重认证验证码。这是一条钓鱼信息，旨在窃取您的账户凭证。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "社交媒体消息 · BazaarHub\n\n恭喜！您被随机选中获得一张价值$500 的 BazaarHub 礼券！要领取奖品，请私信发送$10 手续费和您的身份证号码。",
+    "options": [
+      "Scam: 因为社交媒体消息都是骗人的",
+      "Legitimate: 因为消息有BazaarHub 品牌",
+      "Scam: 因为要付手续费和私信要身份证",
+      "Legitimate: 因为消息说恭喜您获得礼券"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "要求支付手续费才能领取奖品",
+      "通过私信索取身份证号码"
+    ],
+    "flag_tags": [],
+    "explanation": "正规的抽奖活动绝不会要求您付费或提供敏感的身份证明文件来领取奖品。这条信息利用紧迫感和奉承话，诱骗您向骗子汇款并泄露个人资料。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Maple Savings",
+    "official_domain": "maplesavings.example",
+    "message_text": "Maple Savings 安全提示：您的账户验证尚未完成。请立即点击 https://maplesavings-check.example 确认您的资料，以免资金被暂时冻结。",
+    "options": [
+      "Legitimate: 网址以https开头所以安全",
+      "Scam: 品牌名是英文所以是诈骗",
+      "Scam: 可疑网址与官方域名不符，以冻结账户相威胁",
+      "Legitimate: 短信里有品牌名所以真实"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "可疑网址与官方域名不符",
+      "以冻结账户相威胁制造紧迫感"
+    ],
+    "flag_tags": [],
+    "explanation": "这条短信借安全验证之名，利用假链接窃取您的登录凭证。正规银行绝不会通过短信要求客户点击外部链接来解决账户问题。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Maple Savings",
+    "official_domain": "maplesavings.example",
+    "message_text": "[Maple Savings] 您进行 $100.00 交易的 OTP 是 445566。切勿将此号码告知任何人。",
+    "options": [
+      "Scam: 短信里有OTP号码所以是骗局",
+      "Legitimate: 短信里有品牌名称所以是真的",
+      "Legitimate: 有具体交易金额和安全警告",
+      "Scam: 短信里有具体金额所以是骗局"
+    ],
+    "correct_index": 2,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "这条短信看起来是合法的，因为它提供了具体的交易详情和标准的安全警告。真正的银行通常会在发送 OTP 时附带关于所授权具体金额的背景信息。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "嗨，我看到你在 BazaarHub 发的帖子。我可以帮你更快卖掉，只收一点点费用。请访问我的网站：bazaar-helper.example",
+    "options": [
+      "Scam: 因为网站地址里有横杠，所以不可信",
+      "Legitimate: 因为消息里提到了BazaarHub",
+      "Scam: 未经请求的私信，且链接不是官方域名",
+      "Legitimate: 因为网站地址和官方域名非常相似"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "未经请求的私信，提供收费服务",
+      "非官方的外部链接"
+    ],
+    "flag_tags": [],
+    "explanation": "这条消息是诈骗，因为陌生人突然私信你，要你付钱，而且给的网站不是官方的。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Northgate Logistics",
+    "official_domain": "northgatelogistics.example",
+    "message_text": "来自 Northgate Logistics 的短信：您的包裹卡在海关了。请点击此处支付清关费 http://northgatelogistics.example/fee 以便继续处理。",
+    "options": [
+      "Legitimate: 域名与公司名一致，看似正规",
+      "Scam: 短信主动索要海关费，链接可疑",
+      "Legitimate: 发件方是知名物流公司，故可信",
+      "Scam: 域名与公司名不完全一致，可疑"
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "主动索取海关费用的短信",
+      "可疑的短链接"
+    ],
+    "flag_tags": [],
+    "explanation": "正规的物流公司不会通过短信链接要求您立即支付海关清关费。如有任何投递问题，请直接通过该快递公司的官方网站或应用程序进行核实。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "QuickBox",
+    "official_domain": "quickbox.example",
+    "message_text": "来自：QuickBox\n紧急：如果您现在不支付 2.00 新元的关税费，您的包裹明天将被退回。点击此处付款：https://quickbox-customs.example/pay",
+    "options": [
+      "Legitimate: 短信里有QuickBox品牌名",
+      "Scam: 链接里有pay所以是骗局",
+      "Scam: 包裹退回威胁，链接非官方域名",
+      "Legitimate: 要付2.00新元小钱所以是真的"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "以包裹将被退回作为紧急威胁",
+      "链接至非官方的关税支付域名"
+    ],
+    "flag_tags": [],
+    "explanation": "这条信息利用紧急情况和小额费用诱骗您点击恶意链接。正规的快递公司绝不会通过未经请求的短信链接要求支付关税。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "您的 Harbor Bank 户口访问受限。请立即在 harborbank-secure.example/login 验证身份，以免户口被永久关闭。",
+    "options": [
+      "Legitimate: 信息里有我的姓名，看起来是真的",
+      "Legitimate: 链接使用 https，显得安全",
+      "Scam: 紧急威胁关闭户口，且域名 harborbank-secure 可疑",
+      "Scam: 官方标志出现，说明是银行发送"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "以永久关闭户口作紧急威胁",
+      "可疑域名 harborbank-secure.example，并非银行官方网址"
+    ],
+    "flag_tags": [],
+    "explanation": "这则信息利用恐吓手段，催促您点击伪造的链接，该链接模仿真正的银行登录页面。正规银行绝不会要求顾客通过非官方域名验证身份，也不会透过短信威胁立即关闭户口。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Lion Trust Bank",
+    "official_domain": "liontrustbank.example",
+    "message_text": "[Lion Trust Bank] 检测到异常活动。请立即前往 liontrust-verify.example 验证您的身份，否则您的卡片将被冻结。",
+    "options": [
+      "Scam: 银行不会发短信",
+      "Scam: 紧急威胁要冻结卡片，链接可疑",
+      "Legitimate: 短信里有银行名字",
+      "Legitimate: 银行会通知异常活动"
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "紧急威胁要冻结卡片",
+      "可疑的 .example 域名链接"
+    ],
+    "flag_tags": [],
+    "explanation": "这条信息制造虚假的紧迫感，试图让您惊慌失措而点击恶意链接。其中包含的网址使用了保留域名后缀，正规银行绝不会使用。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Lion Trust Bank",
+    "official_domain": "liontrustbank.example",
+    "message_text": "您的 Lion Trust Bank 借记卡刚被用于一笔大额消费。若这是欺诈交易，请致电 +65 0000 0000 或浏览 liontrustbank.example/fraud。",
+    "options": [
+      "Legitimate: 短信提到大额消费，所以是真的",
+      "Scam: 短信里有银行名字，所以是假的",
+      "Scam: 电话号码可疑，多了许多零，域名不熟悉",
+      "Legitimate: 短信里有银行名字，所以是真的"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "电话号码可疑，多了许多零",
+      "域名不熟悉，以 .example 结尾"
+    ],
+    "flag_tags": [],
+    "explanation": "这条短信使用假域名和不切实际的电话号码，试图诱骗您泄露个人资料。正规银行绝不会使用占位符域名，也不会要求客户拨打可疑号码来处理欺诈警报。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "你好，我是 BazaarHub 的买家。我想买你的物品。请点击这里确认运送详情：bazaarhub-shipping.example",
+    "options": [
+      "Legitimate: 品牌名称正确所以安全",
+      "Scam: 买家私信都是骗子",
+      "Scam: 可疑的外部链接，在官方平台外要求提供运送详情",
+      "Legitimate: 买家说要买物品所以真实"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "可疑的外部链接",
+      "在官方平台外要求提供运送详情"
+    ],
+    "flag_tags": [],
+    "explanation": "正规的交易平台都会在官方平台内处理运送详情，而不是通过私信。提供的链接使用欺骗性域名来窃取卖家的凭证。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "NovaTel",
+    "official_domain": "novatel.example",
+    "message_text": "NovaTel 要送你免费升级手机！只需在 http://novatel.example/upgrade 确认你的地址和 NRIC 就能开始。",
+    "options": [
+      "Scam: 因为短信里有链接",
+      "Legitimate: 因为短信提到 NovaTel",
+      "Scam: 主动送免费升级，通过不安全链接索取敏感 NRIC 资料",
+      "Legitimate: 因为网址里有 upgrade"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "主动送免费升级",
+      "通过不安全链接索取敏感 NRIC 资料"
+    ],
+    "flag_tags": [],
+    "explanation": "这条信息是钓鱼骗局，目的是用免费奖品诱骗你交出个人身份资料。正规公司绝不会透过短信链接直接索取身份证号码等敏感资料。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "SwiftParcel: 您的包裹即将送达。请前往 swiftparcel-tax.example 缴付 $12 的海关税以领取包裹。",
+    "options": [
+      "Scam: 短信没有我的名字，所以是骗局",
+      "Scam: 付款链接域名可疑，突然要海关费",
+      "Legitimate: 短信里有SwiftParcel，所以是真的",
+      "Legitimate: 短信说包裹要送达，所以是真的"
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "可疑的付款链接域名",
+      "突如其来的海关费要求"
+    ],
+    "flag_tags": [],
+    "explanation": "正规的快递公司不会透过短信链接，要求您到非官方网站缴付海关税。这则讯息企图通过假网站窃取您的财务资料。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "【紧急诈骗警报】Harbor Bank 提醒您：切勿分享您的 OTP。我们绝不会通过短信索取密码。如发现可疑来电，请拨 +65 0000 0000 举报。",
+    "options": [
+      "Scam: 因为它使用‘紧急’警报字样",
+      "Legitimate: 它提醒保护 OTP，没有索取密码。",
+      "Legitimate: 因为它有 Harbor Bank",
+      "Scam: 因为它提到 OTP 和密码"
+    ],
+    "correct_index": 1,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "这条短信旨在提供安全教育，鼓励用户保护自己的凭证。它提供了安全建议，并没有试图收集任何个人信息。",
+    "lang": "zh",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
   }
 ]

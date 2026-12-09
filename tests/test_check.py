@@ -362,3 +362,26 @@ def test_links_are_not_logged(client, ai, caplog):
     with caplog.at_level("DEBUG"):
         post(client, text=BAD)
     assert "dbs-sg-secure" not in caplog.text
+
+def test_reply_budget_leaves_room_for_the_answer(monkeypatch):
+    """Regression (9 Dec): the model's reasoning counts toward max_tokens; at 1200 genuine
+    messages came back as an empty reply. The request must ask for low reasoning and a big cap."""
+    import httpx as _httpx
+    from app import config as _config
+    from app.ai import scan as _scan
+    sent = {}
+
+    class R:
+        status_code = 200
+        def json(self):
+            return {"choices": [{"message": {"content": '{"verdict": "unsure"}'}}]}
+
+    def fake_post(url, json, headers, timeout):
+        sent.update(json)
+        return R()
+
+    monkeypatch.setattr(_config, "ADAPTION_API_KEYS", ["k"])
+    monkeypatch.setattr(_httpx, "post", fake_post)
+    _scan._ask("system", "a message", None)
+    assert sent["max_tokens"] >= 4000
+    assert sent["reasoning_effort"] == "low"

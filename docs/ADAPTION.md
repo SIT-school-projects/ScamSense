@@ -1,6 +1,6 @@
 # How ScamSense uses Adaption (Best Use of Adaption)
 
-ScamSense teaches children under 14 and elderly people in Singapore to spot scams. Adaption is used for four jobs where it helps those learners directly. Groq stays the main provider for English text. Every claim below was checked against the code; file names are given so you can check too.
+ScamSense teaches children under 14 and elderly people in Singapore to spot scams. Adaption is used for the jobs below where it helps those learners directly. Groq stays the main provider for English text. Every claim below was checked against the code; file names are given so you can check too.
 
 ## What each Adaption feature does for learners
 
@@ -27,31 +27,49 @@ ScamSense teaches children under 14 and elderly people in Singapore to spot scam
 
 ### d) Adaptive Data: Invent + Localize for practice messages
 - We used Adaption Adaptive Data (Invent, then Localize into Singapore Chinese, Malay and Tamil) to build a dataset of **1,185 practice rows**: 300 English, 285 Chinese, 300 Malay, 300 Tamil (`data/adaption/import_report.json`).
-- `scripts/import_adaption_dataset.py` downloads it and keeps a row only if it passes our own rules and checker. **264 rows were kept (22%).**
+- `scripts/import_adaption_dataset.py` downloads it and keeps a row only if it passes our own rules and checker. The first pass kept 264 rows (22%). Many rows were dropped only because the dataset used a wrong real-looking domain (for example novatel.com) for a fictional brand. A recovery run (`--fix-domains`) replaced those with the brand's `.example` domain and re-ran our validators and checker, with no extra Adaption credits. **After recovery 503 rows are kept (42%).**
 
-| Language | Downloaded | Kept | Checker agreed (of those checked) |
-|---|---|---|---|
-| English | 300 | 83 | 83 of 106 (78.3%) |
-| Chinese | 285 | 65 | 65 of 101 (64.4%) |
-| Malay | 300 | 65 | 65 of 102 (63.7%) |
-| Tamil | 300 | 51 | 51 of 84 (60.7%) |
+| Language | Downloaded | Kept before | Kept after recovery | Checker agreed (of those checked) |
+|---|---|---|---|---|
+| English | 300 | 83 | 162 | 162 of 220 (73.6%) |
+| Chinese | 285 | 65 | 122 | 122 of 212 (57.5%) |
+| Malay | 300 | 65 | 120 | 120 of 212 (56.6%) |
+| Tamil | 300 | 51 | 99 | 99 of 175 (56.6%) |
 
-Why rows were dropped (all languages, 921 total):
+Why rows were dropped (all languages, 682 in total after recovery):
 
 | Reason | Rows |
 |---|---|
-| `unknown_brand` (brand/domain not in our fictional brand list) | 646 |
-| `checker_disagrees` (independent checker picked a different answer) | 127 |
+| `checker_disagrees` (independent checker picked a different answer) | 306 |
+| `unknown_brand` (brand/domain not in our fictional brand list) | 189 |
 | `bad_json` (the AI call for options returned unusable output) | 103 |
-| `near_duplicate` | 22 |
-| `not_a_message` | 11 |
-| `brand_not_in_message` | 6 |
-| `validators` (our code rules) | 4 |
-| `checker_unusable` | 2 |
+| `near_duplicate` | 26 |
+| `not_a_message` | 20 |
+| `validators` (our code rules) | 12 |
+| `checker_unusable` | 10 |
+| `brand_not_in_message` | 9 |
+| `real_url_or_domain` | 7 |
 
-The import must not use real brands, so most drops are brand mismatches. Per-language drop reasons are in the report. The kept questions are written to `data/backup_questions_adaption[.<lang>].json` and loaded by `scripts/seed_backup.py` as approved backup-bank questions. They keep their provenance in the files.
-- Credit use: about 120 Adaption credits (figure from the team's account; not recorded in the repo).
-- The report counts 838 chat calls in total across runs (16 in the last run) for writing options and checking. These are separate from the dataset-building credits.
+The import must not use real brands. Recovery cut `unknown_brand` drops from 646 to 189, but many recovered rows were then dropped by the checker (`checker_disagrees` rose from 127 to 306). Per-language drop reasons are in the report. The 503 kept questions are written to `data/backup_questions_adaption[.<lang>].json` and loaded by `scripts/seed_backup.py` as approved backup-bank questions. They keep their provenance in the files.
+- The report counts 1,742 chat calls in total across runs (904 in the recovery run) for writing options and checking. These are separate from the dataset-building credits.
+
+### e) Custom Evals: independent quality score
+- We sampled 80 questions (40 hand-written, 40 Adaption-imported; 10 per language in each group) and had Adaption Custom Evals score them on a combined 6-criterion rubric: correct answer, one clearly best option, simple language, accurate explanation, safe fictional content, natural wording.
+- Result: **8.32 / 10** on our rows (`data/eval/quality_report.json`), for about 1 credit.
+- Per-criterion and per-group scores are not available yet: the launch hit an Adaption rate limit. Resume with `python -m scripts.eval_adaption_quality run`. This is an AI score, not a human review.
+
+### f) "Is this a scam?" accuracy evaluation, built with Invent
+- We used Invent to make 118 labelled fictional messages (92 scam, 26 genuine), about 12 credits, and ran the `/check` logic on them with `qwen-SEA-LION-v5-397b-a17b-plus` and read-only advisory grounding (`scripts/eval_check.py`, `data/eval/check_report.json`).
+- All 92 scams were caught (0 scams called legit). On the 26 genuine messages: 7 called legit (27%), 12 unsure (46%), 7 called scam (27%). The link check caught 60% of the 70 scam rows with risky links.
+- The checker is deliberately cautious. Caveats: labels and messages are AI-invented, English only, and the genuine set is small.
+- The evaluation found a bug: replies on genuine messages came back empty because the model's reasoning used the whole 1,200-token cap. Fixed with `max_tokens` 6000 and `reasoning_effort` low, with a regression test in `tests/test_check.py`.
+
+### g) Trending-test evaluation
+- 10 runs of advisory-based question generation (`scripts/eval_trending.py`, `data/eval/trending_report.json`): 10 approved (100%), and 10 of 10 followed the advisory's trick as judged by the check model (not a human).
+- Caveat: the live advisories table was empty, so the run used 5 synthetic hand-written advisories.
+
+### Credit summary
+About 120 credits for the dataset, about 12 for the evaluation message set, about 1 for Custom Evals, plus small live usage. These figures come from the team's account and are not recorded in the repo. The domain recovery used no extra Adaption credits.
 
 ## Architecture sketch
 
@@ -85,6 +103,10 @@ Env vars (names only; set values in `.env` and the Render dashboard, never in th
 python -m scripts.refresh_advisories                 # fills the Scam Advisory Board
 python -m scripts.import_adaption_dataset            # downloads + filters the dataset (resumable; needs data/adaption/dataset_id.txt)
 python -m scripts.import_adaption_dataset --skip-download   # re-filter the saved raw.jsonl only
+python -m scripts.import_adaption_dataset --fix-domains     # recover rows with wrong brand domains
+python -m scripts.eval_check                         # "Is this a scam?" evaluation
+python -m scripts.eval_trending                      # trending-test evaluation
+python -m scripts.eval_adaption_quality run          # Custom Evals score (resumable)
 python -m scripts.seed_backup                        # loads hand-written + Adaption rows
 python -m scripts.generate_pool --category sms --lang ta --target 5 --dry-run   # try the SEA-LION writer, saves nothing
 uvicorn app.main:app --reload                        # then open /advisories, /check, and start a Tamil test
@@ -99,8 +121,8 @@ Creating the dataset itself was done in the Adaption platform; the dataset id is
 
 ## Honest limitations
 
-- Only 22% of the dataset rows passed our filters. Chinese, Malay and Tamil kept 51 to 65 questions each, so they are a supplement to the hand-written bank, not a replacement.
-- The checker agrees less often in zh/ms/ta (61% to 64%) than in English (78%). Agreement is not proof of correctness; it is one extra filter. Disagreeing rows were dropped.
+- Only 42% of the dataset rows passed our filters (22% before domain recovery). Chinese, Malay and Tamil kept 99 to 122 questions each, so they are a supplement to the hand-written bank, not a replacement.
+- The checker agrees less often in zh/ms/ta (about 57%) than in English (74%). Agreement is not proof of correctness; it is one extra filter. Disagreeing rows were dropped.
 - Machine-written zh/ms/ta text has not been reviewed by native speakers yet (`docs/TRANSLATION_REVIEW.md`).
 - The screenshot checker can be wrong. It is cautious by design ("unsure" when weak) and always shows the 1799 helpline, but it is not a replacement for official advice.
 - Advisory freshness depends on what the search returns and on the 12-hour refresh. Related-advisory matching uses simple keyword overlap.

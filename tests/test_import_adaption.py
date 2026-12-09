@@ -235,3 +235,42 @@ def test_seed_backup_loads_adaption_files_idempotently(Session, tmp_path, monkey
 def test_hand_written_bank_is_loaded_separately():
     # tests/test_backup_i18n.py relies on load_items() being only the hand-written bank
     assert all(i.get("source") != "adaption_invent" for i in seed_backup.load_items())
+
+
+# ---------- --fix-domains ----------
+
+WRONG = "Your parcel is on hold. Pay $2 at www.swiftparcel.com/pay or https://swiftparcel.com today, SwiftParcel."
+
+
+def test_wrong_domain_is_dropped_without_the_flag():
+    assert imp.prefilter(row(message=WRONG, official_domain="swiftparcel.com"))[1] == "unknown_brand"
+
+
+def test_fix_domains_rewrites_key_and_message():
+    q, reason = imp.prefilter(row(message=WRONG, kind="legit", official_domain="swiftparcel.com"), fix_domains=True)
+    assert reason is None and q["official_domain"] == "swiftparcel.example" and q["domain_fixed"]
+    assert "swiftparcel.com" not in q["message_text"]
+    assert "www.swiftparcel.example/pay" in q["message_text"] and "https://swiftparcel.example" in q["message_text"]
+
+
+def test_fix_domains_leaves_longer_domains_alone_and_drops_them():
+    msg = "SwiftParcel: see swiftparcel.com or shop.swiftparcel.com now."
+    q, reason = imp.prefilter(row(message=msg, official_domain="swiftparcel.com"), fix_domains=True)
+    assert q is None and reason == "real_url_or_domain"
+
+
+def test_fix_domains_still_drops_unknown_brand_and_other_real_domains():
+    assert imp.prefilter(row(brand_name="SpeedyPost", official_domain="speedypost.com"), fix_domains=True)[1] == "unknown_brand"
+    assert imp.prefilter(row(official_domain=""), fix_domains=True)[1] == "unknown_brand"
+    msg = "SwiftParcel: pay at swiftparcel.com or evil-pay.com now."
+    assert imp.prefilter(row(message=msg, official_domain="swiftparcel.com"), fix_domains=True)[1] == "real_url_or_domain"
+    msg = "SwiftParcel: pay at swiftparcel.com, call +65 9123 4567."
+    assert imp.prefilter(row(message=msg, official_domain="swiftparcel.com"), fix_domains=True)[1] == "phone_number"
+
+
+def test_fixed_row_goes_through_the_pipeline():
+    msg = "SwiftParcel: Your parcel is on hold. Pay $2 at swiftparcel.com/pay today or it goes back."
+    importer = imp.Importer({}, {}, imp.Counters(), options_fn=good_options, check_fn=agreeing_checker, fix_domains=True)
+    entry = importer.process(0, row(message=msg, official_domain="swiftparcel.com"))
+    assert entry["status"] == "kept" and entry["domain_fixed"] and entry["fix_pass"]
+    assert "swiftparcel.example/pay" in entry["question"]["message_text"]

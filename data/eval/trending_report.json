@@ -1,0 +1,132 @@
+{
+  "runs": 10,
+  "approved": 10,
+  "approved_rate": 1.0,
+  "runs_with_validation_errors": 0,
+  "validation_errors": {},
+  "judged": 10,
+  "follows_advisory": 10,
+  "follows_rate_of_approved": 1.0,
+  "advisories_used": 5,
+  "advisories_source": "SYNTHETIC hand-written (advisories table was empty)",
+  "note": "follows_advisory is judged by the CHECK model (AI-judged, not human-verified)",
+  "examples": [
+    {
+      "advisory_title": "Fake parcel redelivery fee SMS",
+      "generated_message": "QuickBox: Your parcel is awaiting delivery. Pay $5 now to release at https://quickb0x-delivery.example to avoid return. Reply STOP to cancel.",
+      "judge_follows": true
+    },
+    {
+      "advisory_title": "Fake parcel redelivery fee SMS",
+      "generated_message": "SwiftParcel: Your parcel is awaiting delivery. Pay SGD 5 fee at http://swiftparcel-delivery.example to release.",
+      "judge_follows": true
+    },
+    {
+      "advisory_title": "Fake bank officer message about unauthorised transfer",
+      "generated_message": "From: support@maplesavings.example\nSubject: Important: Secure Your Account\n\nDear valued customer,\nI am a staff member of Maple Savings. We have seen an unauthorised transfer. Please move the funds to a safe Maple Savings account.\nThank you for your cooperation.",
+      "judge_follows": true
+    }
+  ],
+  "per_run": [
+    {
+      "advisory_id": null,
+      "title": "Fake parcel redelivery fee SMS",
+      "category": "sms",
+      "approved": true,
+      "errors": [],
+      "generated": true,
+      "follows": true,
+      "judge_reason": "Both messages use the pretext of a pending parcel delivery to pressure the victim into paying a small fee via a link."
+    },
+    {
+      "advisory_id": null,
+      "title": "Fake parcel redelivery fee SMS",
+      "category": "sms",
+      "approved": true,
+      "errors": [],
+      "generated": true,
+      "follows": true,
+      "judge_reason": "Both messages use a fake parcel delivery failure as a pretext to request a small fee via a suspicious link."
+    },
+    {
+      "advisory_id": null,
+      "title": "Fake bank officer message about unauthorised transfer",
+      "category": "email",
+      "approved": true,
+      "errors": [],
+      "generated": true,
+      "follows": true,
+      "judge_reason": "The message mimics a bank officer reporting a suspicious transfer and requests moving funds to a safe account, matching the advisory's specific scam pattern."
+    },
+    {
+      "advisory_id": null,
+      "title": "Fake bank officer message about unauthorised transfer",
+      "category": "email",
+      "approved": true,
+      "errors": [],
+      "generated": true,
+      "follows": true,
+      "judge_reason": "The message mimics a bank alert claiming a suspicious transfer and asks the victim to move funds to a safe account."
+    },
+    {
+      "advisory_id": null,
+      "title": "Fake job offer asking for an upfront training fee",
+      "category": "email",
+      "approved": true,
+      "errors": [],
+      "generated": true,
+      "follows": true,
+      "judge_reason": "Both use a high-pay work-from-home job offer as a pretext to request an upfront training fee."
+    },
+    {
+      "advisory_id": null,
+      "title": "Fake job offer asking for an upfront training fee",
+      "category": "email",
+      "approved": true,
+      "errors": [],
+      "generated": true,
+      "follows": true,
+      "judge_reason": "The message pairs a high-pay work-from-home guarantee with a request for an upfront registration fee, matching the advisory's specific scam pattern."
+    },
+    {
+      "advisory_id": null,
+      "title": "Marketplace buyer sends fake payment link",
+      "category": "social_media",
+      "approved": true,
+      "errors": [],
+      "generated": true,
+      "follows": true,
+      "judge_reason": "The message mimics the marketplace platform to claim payment is held and solicits card details through a fake link."
+    },
+    {
+      "advisory_id": null,
+      "title": "Marketplace buyer sends fake payment link",
+      "category": "social_media",
+      "approved": true,
+      "errors": [],
+      "generated": true,
+      "follows": true,
+      "judge_reason": "The message uses the same pretext of a payment being held to lure the victim into sending card details via a fake link."
+    },
+    {
+      "advisory_id": null,
+      "title": "Friend in trouble asks for urgent money transfer",
+      "category": "sms",
+      "approved": true,
+      "errors": [],
+      "generated": true,
+      "follows": true,
+      "judge_reason": "Both messages use the exact same pretext of a friend with a new number in trouble to urgently request a money transfer."
+    },
+    {
+      "advisory_id": null,
+      "title": "Friend in trouble asks for urgent money transfer",
+      "category": "sms",
+      "approved": true,
+      "errors": [],
+      "generated": true,
+      "follows": true,
+      "judge_reason": "The message claims to be a friend with a new number and urgently requests a money transfer."
+    }
+  ]
+}

@@ -13,3 +13,10 @@ data/adaption/raw.jsonl
 
 data/adaption/progress.jsonl
 data/adaption/import_log.txt
+
+# evaluation and import logs
+data/eval/*.log
+data/eval/*.err
+data/eval/check_raw.jsonl
+data/adaption/*.log
+data/adaption/progress.before_fix.jsonl

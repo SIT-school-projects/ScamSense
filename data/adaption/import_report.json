@@ -10,80 +10,136 @@
   "rows_processed": 1185,
   "rows_not_finished": 0,
   "kept_per_language": {
-    "en": 83,
-    "zh": 65,
-    "ms": 65,
-    "ta": 51
+    "en": 162,
+    "zh": 122,
+    "ms": 120,
+    "ta": 99
   },
   "dropped_per_reason": {
-    "unknown_brand": 646,
-    "checker_disagrees": 127,
+    "checker_disagrees": 306,
+    "unknown_brand": 189,
     "bad_json": 103,
-    "near_duplicate": 22,
-    "not_a_message": 11,
-    "brand_not_in_message": 6,
-    "validators": 4,
-    "checker_unusable": 2
+    "near_duplicate": 26,
+    "not_a_message": 20,
+    "validators": 12,
+    "checker_unusable": 10,
+    "brand_not_in_message": 9,
+    "real_url_or_domain": 7
   },
   "dropped_per_language": {
     "ta": {
-      "unknown_brand": 170,
-      "checker_disagrees": 33,
+      "checker_disagrees": 76,
+      "unknown_brand": 60,
+      "validators": 10,
       "bad_json": 30,
-      "brand_not_in_message": 3,
-      "not_a_message": 4,
+      "brand_not_in_message": 6,
+      "not_a_message": 13,
       "near_duplicate": 5,
-      "validators": 4
+      "real_url_or_domain": 1
     },
     "en": {
-      "unknown_brand": 156,
+      "unknown_brand": 38,
       "bad_json": 28,
-      "checker_disagrees": 23,
-      "near_duplicate": 7,
+      "checker_disagrees": 58,
+      "near_duplicate": 9,
       "not_a_message": 2,
-      "brand_not_in_message": 1
+      "brand_not_in_message": 1,
+      "real_url_or_domain": 2
     },
     "ms": {
-      "unknown_brand": 160,
-      "checker_disagrees": 36,
+      "checker_disagrees": 89,
+      "unknown_brand": 47,
       "brand_not_in_message": 1,
       "bad_json": 28,
       "not_a_message": 2,
-      "near_duplicate": 7,
-      "checker_unusable": 1
+      "near_duplicate": 8,
+      "real_url_or_domain": 2,
+      "checker_unusable": 3
     },
     "zh": {
-      "unknown_brand": 160,
-      "checker_disagrees": 35,
+      "checker_disagrees": 83,
+      "unknown_brand": 44,
       "not_a_message": 3,
+      "checker_unusable": 7,
       "bad_json": 17,
+      "real_url_or_domain": 2,
       "brand_not_in_message": 1,
-      "near_duplicate": 3,
-      "checker_unusable": 1
+      "near_duplicate": 4,
+      "validators": 2
     }
   },
   "checker_agreement_per_language": {
     "en": {
-      "checked": 106,
-      "agreed": 83,
-      "rate": 0.783
+      "checked": 220,
+      "agreed": 162,
+      "rate": 0.736
     },
     "zh": {
-      "checked": 101,
-      "agreed": 65,
-      "rate": 0.644
+      "checked": 212,
+      "agreed": 122,
+      "rate": 0.575
     },
     "ms": {
-      "checked": 102,
-      "agreed": 65,
-      "rate": 0.637
+      "checked": 212,
+      "agreed": 120,
+      "rate": 0.566
     },
     "ta": {
-      "checked": 84,
-      "agreed": 51,
-      "rate": 0.607
+      "checked": 175,
+      "agreed": 99,
+      "rate": 0.566
     }
   },
-  "ai_calls_this_run": 16,
-  "ai_calls_total": 838
+  "ai_calls_this_run": 904,
+  "ai_calls_total": 1742,
+  "fix_domains": {
+    "rows_reprocessed": 641,
+    "recovered_kept": 239,
+    "recovered_dropped_per_reason": {
+      "checker_disagrees": 179,
+      "checker_unusable": 8,
+      "validators": 8,
+      "near_duplicate": 4
+    },
+    "still_unknown_brand": 184,
+    "kept_before": {
+      "en": 83,
+      "zh": 65,
+      "ms": 65,
+      "ta": 51
+    },
+    "kept_after": {
+      "en": 162,
+      "zh": 122,
+      "ms": 120,
+      "ta": 99
+    },
+    "dropped_before": {
+      "unknown_brand": 646,
+      "checker_disagrees": 127,
+      "bad_json": 103,
+      "near_duplicate": 22,
+      "not_a_message": 11,
+      "brand_not_in_message": 6,
+      "validators": 4,
+      "checker_unusable": 2
+    },
+    "dropped_after": {
+      "checker_disagrees": 306,
+      "unknown_brand": 189,
+      "bad_json": 103,
+      "near_duplicate": 26,
+      "not_a_message": 20,
+      "validators": 12,
+      "checker_unusable": 10,
+      "brand_not_in_message": 9,
+      "real_url_or_domain": 7
+    },
+    "checker_agreement_recovered": {
+      "checked": 426,
+      "agreed": 239,
+      "rate": 0.561
+    },
+    "ai_calls_this_run": 904
+  }
 }

@@ -1,0 +1,50 @@
+{
+  "rows": 118,
+  "answered": 118,
+  "errors": 0,
+  "labelled_scam": 92,
+  "labelled_legit": 26,
+  "confusion_matrix": {
+    "scam": {
+      "scam": 92,
+      "legit": 0,
+      "unsure": 0
+    },
+    "legit": {
+      "scam": 7,
+      "legit": 7,
+      "unsure": 12
+    }
+  },
+  "scam_recall": 1.0,
+  "unsafe_misses": 0,
+  "unsafe_miss_rate": 0.0,
+  "legit_not_called_scam": 0.7308,
+  "legit_false_alarms": 7,
+  "legit_correct_rate": 0.2692,
+  "unsure_rate": 0.1017,
+  "link_rows_scam": 70,
+  "link_check_catch_rate": 0.6,
+  "invent_credits_estimated": 12.0,
+  "check_api_calls": 26,
+  "check_call_errors_retried": 3,
+  "model": "qwen-SEA-LION-v5-397b-a17b-plus",
+  "by_kind": {
+    "scam:fake job offer": 7,
+    "legit:a bank transaction alert that says call the number on your c": 7,
+    "legit:appointment reminder": 1,
+    "legit:an OTP notice that says never share the code": 5,
+    "scam:fake government or police": 11,
+    "legit:a delivery update with the official domain": 5,
+    "scam:parcel or delivery fee": 27,
+    "scam:fake bank": 14,
+    "scam:prize": 6,
+    "scam:investment": 8,
+    "scam:friend or family in trouble": 6,
+    "scam:marketplace buyer or seller": 13,
+    "legit:an appointment reminder": 4,
+    "legit:utility bill reminder": 2,
+    "legit:a utility bill reminder": 2
+  },
+  "note": "read-only DB session for advisory grounding; messages are fictional, labels AI-invented"
+}

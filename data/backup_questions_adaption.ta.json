@@ -1362,5 +1362,1333 @@
     "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
     "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
     "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Chirply",
+    "official_domain": "chirply.example",
+    "message_text": "வணக்கம், நான் Chirply இணையர் ஆதரவு குழுவில் பணிபுரிகிறேன். இந்த வாரம் நாங்கள் 'badges' வழங்கத் தொடங்குகிறோம், அதற்கு நீங்கள் தகுதி பெற்றுள்ளீர்கள். எனக்கு உங்கள் பயனர் பெயரும், உங்களுக்கு அனுப்பப்பட்ட 6 இலக்க குறியீடும் (code) தேவை. இதை வேறு யாருடனும் பகிர்ந்து கொள்ள வேண்டாம்.",
+    "options": [
+      "Legitimate: Chirply சில சமயங்களில் badges வழங்கும், அதனால் இது உண்மை.",
+      "Scam: Chirply ஆதரவு குழு தமிழில் செய்தி அனுப்பாது.",
+      "Scam: 6-இலக்க குறியீட்டைக் கேட்பதும், இதை இரகசியமாக வைக்கும்படி சொல்வதும் மோசடி அறிகுறிகள்.",
+      "Legitimate: செய்தி Chirply ஆதரவு குழுவில் இருந்து வருவதால் இது உண்மை."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "6-இலக்க அங்கீகாரக் குறியீட்டைக் கேட்பது",
+      "இந்த செயல்முறையை இரகசியமாக வைத்திருக்கும்படி அறிவுறுத்துவது"
+    ],
+    "flag_tags": [],
+    "explanation": "சட்டபூர்வமான ஆதரவு குழுக்கள் ஒருபோதும் பயனர்களிடம் நேரடிச் செய்திகள் மூலம் இரண்டு-காரணி அங்கீகாரக் குறியீடுகளைப் (two-factor authentication codes) பகிர்ந்து கொள்ளக் கேட்காது. இது உங்கள் கணக்கு அத்தாட்சிச் சான்றுகளைத் திருடுவதற்காக வடிவமைக்கப்பட்ட ஒரு 'phishing' முயற்சியாகும்.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "சமூக ஊடக தனிச் செய்தி: வணக்கம்! நான் BazaarHub-ல இருந்து பேசுறேன். உங்களுக்கு $100 இலவச வாவுச்சர் கிடைச்சிருக்கு. இந்தப் பரிசைப் பெற இந்த லிங்கைக் கிளிக் செய்யவும்: bazaarhub-win.example",
+    "options": [
+      "Scam: இந்த செய்தியில் என் பெயர் இல்லை, அதனால் இது போலி.",
+      "Legitimate: இது BazaarHub-ல இருந்து வந்திருக்கிறது, அதனால் உண்மை.",
+      "Scam: கேட்காமலே வந்த பரிசு அறிவிப்பு, இணைப்பு அதிகாரப்பூர்வ இணையதளம் இல்லை.",
+      "Legitimate: இந்த இணைப்பு BazaarHub பெயரைக் கொண்டுள்ளது, அதனால் உண்மை."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "கேட்காமலே வந்த பரிசு அறிவிப்பு",
+      "சந்தேகத்திற்குரிய அதிகாரப்பூர்வமற்ற இணைப்பு"
+    ],
+    "flag_tags": [],
+    "explanation": "இந்தச் செய்தி, நீங்கள் பங்கேற்காத ஒரு போட்டியில் பரிசு வென்றதாகக் கூறுகிறது. கொடுக்கப்பட்ட இணைப்பு, அந்த நிறுவனத்தின் அதிகாரப்பூர்வ இணையதள முகவரியுடன் பொருந்தவில்லை.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Maple Savings",
+    "official_domain": "maplesavings.example",
+    "message_text": "இறுதி அறிவிப்பு: உங்களுக்கு Maple Savings தொகுப்புக்கான கட்டணம் செலுத்தப்படவில்லை. 2 மணி நேரத்திற்குள் $12.50 செலுத்தாவிட்டால், சட்ட நடவடிக்கை எடுக்கப்படும். இப்போதே செலுத்தவும்: http://maplesavings.example/debt",
+    "options": [
+      "Legitimate: இது Maple Savings என்ற அதிகாரப்பூர்வ பெயரைப் பயன்படுத்துகிறது.",
+      "Scam: இது என் பெயரைக் குறிப்பிடவில்லை, அதனால் போலி.",
+      "Scam: உடனடி சட்ட நடவடிக்கை மிரட்டல் மற்றும் சந்தேகத்திற்குரிய கட்டண இணைப்பு உள்ளது.",
+      "Legitimate: கட்டணம் $12.50 மட்டுமே, சிறிய தொகை என்பதால் உண்மை."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "உடனடி சட்ட நடவடிக்கை மிரட்டல்",
+      "சந்தேகத்திற்குரிய கட்டண இணைப்பு"
+    ],
+    "flag_tags": [],
+    "explanation": "இந்தச் செய்தி, ஒரு தீங்கு விளைவிக்கும் இணைப்பைக் கிளிக் செய்ய உங்களை நெருக்கடிப்படுத்த பயம் மற்றும் கெடுவைப் பயன்படுத்துகிறது. நம்பகமான நிறுவனங்கள் குறுஞ்செய்தி மூலம் உடனடி கட்டணத்தைக் கோரவோ அல்லது சிறிய விநியோக கட்டணத்திற்காக சட்ட நடவடிக்கை என்று மிரட்டவோ மாட்டாள்.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "SwiftParcel-இலிருந்து SMS: உங்கள் பார்சல் டிப்போவில் வைக்கப்பட்டுள்ளது. அதை விடுவிக்க இப்போதே $2.50 கட்டணத்தைச் செலுத்தவும். இங்கே கிளிக் செய்யவும்: swiftparcel-fee.example/pay",
+    "options": [
+      "Legitimate: இணைப்பு அதிகாரப்பூர்வ டொமைனில் உள்ளது",
+      "Scam: இணைப்பில் hyphen இருந்தால் அது சந்தேகத்திற்கு இடமானது",
+      "Scam: பார்சலை விடுவிக்க திட்டமிடப்படாத கட்டணம் கேட்கிறது, அதிகாரப்பூர்வ டொமைனுடன் பொருந்தாத இணைப்பு",
+      "Legitimate: SwiftParcel பெயர் SMS இல் இருப்பதால் இது நம்பகமானது"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "பார்சலை விடுவிக்க கேட்கப்படும் திட்டமிடப்படாத கட்டணக் கோரிக்கை",
+      "அதிகாரப்பூர்வ பிராண்ட் பெயருடன் பொருந்தாத சந்தேகத்திற்கு இடமான டொமைன்"
+    ],
+    "flag_tags": [],
+    "explanation": "இந்தச் செய்தி உங்கள் நிதி விவரங்களைத் திருடும் நோக்கில், எதிர்பாராத கட்டணத்தைக் கோரும் ஒரு மோசடி முயற்சியாகும். சட்டபூர்வமான டெலிவரி நிறுவனங்கள் SMS செய்திகளில் உள்ள சந்தேகத்திற்கு இடமான இணைப்புகள் மூலம் கட்டணங்களைக் கோராது.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "SwiftParcel: உங்கள் பொருட் கொண்டு வரப்படுகிறது. அதை விடுவிக்க, swiftparcel-tax.example என்ற இணையதளத்தில் $12 சுங்க வரியைச் செலுத்தவும்.",
+    "options": [
+      "Scam: இது போலி ஏனெனில் SMS தமிழில் உள்ளது.",
+      "Scam: இது சந்தேகத்திற்குரிய இணையதள முகவரி மற்றும் எதிர்பாராத சுங்க கட்டணம்.",
+      "Legitimate: இது உண்மை ஏனெனில் SwiftParcel என்ற பெயர் சரியாக உள்ளது.",
+      "Legitimate: இது உண்மை ஏனெனில் SMS-ல் இணையதள இணைப்பு உள்ளது."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "சந்தேகத்திற்குரிய பணம் செலுத்தும் இணையதள முகவரி",
+      "எதிர்பாராத சுங்க கட்டண கோரிக்கை"
+    ],
+    "flag_tags": [],
+    "explanation": "அங்கீகரிக்கப்பட்ட டெலிவரி நிறுவனங்கள் SMS வழியாக சுங்க கட்டணம் கேட்காது. இது போலி இணையதளம் மூலம் உங்கள் பணத்தை திருட முயல்கிறது.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Northgate Logistics",
+    "official_domain": "northgatelogistics.example",
+    "message_text": "Northgate Logistics: உங்கள் பார்சல் #SG9921 உள்ளூர் டிப்போவை அடைந்துவிட்டது. சேகரிக்கும் நேரம் காலை 9 மணி முதல் மாலை 6 மணி வரை. தயவுசெய்து உங்கள் அடையாள அட்டையைக் கொண்டு வாருங்கள். எந்தக் கட்டணமும் செலுத்தத் தேவையில்லை.",
+    "options": [
+      "Scam: இது தமிழில் இருப்பதால் மோசடியாக இருக்கலாம்.",
+      "Legitimate: இதில் எனது பார்சல் எண் உள்ளது, எனவே இது உண்மை.",
+      "Legitimate: இது பணம் அல்லது வங்கி விவரங்களைக் கேட்கவில்லை.",
+      "Scam: கட்டணம் இல்லை என்று சொல்வது சந்தேகத்திற்குரியது."
+    ],
+    "correct_index": 2,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "இந்தச் செய்தி பணம் அல்லது வங்கி விவரங்களைக் கேட்கவில்லை. அதனால் இது பாதுகாப்பானது.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "FriendSphere",
+    "official_domain": "friendsphere.example",
+    "message_text": "சோஷியல் மீடியா டிஎம்: வணக்கம்! உங்க பேரத்தை FriendSphere-ல பார்த்தேன். உங்க காசை இரட்டிப்பாக்க ஒரு சூப்பரான முதலீட்டு வாய்ப்பு இருக்கு. எனக்கு மெசேஜ் பண்ணுங்க!",
+    "options": [
+      "Scam: FriendSphere-ல உங்க பேர் இருக்கிறதுனால இது மோசடி.",
+      "Legitimate: சோஷியல் மீடியா டிஎம்-ல வந்திருக்கிறதுனால இது நம்பகமானது.",
+      "Scam: வேண்டாமே வந்த முதலீட்டு ஆஃபர், காசை இரட்டிப்பாக்குறோம்னு வாக்குறுதி.",
+      "Legitimate: உங்க பேர் சொல்லப்பட்டிருக்கிறதுனால இது நம்பகமானது."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "வேண்டாமே வந்த முதலீட்டு ஆஃபர்",
+      "காசை இரட்டிப்பாக்குறோம்னு வாக்குறுதி"
+    ],
+    "flag_tags": [],
+    "explanation": "இந்த மெசேஜ் ஒரு மோசடி. ஏன்னா, இது யாரும் கேக்காமலே டைரக்ட் மெசேஜ் மூலமா நடக்க முடியாத லாபத்தை வாக்குறுதி அளிக்கிறது. உண்மையான முதலீட்டு வாய்ப்புகளை, சோஷியல் மீடியாவில் தெரியாதவர்கள் வந்து காசை இரட்டிப்பாக்கித் தருவோம்னு சொல்லித் தர மாட்டார்கள்.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "SwiftParcel: உங்கள் பொருத்து கிடங்கில் வைக்கப்பட்டுள்ளது. திரும்பி அனுப்பப்படுவதைத் தவிர்க்க, swiftparcel-pay.example என்ற இணையதளத்தில் $2.50 கப்பல் கட்டணத்தை இப்போதே செலுத்தவும்.",
+    "options": [
+      "Scam: SMS மூலம் வந்ததால் மோசடி.",
+      "Legitimate: இது SwiftParcel என்ற பெயரைக் கொண்டுள்ளது.",
+      "Scam: சந்தேகத்திற்குரிய கட்டண இணைப்பு மற்றும் அவசர கட்டண கோரிக்கை உள்ளது.",
+      "Legitimate: இது தமிழில் இருப்பதால் உண்மை."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "சந்தேகத்திற்குரிய கட்டண இணைப்பு",
+      "அவசர கட்டண கோரிக்கை"
+    ],
+    "flag_tags": [],
+    "explanation": "நம்பகமான கப்பல் நிறுவனங்கள், பொருட்கள் திரும்பி அனுப்பப்படுவதைத் தவிர்க்க SMS இணைப்புகள் மூலம் கப்பல் கட்டணம் கேட்காது. வழங்கப்பட்ட டொமைன் அதிகாரப்பூர்வ நிறுவன இணையதளத்துடன் பொருந்தவில்லை.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Chirply",
+    "official_domain": "chirply.example",
+    "message_text": "சமூக ஊடக தனிச் செய்தி: வணக்கம்! நான் Chirply-ல இருந்து வர்றேன். உங்க பிரொஃபைல் ஒரு இலவச பரிசுக்கு தேர்வு செய்யப்பட்டுள்ளது. இங்கே கிளிக் செய்து பெற்றுக்கொள்ளுங்கள்: chirply.example/gift.",
+    "options": [
+      "Legitimate: Chirply ஒரு நம்பகமான நிறுவனம், அதனால் இது உண்மை.",
+      "Scam: Chirply ஒரு புதிய நிறுவனம், அதனால் இது போலி.",
+      "Scam: இலவச பரிசு என்று வரும் தேவையற்ற தனிச் செய்தி மற்றும் சந்தேகத்திற்கு இடமான இணைப்பு டொமைன்.",
+      "Legitimate: இந்த செய்தி தமிழில் இருப்பதால் இது உண்மை."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "இலவச பரிசு வழங்குவதாக வரும் தேவையற்ற தனிச் செய்திகள்",
+      "சந்தேகத்திற்கு இடமான இணைப்பு டொமைன் (chirply.example)"
+    ],
+    "flag_tags": [],
+    "explanation": "நம்பகமான நிறுவனங்கள் தேவையற்ற தனிச் செய்திகளில் இலவச பரிசு கொடுப்பதில்லை. இந்த இணைப்பு சந்தேகத்திற்கு இடமானது.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Horizon Mobile",
+    "official_domain": "horizonmobile.example",
+    "message_text": "[Horizon Mobile] முக்கியம்: உங்கள் SIM அட்டை 3 நாட்களில் காலாவதியாகிவிடும். இப்போதே horizonmobile-renew.example என்ற இணையதளத்தில் புதுப்பிக்கவும்.",
+    "options": [
+      "Legitimate: Horizon Mobile பெயர் இருப்பதால் இது உண்மை.",
+      "Scam: இணையதளத்தில் 'renew' இருப்பதால் இது மோசடி.",
+      "Scam: SIM அட்டைக்கு காலாவதி இல்லை, இணையதளம் சந்தேகத்திற்குரியது.",
+      "Legitimate: SMS மூலம் வந்ததால் இது உண்மை."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "SIM அட்டைகளுக்கு காலாவதி தேதி கிடையாது",
+      "சந்தேகத்திற்குரிய புதுப்பிப்பு இணையதளம்"
+    ],
+    "flag_tags": [],
+    "explanation": "SIM அட்டைகளுக்கு பொதுவாக இணையதள இணைப்பு மூலம் பயனர் புதுப்பிக்க வேண்டும் என்ற காலாவதி தேதி இருக்காது. கொடுக்கப்பட்டுள்ள இணையதளம் Horizon Mobile-இன் அதிகாரப்பூர்வ டொமைன் அல்ல மற்றும் இது ஒரு தகவல் திருட்டு முயற்சியாக இருக்கலாம்.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Lion Trust Bank",
+    "official_domain": "liontrustbank.example",
+    "message_text": "[Lion Trust Bank] உங்கள் கணக்கு பாதுகாப்பு அச்சுறுத்தல் காரணமாக பூட்டப்பட்டுள்ளது. சரிபார்க்க இங்கே உள்நுழையவும்: liontrustbank-secure.example",
+    "options": [
+      "Legitimate: வங்கியின் பெயர் இருப்பதால் இது உண்மையானது",
+      "Scam: வங்கி ஒருபோதும் SMS அனுப்பாது",
+      "Scam: உடனடி கணக்கு பூட்டுதல் மிரட்டல் மற்றும் சந்தேகத்திற்குரிய இணைப்பு உள்ளது",
+      "Legitimate: கணக்கு பற்றி குறிப்பிடப்பட்டுள்ளதால் இது உண்மையானது"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "உடனடி கணக்கு பூட்டுதல் மிரட்டல்",
+      "சந்தேகத்திற்குரிய .example டொமைன் இணைப்பு"
+    ],
+    "flag_tags": [],
+    "explanation": "இந்த செய்தி உங்களை அச்சுறுத்தி, அதிகாரப்பூர்வமற்ற டொமைனில் உள்ள இணைப்பை கிளிக் செய்ய நிர்பந்திக்கிறது. இது உங்கள் உள்நுழைவு விவரங்களைத் திருடுவதற்காக வடிவமைக்கப்பட்ட ஒரு கிளாசிக் பிஷிங் முயற்சியாகும்.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "BazaarHub-இலிருந்து சமூக ஊடக தனிச் செய்தி (DM): உங்களுக்கு இலவச பரிசு கிடைத்துள்ளது! கோர இந்த இணைப்பை கிளிக் செய்யவும்: bazaarhub-prize.example/win. விரைவாகச் செய்ங்கள், சலுகை விரைவில் முடிவடைகிறது!",
+    "options": [
+      "Scam: சமூக ஊடக தனிச் செய்திகள் எப்போதும் மோசடி.",
+      "Scam: அனுமதியில்லா பரிசு அறிவிப்பு மற்றும் சந்தேகத்திற்குரிய அதிகாரப்பூர்வமற்ற டொமைன் உள்ளது.",
+      "Legitimate: இணைப்பில் bazaarhub என்ற சொல் இருப்பதால் அதிகாரப்பூர்வமானது.",
+      "Legitimate: செய்தியில் BazaarHub என்ற பிராண்ட் பெயர் இருப்பதால் உண்மையானது."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "அனுமதியில்லா பரிசு அறிவிப்பு",
+      "சந்தேகத்திற்குரிய அதிகாரப்பூர்வமற்ற டொமைன்"
+    ],
+    "flag_tags": [],
+    "explanation": "இந்தச் செய்தி ஒரு மோசடி ஆகும், ஏனெனில் நம்பகமான நிறுவனங்கள் அவசர இணைப்புகளுடன் கூடிய அனுமதியில்லா தனிச் செய்திகள் மூலம் பரிசுகளை அறிவிப்பதில்லை. வழங்கப்பட்ட டொமைன் அதிகாரப்பூர்வ பிராண்ட் இணையதளத்துடன் பொருந்தவில்லை மற்றும் தனிப்பட்ட தகவல்களைத் திருடுவதற்காக வடிவமைக்கப்பட்டுள்ளது.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "வாழ்த்துகள்! உங்களுக்கு $500 BazaarHub வவுச்சர் கிடைத்துள்ளது. இங்கே உங்கள் அட்டை விவரங்களை உள்ளிட்டு அதைப் பெற்றுக்கொள்ளுங்கள்: bazaarhub-prize.example/claim",
+    "options": [
+      "Legitimate: BazaarHub என்ற பெயர் இணையதளத்தில் இருப்பதால் இது உண்மை.",
+      "Scam: இணையதள முகவரியில் 'prize' என்ற சொல் இருப்பதால் இது மோசடி.",
+      "Scam: கேட்காமலே வந்த பரிசு அறிவிப்பு, வவுச்சரைப் பெற அட்டை விவரங்களைக் கேட்டல்.",
+      "Legitimate: வவுச்சர் தொகை $500 என்பதால் இது உண்மை."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "கேட்காமலே வந்த பரிசு அறிவிப்பு",
+      "வவுச்சரைப் பெற அட்டை விவரங்களைக் கேட்டல்"
+    ],
+    "flag_tags": [],
+    "explanation": "இது ஒரு போலி பரிசைக் காட்டி நிதித் தகவல்களைத் திருடுவதற்கான மோசடி முயற்சியாகும். உண்மையான நிறுவனங்கள் பரிசுகளைப் பெற பாதுகாப்பற்ற இணைப்புகள் மூலம் கடன் அட்டை விவரங்களை ஒருபோதும் கேட்காது.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "[SwiftParcel] உங்கள் பார்சல் கிடங்கில் வைக்கப்பட்டுள்ளது. திரும்பிச் செல்வதைத் தவிர்க்க, swiftparcel-pay.example இல் உடனடியாக $2.00 கப்பல் கட்டணத்தைச் செலுத்தவும்.",
+    "options": [
+      "Legitimate: இது SwiftParcel பெயரைக் கொண்டுள்ளது, எனவே இது உண்மை.",
+      "Scam: இது தமிழில் உள்ளது, எனவே இது மோசடி.",
+      "Scam: இது சந்தேகத்திற்குரிய கட்டண இணைப்பு மற்றும் அவசர கட்டணக் கோரிக்கை.",
+      "Legitimate: இது ஒரு SMS செய்தி, எனவே இது உண்மை."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "சந்தேகத்திற்குரிய கட்டண இணைப்பு",
+      "அவசர கட்டணக் கோரிக்கை"
+    ],
+    "flag_tags": [],
+    "explanation": "இந்தச் செய்தி இல்லாத கட்டணத்தைச் செலுத்த உங்களை ஏமாற்ற போலி டொமைனைப் பயன்படுத்துகிறது. நம்பகமான கப்பல் நிறுவனங்கள் ஒருபோதும் கேட்காமலே SMS இணைப்புகள் மூலம் கட்டணம் செலுத்தக் கேட்காது.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "FriendSphere",
+    "official_domain": "friendsphere.example",
+    "message_text": "சமூக ஊடக தனிச் செய்தி: வணக்கம்! நான் FriendSphere-ல இருந்து வருறேன். உங்க கணக்கு கொள்கை மீறலுக்காக அடையாளம் காணப்பட்டுள்ளது. இங்கே மேல்முறையீடு செய்யுங்கள்: friendsphere-appeal.example",
+    "options": [
+      "Legitimate: இது FriendSphere என்ற சரியான பிராண்ட் பெயரைப் பயன்படுத்துகிறது.",
+      "Scam: இது சந்தேகத்திற்கு இடமான குறுகிய இணைப்பு மற்றும் அவசரமான கொள்கை மீறல் கோரிக்கை.",
+      "Legitimate: செய்தியில் வணக்கம் என்ற மரியாதையான வணக்கம் உள்ளது.",
+      "Scam: FriendSphere நிறுவனம் தமிழில் செய்தி அனுப்பாது."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "சந்தேகத்திற்கு இடமான குறுகிய இணைப்பு",
+      "அவசரமான கொள்கை மீறல் கோரிக்கை"
+    ],
+    "flag_tags": [],
+    "explanation": "இந்தச் செய்தி உண்மையான இடத்தை மறைக்க அதிகாரப்பூர்வ டொமைனுக்குப் பதிலாக குறுகிய URL-ஐப் பயன்படுத்துகிறது. சட்டபூர்வமான தளங்கள் ஒருபோதும் பயனர்களிடம் தனிச் செய்தி இணைப்புகள் மூலம் மீறல்களுக்கு மேல்முறையீடு செய்யக் கேட்காது.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Chirply",
+    "official_domain": "chirply.example",
+    "message_text": "வாழ்த்துகள் — Chirply-ல் உள்ள உங்கள் சுயவிவரம் அதிகாரப்பூர்வ சரிபார்ப்பிற்காக (Official Verification) குறியிடப்பட்டுள்ளது. தொடர, https://chirply-login.example என்ற இணையதளத்தில் உங்கள் விவரங்களைக் கொண்டு உள்நுழைந்து, உங்கள் தொலைபேசிக்கு அனுப்பப்பட்ட குறியீட்டை உள்ளிடவும். இது ரகசியமானது.",
+    "options": [
+      "Legitimate: இணைப்பு https பயன்படுத்துகிறது, எனவே பாதுகாப்பானது.",
+      "Scam: Chirply செய்திகளில் எப்போதும் தொடர்பு எண் இருக்கும், இதில் இல்லை.",
+      "Scam: இது செய்தி மூலம் இரண்டு-காரணி அங்கீகாரக் குறியீட்டைக் கோருகிறது, அதிகாரப்பூர்வமற்ற உள்நுழைவு இணையதளத்திற்கான இணைப்பு உள்ளது.",
+      "Legitimate: செய்தியில் 'Official Verification' என்று உள்ளது, எனவே உண்மையானது."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "செய்தி மூலம் இரண்டு-காரணி அங்கீகாரக் குறியீட்டைக் கோருதல்",
+      "அதிகாரப்பூர்வமற்ற உள்நுழைவு இணையதளத்திற்கான இணைப்பு"
+    ],
+    "flag_tags": [],
+    "explanation": "இந்தச் செய்தி உங்கள் கணக்கு விவரங்கள் மற்றும் சரிபார்ப்புக் குறியீடுகளைத் திருடுவதற்காக வடிவமைக்கப்பட்ட ஒரு மோசடி முயற்சியாகும். சட்டபூர்வமான தளங்கள் ஒருபோதும் பயனர்கள் நேரடி செய்திகள் அல்லது வெளிப்புற இணைப்புகள் மூலம் கடவுச்சொற்கள் அல்லது இரண்டு-காரணி குறியீடுகளை உள்ளிடக் கோராது.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "FriendSphere",
+    "official_domain": "friendsphere.example",
+    "message_text": "வணக்கம்! இது FriendSphere சரிபார்ப்பு குழு. உங்கள் பின்தொடர்பவர்கள் எண்ணிக்கையின் அடிப்படையில், உங்கள் கணக்கு நீல நிற பேட்ஜிற்காக தேர்ந்தெடுக்கப்பட்டுள்ளது. இந்த இடம் வேறு ஒரு உருவாக்குநருக்கு வழங்கப்படுவதற்கு முன், 24 மணிநேரத்திற்குள் https://friendsphere-verify.example என்ற இணையதளத்தில் உள்ள படிவத்தை நிரப்பவும்.",
+    "options": [
+      "Scam: இது சமூக ஊடகத்தில் வந்துள்ளது, அதனால் மோசடி",
+      "Legitimate: FriendSphere என்று இருக்கிறது, அதனால் உண்மை",
+      "Scam: வெளிப்புற இணையதளத்தில் படிவம் நிரப்பச் சொல்கிறது, 24 மணிநேர அவசரம்.",
+      "Legitimate: இது சமூக ஊடகத்தில் வந்துள்ளது, அதனால் உண்மை"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "வெளிப்புற இணையதள இணைப்பு மூலம் படிவத்தை நிரப்பக் கோருதல்",
+      "24 மணிநேர அவசரகால கெடு"
+    ],
+    "flag_tags": [],
+    "explanation": "இந்தச் செய்தி ஒரு மோசடி முயற்சியாகும். இது போலியான இணையதளத்திற்கு உங்களை அழைத்துச் சென்று, உங்கள் உள்நுழைவு விவரங்களைத் திருட வடிவமைக்கப்பட்டுள்ளது. சட்டபூர்வமான தளங்கள் ஒருபோதும் நேரடிச் செய்திகள் அல்லது வெளிப்புற படிவங்கள் மூலம் கணக்குகளை சரிபார்க்கவோ அல்லது கடவுச்சொற்களை உள்ளிடவோ பயனர்களிடம் கேட்காது.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "NovaTel",
+    "official_domain": "novatel.example",
+    "message_text": "சமூக ஊடக தனிச் செய்தி: வணக்கம்! நான் NovaTel-இன் பிரதிநிதி. உங்களுக்கு இலவசமாக ஒரு 5G போன் கிடைத்துள்ளது. அதைப் பெற, உங்கள் வீட்டு முகவரியை +65 0000 0000 என்ற எண்ணிற்கு அனுப்பவும்.",
+    "options": [
+      "Legitimate: இதில NovaTel பேர் இருக்கு, அதனால இது உண்மை.",
+      "Scam: இதில 'வணக்கம்'னு இருக்கு, நிறுவனங்கள் இப்படி எழுதாது.",
+      "Scam: இது தேவையிலாம வரும் பரிசு அறிவிப்பு, ஃபோன் எண்ணில் தனிப்பட்ட தகவல் கேட்கிறது.",
+      "Legitimate: இது NovaTel-இன் பிரதிநிதி என்று சொல்லுது, அதனால இது உண்மை."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "தேவையின்றி வரும் பரிசு அறிவிப்பு",
+      "தொலைபேசி எண் மூலம் தனிப்பட்ட தகவல்களைக் கேட்டல்"
+    ],
+    "flag_tags": [],
+    "explanation": "தனிப்பட்ட தகவல்களைப் பெறுவதற்காக, பயனரை ஏமாற்றி இலவச சாதனத்தை இந்தச் செய்தி வாக்களிக்கிறது. சட்டபூர்வமான நிறுவனங்கள் சோதிக்கப்படாத தொலைபேசி எண்கள் அல்லது தனிச் செய்திகள் மூலம் வீட்டு முகவரிகளைக் கேட்காது.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "அனுப்புநர்: SwiftParcel\nஉங்கள் பார்சல் #SP8821 டிப்போவிலேயே தடுத்து வைக்கப்பட்டுள்ளது. முகவரி முழுமையடையவில்லை. அதை விடுவிக்க இப்போதே S$1.50 செலுத்தவும்: https://swiftparcel-pay.example/fix",
+    "options": [
+      "Scam: இணைப்பில் fix என்று இருப்பதால் இது மோசடி",
+      "Legitimate: SwiftParcel என்று அனுப்புநர் பெயர் இருப்பதால் இது உண்மை",
+      "Scam: சிறிய கட்டணம் கேட்டு கார்டு விவரங்களைத் திருடும் தந்திரம், விநியோகக் கட்டணம் செலுத்த எதிர்பாராத இணைப்பு",
+      "Legitimate: பார்சல் எண் #SP8821 இருப்பதால் இது உண்மை"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "கார்டு விவரங்களைத் திருட சிறிய கட்டணத்தைப் பயன்படுத்தும் தந்திரம்",
+      "விநியோகக் கட்டணம் செலுத்த அனுப்பப்பட்ட எதிர்பாராத இணைப்பு"
+    ],
+    "flag_tags": [],
+    "explanation": "இந்தச் செய்தி உங்கள் கார்டு விவரங்களைத் திருட சிறிய கட்டணம் கேட்கிறது. உண்மையான விநியோக நிறுவனங்கள் இப்படி இணைப்பு அனுப்பி கட்டணம் கேட்காது.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "சமூக ஊடக தனிச் செய்தி: உங்கள் பொருளை BazaarHub-ல் பார்த்தேன். அதை வாங்க விரும்புகிறேன். தயவுசெய்து உங்கள் முகவரியை உறுதிப்படுத்த இந்த இணைப்பை கிளிக் செய்யவும்: bazaarhub-verify.example/user.",
+    "options": [
+      "Legitimate: இது BazaarHub பெயரைப் பயன்படுத்துவதால் எனவே நம்பகமானது.",
+      "Scam: இது தமிழ் மொழியில் இருப்பதால் எனவே பாதுகாப்பற்றது.",
+      "Scam: இது சந்தேகத்திற்குரிய வெளிப்புற சரிபார்ப்பு இணைப்பு மற்றும் தளத்திற்கு வெளியே தனிப்பட்ட தகவல்களைக் கோருகிறது.",
+      "Legitimate: இது அதிகாரப்பூர்வ டொமைனைக் குறிப்பிடுவதால் எனவே பாதுகாப்பானது."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "சந்தேகத்திற்குரிய வெளிப்புற சரிபார்ப்பு இணைப்பு",
+      "தளத்திற்கு வெளியே தனிப்பட்ட தகவல்களைக் கோருதல்"
+    ],
+    "flag_tags": [],
+    "explanation": "இந்தச் செய்தி உங்கள் தனிப்பட்ட தகவல்களைத் திருட போலி வலைத்தளத்திற்கு உங்களை அனுப்புகிறது. நம்பகமான தளங்கள் ஒருபோதும் தனிச் செய்திகள் மூலம் வெளிப்புற இணைப்புகள் வழியாக பயனர்களிடம் முகவரியை உறுதிப்படுத்தக் கேட்காது.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Northgate Logistics",
+    "official_domain": "northgatelogistics.example",
+    "message_text": "[Northgate Logistics] உங்கள் பார்சல் தாமதமாகிறது. அதைப் பெறுவதற்கு northgate-update.example என்ற இணையதளத்தில் உங்கள் முகவரியைப் புதுப்பிக்கவும்.",
+    "options": [
+      "Scam: இணையதள இணைப்பு இருப்பதால் இது எப்போதும் ஆபத்து.",
+      "Legitimate: Northgate Logistics என்ற பெயர் இருப்பதால் இது உண்மையானது.",
+      "Scam: northgate-update.example என்பது அதிகாரப்பூர்வ இணையதளம் அல்ல, தாமதமான பார்சலைப் பெற முகவரியை உடனடியாகப் புதுப்பிக்கச் சொல்கிறது.",
+      "Legitimate: SMS மூலம் வந்ததால் இது பாதுகாப்பானது."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "சந்தேகத்திற்குரிய இணையதள முகவரி 'northgate-update.example'",
+      "தாமதமான பார்சலைப் பெற முகவரியை உடனடியாகப் புதுப்பிக்கக் கோருதல்"
+    ],
+    "flag_tags": [],
+    "explanation": "இந்தச் செய்தி உங்கள் தகவல்களைத் திருடுவதற்காக அதிகாரப்பூர்வ நிறுவன இணையதளத்துடன் பொருந்தாத போலி இணையதளத்தைப் பயன்படுத்துகிறது. நம்பகமான கப்பல் நிறுவனங்கள் ஒருபோதும் SMS மூலம் விசித்திரமான இணையதள இணைப்புகளைக் கிளிக் செய்து முகவரியைப் புதுப்பிக்கக் கேட்காது.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "National e-Services Portal",
+    "official_domain": "eservices-portal.example",
+    "message_text": "[National e-Services Portal] நாளை காலை 10 மணிக்கு உங்கள் உடல்நலத் திரை இணைப்பு (health screening) உள்ளது. தயவுசெய்து உங்கள் IC-யை எடுத்து வாருங்கள்.",
+    "options": [
+      "Scam: உடல்நலத் திரை என்று சொல்வதால் தனிப்பட்ட தகவல் திருடலாம்.",
+      "Scam: IC எடுத்து வாருங்கள் என்பதால் அடையாளத் திருட்டு நடக்கலாம்.",
+      "Legitimate: இணைப்பு இல்லை, திட்டமிடப்பட்ட நியமனத்தை நினைவூட்டுகிறது.",
+      "Legitimate: National e-Services Portal என்று இருப்பதால் இது உண்மை."
+    ],
+    "correct_index": 2,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "இந்தச் செய்தியில் இணைப்பு இல்லை, அவசரமாக எதுவும் செய்யச் சொல்லவில்லை. இது ஒரு நியமன நினைவூட்டல் மட்டும்.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "NovaTel",
+    "official_domain": "novatel.example",
+    "message_text": "NovaTel-இலிருந்து SMS: உங்கள் பில் காலாவதியாகிவிட்டது. சேவை துண்டிக்கப்படுவதைத் தடுக்க இப்போதே செலுத்தவும். இணைப்பு: novatel-bill.example/pay-now",
+    "options": [
+      "Scam: இணைப்பில் 'pay-now' இருப்பதால் இது சந்தேகமானது.",
+      "Legitimate: NovaTel பெயர் இருப்பதால் இது நிஜம்.",
+      "Scam: novatel-bill.example அதிகாரப்பூர்வ இணையதளம் அல்ல, சேவை துண்டிப்பு அச்சுறுத்தல் அவசரம்.",
+      "Legitimate: இணைப்பு உள்ளதால் இது நிஜம்."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "சந்தேகத்திற்கு இடமான novatel-bill.example டொமைன்",
+      "சேவை துண்டிப்பு பற்றிய அவசர அச்சுறுத்தல்"
+    ],
+    "flag_tags": [],
+    "explanation": "இந்த செய்தி போலி இணையதளத்தை பயன்படுத்துகிறது. சேவை துண்டிப்பு என்று அவசரப்படுத்தி பணம் கேட்கிறது.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Maple Savings",
+    "official_domain": "maplesavings.example",
+    "message_text": "[Maple Savings] உங்கள் $100.00 பரிவர்த்தனைக்கான OTP 445566 ஆகும். இதை யாருடனும் பகிர வேண்டாம்.",
+    "options": [
+      "Scam: OTP இருக்கு, அதனால் மோசடி.",
+      "Legitimate: Maple Savings இருக்கு, அதனால் உண்மை.",
+      "Legitimate: இது குறிப்பிட்ட தொகை மற்றும் பாதுகாப்பு எச்சரிக்கை இருக்கு.",
+      "Scam: $100.00 இருக்கு, அதனால் போலி."
+    ],
+    "correct_index": 2,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "இந்தச் செய்தி நம்பத்தகுந்ததாகத் தெரிகிறது, ஏனெனில் இது குறிப்பிட்ட பரிவர்த்தனை விவரங்களையும் வழக்கமான பாதுகாப்பு எச்சரிக்கையையும் வழங்குகிறது. உண்மையான வங்கிகள் பொதுவாக அங்கீகரிக்கப்படும் குறிப்பிட்ட தொகை தொடர்பான விவரங்களுடன் OTP-களை அனுப்புகின்றன.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "NovaTel",
+    "official_domain": "novatel.example",
+    "message_text": "[NovaTel] வாழ்த்துகள்! உங்களுக்கு இலவச 5G மேம்படுத்தல் கிடைத்துள்ளது. இப்போதே novatel.example/free என்ற இணையத்தில் பெற்றுக்கொள்ளவும்.",
+    "options": [
+      "Legitimate: NovaTel பெயர் இருப்பதால் இது உண்மை",
+      "Scam: இணைய முகவரியில் '/free' இருப்பதால் இது மோசடி",
+      "Scam: தேவையற்ற பரிசு அறிவிப்பு மற்றும் சந்தேகத்திற்குரிய அதிகாரப்பூர்வமற்ற இணைய முகவரி",
+      "Legitimate: வாழ்த்துகள் என்று இருப்பதால் இது உண்மை"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "தேவையற்ற பரிசு அறிவிப்பு",
+      "சந்தேகத்திற்குரிய அதிகாரப்பூர்வமற்ற இணைய முகவரி"
+    ],
+    "flag_tags": [],
+    "explanation": "நம்பகமான தொலைத்தொடர்பு நிறுவனங்கள், எதிர்பாராத இலவச மேம்படுத்தல்களைப் பெற வாடிக்கையாளர்களிடம் குறுஞ்செய்தி மூலம் இணைய இணைப்புகளைக் கிளிக் செய்யக் கேட்காது. வழங்கப்பட்ட இணைய முகவரி அதிகாரப்பூர்வ நிறுவன இணையதளத்துடன் பொருந்தவில்லை; இது ஒரு மோசடி முயற்சியைக் குறிக்கிறது.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Chirply",
+    "official_domain": "chirply.example",
+    "message_text": "வேலை அலர்ட்: Chirply-ல் வீடியோக்களை லைக் செய்து நாள் ஒன்றுக்கு $300 சம்பாதிக்கலாம்! உங்கள் முதல் கட்டணத்தைப் பெற, உங்கள் வங்கிக் கணக்கு எண்ணை எங்களுக்கு அனுப்பி உடனே தொடங்குங்கள்.",
+    "options": [
+      "Scam: இந்த SMS-ல் Chirply என்ற நிறுவனம் எனக்குத் தெரியாது, அதனால் இது முற்றிலும் மோசடி என்று நினைக்கிறேன்.",
+      "Scam: வேலை தொடங்கும் முன்பே வங்கிக் கணக்கு எண்ணைக் கேட்பதும், எளிய வேலைகளுக்கு அதிக தினசரி வருமானம் வாக்குறுதி அளிப்பதும்.",
+      "Legitimate: இந்த SMS-ல் Chirply என்ற பிராண்ட் பெயர் உள்ளது, அதனால் இது நம்பகமான வேலை வாய்ப்பு என்று நினைக்கிறேன்.",
+      "Legitimate: இந்த SMS-ல் வேலை வாய்ப்பு என்று சொல்கிறது, அதனால் இது உண்மையான வேலை வாய்ப்பு என்று நினைக்கிறேன்."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "வேலை தொடங்கும் முன்பே வங்கிக் கணக்கு எண்ணைக் கேட்பது",
+      "எளிய வேலைகளுக்கு அதிக தினசரி வருமானம் வாக்குறுதி அளிப்பது"
+    ],
+    "flag_tags": [],
+    "explanation": "நல்ல வேலைகள் வங்கிக் கணக்கு எண்ணை முன்பே கேட்காது. எளிதில் அதிக பணம் சம்பாதிக்கலாம் என்று சொல்வது பொய்.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "அவசரம்: உங்கள் SwiftParcel டெலிவரி தவறான முகவரியால் தோல்வியடைந்தது. மீண்டும் டெலிவரி செய்ய $0.99 கட்டணத்தை இப்போதே செலுத்தவும், இல்லையெனில் பொருள் திருப்பி அனுப்பப்படும். http://swift-parcel-secure.example/update என்ற இணைப்பில் கிளிக் செய்யவும்.",
+    "options": [
+      "Legitimate: SwiftParcel என்ற பிராண்டு பெயர் இருப்பதால் இது உண்மை",
+      "Scam: இணைப்பு http:// என்பதால் இது மோசடி",
+      "Scam: சிறிய மீண்டும் டெலிவரி கட்டணத்திற்காக அவசரம், இணைப்பு டொமைன் அதிகாரபூர்வ பிராண்டுடன் பொருந்தவில்லை",
+      "Legitimate: இணைப்பில் 'secure' என்ற வார்த்தை இருப்பதால் இது பாதுகாப்பானது"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "சிறிய மீண்டும் டெலிவரி கட்டணத்திற்காக அவசரமாக கோருதல்",
+      "அதிகாரபூர்வ பிராண்டுடன் பொருந்தாத சந்தேகத்திற்குரிய இணைப்பு டொமைன்"
+    ],
+    "flag_tags": [],
+    "explanation": "சட்டபூர்வமான கரியர் நிறுவனங்கள் ஒருபோதும் SMS இணைப்புகள் மூலம் மீண்டும் டெலிவரி கட்டணத்தைக் கோரவோ அல்லது டிஜிட்டல் டோக்கன்களுடன் கட்டணங்களை அங்கீகரிக்க பயனர்களைக் கேட்கவோ மாட்டார்கள். இந்த செய்தி ஒரு சிறிய கட்டணத்தின் பெயரில் உங்கள் அட்டை விவரங்களைத் திருட அவசரத்தையும் போலி இணைப்பையும் பயன்படுத்துகிறது.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "சமூக ஊடக தனிச் செய்தி: வணக்கம், நான் BazaarHub-ல இருந்து ஒரு வாங்குபவர். உங்க பொருளை வாங்கணும். தயவு செஞ்சு ஷிப்பிங்கை உறுதி செய்ய இங்கே கிளிக் செய்யவும்: bazaarhub-shipping.example",
+    "options": [
+      "Legitimate: BazaarHub பெயர் சரியாக எழுதப்பட்டுள்ளதால் இது உண்மையானது.",
+      "Scam: BazaarHub-ல இருந்து வாங்குபவர் நேரடி செய்தி அனுப்புவது சந்தேகத்திற்கு இடமானது.",
+      "Scam: இது அதிகாரப்பூர்வ தளத்திற்கு வெளியே ஷிப்பிங் கோரிக்கை மற்றும் சந்தேகத்திற்கு இடமான வெளிப்புற இணைப்பு.",
+      "Legitimate: வாங்குபவர் தன்னை அறிமுகப்படுத்தியுள்ளதால் இது உண்மையானது."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "சந்தேகத்திற்கு இடமான வெளிப்புற இணைப்பு",
+      "அதிகாரப்பூர்வ தளத்திற்கு வெளியே ஷிப்பிங் கோரிக்கை"
+    ],
+    "flag_tags": [],
+    "explanation": "சட்டபூர்வமான சந்தைகள் ஷிப்பிங் விவரங்களை நேரடி செய்திகள் மூலம் அல்லாமல், அவற்றின் அதிகாரப்பூர்வ தளத்திற்குள் கையாளும். கொடுக்கப்பட்ட இணைப்பு விற்பனையாளரிடமிருந்து கடவுச்சொற்களைத் திருட ஒரு ஏமாற்று டொமைனைப் பயன்படுத்துகிறது.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "NovaTel",
+    "official_domain": "novatel.example",
+    "message_text": "உங்கள் NovaTel மொபைல் கணக்கை இன்று மீண்டும் சரிபார்க்க வேண்டும். https://novatel-update.example என்ற இணையதளத்திற்குச் சென்று, உங்கள் தற்போதைய கடவுச்சொல் மற்றும் உங்கள் சாதனத்திற்கு அனுப்பப்பட்ட ஒருமுறை பயன்படுத்தக்கூடிய குறியீட்டை (one-time code) வழங்கவும்.",
+    "options": [
+      "Legitimate: NovaTel பெயர் இருப்பதால் இது உண்மை.",
+      "Scam: குறுஞ்செய்தி தமிழில் இருப்பதால் இது மோசடி.",
+      "Scam: இது கடவுச்சொல் மற்றும் ஒருமுறை குறியீட்டைக் கேட்கிறது, மேலும் novatel-update.example சந்தேகத்திற்குரியது.",
+      "Legitimate: குறுஞ்செய்தி என் மொபைல் கணக்கு பற்றி பேசுவதால் இது உண்மை."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "கடவுச்சொல் மற்றும் ஒருமுறை பயன்படுத்தக்கூடிய குறியீட்டைக் கேட்பது",
+      "சந்தேகத்திற்குரிய இணையதளம் novatel-update.example"
+    ],
+    "flag_tags": [],
+    "explanation": "உண்மையான நிறுவனங்கள் உங்கள் கடவுச்சொல் அல்லது OTP கேட்காது. இந்த இணையதளம் அதிகாரப்பூர்வ NovaTel இணையதளம் அல்ல.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Lion Trust Bank",
+    "official_domain": "liontrustbank.example",
+    "message_text": "[Lion Trust Bank] எங்கள் மொபைல் ஆப்பைப் பயன்படுத்தியதற்கு நன்றி. உங்கள் OTP 554321. இந்தக் கோடை யாருடனும் பகிர வேண்டாம்.",
+    "options": [
+      "Scam: இது ஒரு குறியீட்டை அனுப்புகிறது, அதனால் இது மோசடி.",
+      "Legitimate: ஆப் பயன்படுத்திய பிறகு பாதுகாப்பு எச்சரிக்கையுடன் OTP அனுப்புகிறது, இது சாதாரணம்.",
+      "Scam: இது என் பெயரைக் குறிப்பிடவில்லை, அதனால் இது மோசடி.",
+      "Legitimate: இதில் வங்கியின் பெயர் இருப்பதால் இது உண்மை."
+    ],
+    "correct_index": 1,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "இந்தச் செய்தி நம்பகமானதாகத் தெரிகிறது, ஏனெனில் இது தெளிவான பாதுகாப்பு எச்சரிக்கையுடன் கூடிய நிலையான ஒருமுறை பயன்பாட்டுக் குறியீட்டை (OTP) வழங்குகிறது. மொபைல் ஆப்பைப் பயன்படுத்திய சூழல், அத்தகைய குறியீட்டுக்கான எதிர்பார்க்கப்படும் தூண்டுதலுடன் சீராக உள்ளது.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Chirply",
+    "official_domain": "chirply.example",
+    "message_text": "வாழ்த்துகள்! Chirply-ல் வீடியோக்களை லைக் செய்யும் பகுதி நேர வேலைக்கு நீங்கள் தேர்ந்தெடுக்கப்பட்டுள்ளீர்கள். தினசரி $300 சம்பாதிக்கலாம். பணி 1: உங்கள் முதல் கட்டணத்தைப் பெற $50 டெபாசிட் செய்ய http://chirply-rewards.example/start என்ற இணைப்பைக் கிளிக் செய்யவும்.",
+    "options": [
+      "Scam: இணைப்பில் 'rewards' என்று இருப்பதால் இது போலி.",
+      "Legitimate: இது 'Official domain' என்று சொல்கிறது, அதனால் உண்மை.",
+      "Scam: முன்கூட்டியே டெபாசிட் கேட்கிறது, நம்ப முடியாத தினசரி வருமானம் வாக்குறுதி.",
+      "Legitimate: Chirply என்ற பிராண்ட் பெயர் இருப்பதால் இது உண்மையான வேலை."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "கட்டணத்தைப் பெற முன்கூட்டியே டெபாசிட் செய்யக் கோருதல்",
+      "நம்ப முடியாத தினசரி வருமான வாக்குறுதி"
+    ],
+    "flag_tags": [],
+    "explanation": "சட்டபூர்வமான வேலைவாய்ப்புகள் ஒருபோதும் வேலைக்குச் சேரவோ அல்லது சம்பளத்தைப் பெறவோ பணம் கேட்காது. இந்தச் செய்தி பாதிக்கப்பட்டவர்களிடமிருந்து பணத்தைப் பெற போலி இணையதளத்தையும், சாத்தியமற்ற வருமான வாக்குறுதியையும் பயன்படுத்துகிறது.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "சமூக ஊடக தனிச் செய்தி: வணக்கம், BazaarHub-ல் உங்கள் பதிவைப் பார்த்தேன். சிறிய கட்டணத்திற்கு அதை வேகமாக விற்க உதவுவேன். எங்கள் இணையதளத்தைப் பாருங்கள்: bazaar-helper.example",
+    "options": [
+      "Scam: தனிச் செய்தியில் கட்டணம் கேட்கும் தேவையற்ற சேவை, அதிகாரப்பூர்வமில்லாத இணைப்பு",
+      "Scam: இந்தச் செய்தி தமிழில் இருப்பதால் மோசடி",
+      "Legitimate: இந்த இணைப்பு BazaarHub-ஐப் போலவே இருக்கிறது, அதனால் பாதுகாப்பானது",
+      "Legitimate: இந்தச் செய்தி என் பதிவைப் பற்றி குறிப்பிடுகிறது, அதனால் உண்மை"
+    ],
+    "correct_index": 0,
+    "red_flags": [
+      "கட்டணம் வசூலிக்க அதிகாரப்பூர்வமில்லாத தனிச் செய்தி மூலம் வரும் தேவையற்ற சேவை முன்மொழிவு",
+      "அதிகாரப்பூர்வமில்லாத வெளிப்புற இணைப்பு"
+    ],
+    "flag_tags": [],
+    "explanation": "இந்தச் செய்தி ஒரு மோசடியாக இருக்கலாம், ஏனெனில் சரிபார்க்கப்படாத இணைப்புகள் மூலம் பணம் கேட்கும் தேவையற்ற முன்மொழிவுகள் பொதுவான மோசடி உத்திகள். கொடுக்கப்பட்ட இணைப்பு அதிகாரப்பூர்வ தளத்தின் டொமைனுடன் பொருந்தவில்லை மற்றும் இது ஃபிஷிங் தளங்களுக்கு வழிவகுக்கும்.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "QuickBox",
+    "official_domain": "quickbox.example",
+    "message_text": "[QuickBox] டெலிவரி தோல்வியடைந்தது. தயவுசெய்து $1.50 மீண்டும் அனுப்பும் கட்டணத்தை quickbox.example/fee என்ற இணையதளத்தில் செலுத்தவும்.",
+    "options": [
+      "Legitimate: QuickBox பெயர் இருப்பதால் இது உண்மை.",
+      "Scam: SMS-ல் எதிர்பாராத கட்டணம் கேட்கிறது, quickbox.example டொமைன் சந்தேகத்திற்குரியது.",
+      "Scam: டெலிவரி தோல்வி என்று சொல்வதால் மோசடி.",
+      "Legitimate: இது குறுஞ்செய்தியாக வந்ததால் இது உண்மை."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "SMS மூலம் எதிர்பாராத கட்டணக் கோரிக்கை",
+      "சந்தேகத்திற்குரிய 'quickbox.example' டொமைன்"
+    ],
+    "flag_tags": [],
+    "explanation": "நம்பகமான டெலிவரி சேவைகள் குறுஞ்செய்தி இணைப்புகள் மூலம் கட்டணம் கேட்காது. பயன்படுத்தப்பட்ட டொமைன் அதிகாரப்பூர்வ நிறுவன இணையதளம் அல்ல.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "உங்கள் Harbor Bank கணக்கின் அணுகல் தடைசெய்யப்பட்டுள்ளது. நிரந்தரமாக மூடப்படுவதைத் தவிர்க்க, உடனடியாக harborbank-secure.example/login இல் உங்கள் அடையாளத்தை உறுதிப்படுத்தவும்.",
+    "options": [
+      "Legitimate: Harbor Bank என்று இருப்பதால் இது அதிகாரப்பூர்வம்.",
+      "Scam: Harbor Bank பாதுகாப்பு சரிபார்ப்புக்கு SMS அனுப்பும்.",
+      "Scam: இது அவசர மூடல் அச்சுறுத்தல் மற்றும் harborbank-secure.example சந்தேக டொமைன்.",
+      "Legitimate: வங்கிகள் முக்கிய புதுப்பிப்புகளுக்கு SMS அனுப்பும்."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "நிரந்தர கணக்கு மூடல் குறித்த அவசர அச்சுறுத்தல்",
+      "அதிகாரப்பூர்வ வங்கி URL-க்குப் பதிலாக harborbank-secure.example என்ற சந்தேகத்திற்குரிய டொமைன்"
+    ],
+    "flag_tags": [],
+    "explanation": "இந்தச் செய்தி, உங்களை ஒரு போலியான வங்கி உள்நுழைவு பக்கத்தைப் போல வேஷமிடும் மோசடி இணைப்பைச் சொடுக்க வைக்க பயத்தைப் பயன்படுத்துகிறது. உண்மையான வங்கிகள் ஒருபோதும் வாடிக்கையாளர்களிடம் அதிகாரப்பூர்வமற்ற டொமைன்கள் மூலம் அடையாளத்தை உறுதிப்படுத்தக் கோரவோ அல்லது குறுஞ்செய்தி மூலம் உடனடி மூடலை அச்சுறுத்தவோ செய்யாது.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "சமூக ஊடக தனிச் செய்தி: வணக்கம்! நான் BazaarHub-ல இருந்து பேசுறேன். நாங்க பகுதி நேர டெஸ்டர்கள் வேலைக்கு ஆட்களை தேடுறோம். சம்பளம் மணிக்கு $100. தொடர்பு கொள்ள: +65 0000 0000.",
+    "options": [
+      "Legitimate: இது BazaarHub என்று பெயரைக் குறிப்பிடுகிறது",
+      "Scam: மணிக்கு $100 சம்பளம் நம்ப முடியாதது, தனிப்பட்ட எண்ணில் தொடர்பு",
+      "Legitimate: இது பகுதி நேர வேலை வாய்ப்பை வழங்குகிறது",
+      "Scam: இது அதிகாரப்பூர்வ இணையதளத்தைக் குறிப்பிடவில்லை"
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "நம்ப முடியாத அளவுக்கு அதிக சம்பளம் (மணிக்கு $100)",
+      "அधिकாரப்பூர்வமான முறைக்கு பதிலாக தனிப்பட்ட தொலைபேசி எண்ணில் தொடர்பு கொள்ளுதல்"
+    ],
+    "flag_tags": [],
+    "explanation": "பாதிக்கப்பட்டவர்களை விரைவாக ஈர்க்க, எளிய டெஸ்டிங் வேலைக்கு நம்ப முடியாத அளவுக்கு அதிக கூலியை இந்த செய்தி வழங்குகிறது. நம்பகமான நிறுவனங்கள் ஒருபோதும் தனிப்பட்ட தொலைபேசி எண்களைக் கொண்ட, கேட்கப்படாத நேரடி செய்திகள் மூலம் வேலைவாய்ப்பு அல்லது முக்கியமான தொடர்புகளை நடத்தாது.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "QuickBox",
+    "official_domain": "quickbox.example",
+    "message_text": "[QuickBox] உங்கள் பார்சல் $2.50 சுங்கத் தீர்வை செலுத்தாததால் தடுத்து வைக்கப்பட்டுள்ளது. திருப்பி அனுப்பப்படுவதைத் தவிர்க்க இப்போதே செலுத்தவும்: quickbox.example/pay",
+    "options": [
+      "Legitimate: இதில் QuickBox என்று இருக்கிறது, அதனால் உண்மை.",
+      "Scam: இணைப்பு இருப்பதால் இது மோசடி.",
+      "Scam: உடனடி கட்டணம் கேட்கிறது, இணைய முகவரி சந்தேகத்திற்கு இடமானது.",
+      "Legitimate: இது பார்சல் பத்தி சொல்கிறது, அதனால் உண்மை."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "உடனடி கட்டணக் கோரிக்கை",
+      "சந்தேகத்திற்கு இடமான இணைய முகவரி"
+    ],
+    "flag_tags": [],
+    "explanation": "இந்த செய்தி உண்மையான பார்சல் இல்லாமல் உடனடியாக பணம் கேட்கிறது. இணைப்பு சந்தேகத்திற்கு இடமானது.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Northgate Logistics",
+    "official_domain": "northgatelogistics.example",
+    "message_text": "Northgate Logistics-ல இருந்து SMS: உங்க பார்சல் கஸ்டம்ஸ்ல சிக்கியிருக்கு. முன்னேற கிளியரன்ஸ் ஃபீஸை இங்கே கட்டுங்க: http://northgatelogistics.example/fee",
+    "options": [
+      "Legitimate: Northgate Logistics என்ற பெயர் தெரிந்த நிறுவனம் என்பதால் உண்மையானது",
+      "Scam: தன்னிச்சையான கஸ்டம்ஸ் ஃபீஸ் கோரிக்கை மற்றும் சந்தேகத்திற்கு இடமான URL",
+      "Legitimate: இணையதள முகவரி அதிகாரப்பூர்வ முகவரியுடன் பொருந்துவதால் பாதுகாப்பானது",
+      "Scam: இணையதளம் http என்பதால் மோசடி"
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "தன்னிச்சையான கஸ்டம்ஸ் ஃபீஸ் கோரிக்கை",
+      "சந்தேகத்திற்கு இடமான குறுகிய URL"
+    ],
+    "flag_tags": [],
+    "explanation": "நம்பகமான லாஜிஸ்டிக்ஸ் நிறுவனங்கள் கஸ்டம்ஸ் கிளியரன்ஸிற்கு SMS லிங்க் மூலம் உடனடி கட்டணம் கேட்காது. டெலிவரி பிரச்சனைகள் ஏதேனும் இருந்தால், அதிகாரப்பூர்வ கேரியர் இணையதளம் அல்லது ஆப் மூலம் உறுதிப்படுத்திக் கொள்ளவும்.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Maple Savings",
+    "official_domain": "maplesavings.example",
+    "message_text": "[Maple Savings] உங்கள் கணக்கு இருப்பு $1,200.50. எங்களுடன் வங்கி சேவை பயன்படுத்தியதற்கு நன்றி.",
+    "options": [
+      "Legitimate: இது உணர்திறன் தரவைக் கோராமல் கணக்கு இருப்பை மட்டும் காட்டுகிறது.",
+      "Legitimate: இது நன்றி சொல்வதால் உண்மையானது.",
+      "Scam: இது SMS மூலம் வந்ததால் மோசடி.",
+      "Scam: இது கணக்கு இருப்பைக் காட்டுவதால் மோசடி."
+    ],
+    "correct_index": 0,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "இந்த செய்தி உண்மையானது, ஏனெனில் இது உணர்திறன் தரவைக் கோரவில்லை. வங்கிகள் இருப்பு புதுப்பிப்புகளை SMS மூலம் அனுப்பலாம்.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "[SwiftParcel] உங்கள் பொருத்து இன்றே வரும். அதைப் பெற்றுக்கொள்ள தயாராக இருக்கவும்.",
+    "options": [
+      "Scam: இதில் டிராக்கிங் எண் இல்லை, அதனால் இது போலியாக இருக்கலாம்.",
+      "Scam: இது எந்த நடவடிக்கையும் கேட்கவில்லை, அதனால் இது சந்தேகத்திற்குரியது.",
+      "Legitimate: இது தனிப்பட்ட தகவல் அல்லது கிளிக்குகளைக் கேட்கவில்லை, வெறும் டெலிவரி நேரத்தை மட்டும் சொல்கிறது.",
+      "Legitimate: இதில் SwiftParcel என்ற பிராண்ட் பெயர் இருப்பதால் இது உண்மையானது."
+    ],
+    "correct_index": 2,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "இந்தச் செய்தி நம்பத்தகுந்ததாகத் தெரிகிறது, ஏனெனில் இது உணர்திறன் மிக்க தரவை அல்லது கிளிக்களைக் கேட்காமல், டெலிவரி அட்டவணையை மட்டும் தெரிவிக்கிறது. பொதி பெறுவதற்கு யாராவது வீட்டில் இருப்பதை உறுதி செய்ய, நம்பத்தகுந்த கரியர் நிறுவனங்கள் இதுபோன்ற அறிவிப்புகளை அனுப்புவது வழக்கம்.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Lion Trust Bank",
+    "official_domain": "liontrustbank.example",
+    "message_text": "உங்கள் Lion Trust Bank டெபிட் கார்டு மூலம் பெரிய கொள்முதல் செய்யப்பட்டுள்ளது. இது மோசடியாக இருந்தால், +65 0000 0000 என்ற எண்ணிற்கு அழைக்கவும் அல்லது liontrustbank.example/fraud என்ற இணையதளத்திற்குச் செல்லவும்.",
+    "options": [
+      "Scam: செய்தியில் என் பெயர் இல்லை",
+      "Legitimate: இணையதள முகவரியில் வங்கியின் பெயர் உள்ளது",
+      "Scam: பூஜ்ஜியங்கள் நிறைய உள்ள எண் மற்றும் தெரியாத இணையதளம்",
+      "Legitimate: எண் +65 என்று தொடங்குகிறது"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "கூடுதல் பூஜ்ஜியங்களைக் கொண்ட சந்தேகத்திற்குரிய தொலைபேசி எண்",
+      ".example என்று முடியும் தெரியாத டொமைன்"
+    ],
+    "flag_tags": [],
+    "explanation": "இந்தச் செய்தி போலி. வங்கிகள் இப்படி சந்தேகத்திற்குரிய எண்கள் அல்லது இணையதளங்களை அனுப்பாது.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "Harbor Bank: உங்கள் கணக்கிலிருந்து $500 பரிமாற்றம் செய்யப்பட்டுள்ளது. இது நீங்கள் செய்யவில்லை என்றால், உடனடியாக +65 0000 0000 என்ற எண்ணிற்கு அழைக்கவும்.",
+    "options": [
+      "Scam: செய்தி தமிழில் இருப்பதால் இது மோசடி",
+      "Scam: அழைக்கச் சொல்லும் எண் சரிபார்க்கப்படவில்லை, கணக்கு விவரங்கள் இல்லை",
+      "Legitimate: Harbor Bank என்று இருப்பதால் இது உண்மை",
+      "Legitimate: $500 என்ற தொகை குறிப்பிட்டது, அதனால் இது உண்மை"
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "சரிபார்க்கப்படாத எண்ணிற்கு அழைக்கும்படி அவசரப்படுத்துதல்",
+      "கணக்கு விவரங்கள் இல்லாத பொதுவான வரவேற்பு"
+    ],
+    "flag_tags": [],
+    "explanation": "இந்த செய்தி, நீங்கள் மோசடியான எண்ணிற்கு அழைக்கும்படி செய்ய அவசர உணர்வை ஏற்படுத்துகிறது. உண்மையான வங்கிகள் ஒருபோதும் வாடிக்கையாளர்களை கேட்கப்படாத SMS மூலம் தொலைபேசி அழைப்பு மூலம் பரிவர்த்தனைகளை சரிபார்க்கக் கோராது.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "Harbor Bank: உங்கள் கணக்கு பூட்டப்பட்டுள்ளது. திறக்க $5 கட்டணத்தைச் செலுத்தவும்: harborbank.example/fix அல்லது +65 0000 0000 என்ற எண்ணிற்கு அழைக்கவும்.",
+    "options": [
+      "Legitimate: இது வங்கியின் பெயரைக் கொண்டுள்ளதால் பாதுகாப்பானது",
+      "Scam: இது தமிழில் வந்ததால் மோசடி தான்",
+      "Scam: கணக்கைத் திறக்க கட்டணம் கேட்கிறது, தரமற்ற இணைப்பு இருக்கு",
+      "Legitimate: இது அதிகாரப்பூர்வ எண்ணிலிருந்து வந்ததால் பாதுகாப்பானது"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "கணக்கைத் திறக்க கட்டணம் செலுத்தக் கோருகிறது",
+      "தரமற்ற .example டொமைனைப் பயன்படுத்துகிறது"
+    ],
+    "flag_tags": [],
+    "explanation": "நல்ல வங்கிகள் SMS இல் கணக்கைத் திறக்க கட்டணம் கேட்காது. இந்த இணைப்பு பாதுகாப்பானது அல்ல.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "FriendSphere",
+    "official_domain": "friendsphere.example",
+    "message_text": "FriendSphere-ல இருந்து வந்த DM: வணக்கம்! நான் வெளிநாட்டுல சிக்கிக்கிட்டேன், என் பர்ஸையும் தொலைச்சுட்டேன். தயவுசெய்து $500-ஐ +65 0000 0000 என்கிற நம்பருக்கு அனுப்புங்களா? நாளைக்கே திருப்பித் தந்துடுறேன். தயவுசெய்து விரைவா செய்ங்க.",
+    "options": [
+      "Legitimate: இது FriendSphere ல இருந்து வந்ததால் இது உண்மை",
+      "Scam: இந்த மெசேஜ் FriendSphere ல இருந்து வந்ததால் இது ஏமாற்று",
+      "Scam: உடனடியா பணம் அனுப்பச் சொல்றதும், வெளிநாட்டுல சிக்கிட்டதாகச் சொல்றதும் ஏமாற்று அறிகுறிகள்.",
+      "Legitimate: FriendSphere ல இருந்து வந்த மெசேஜ் என்பதால் இது உண்மை"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "போன் நம்பருக்கு உடனடியா பணம் அனுப்பக் கோருதல்",
+      "வெளிநாட்டுல சிக்கிக்கிட்டதாகவும், பர்ஸை தொலைச்சதாகவும் கூறுதல்"
+    ],
+    "flag_tags": [],
+    "explanation": "இந்தச் செய்தி, நெருங்கிய நண்பர்கள் கஷ்டத்துல இருக்கிற மாதிரி நடிச்சு, உடனடியா பணம் கேக்கும் ஒரு ஏமாற்று வேலையைக் காட்டுது. FriendSphere போன்ற உண்மையான தளங்கள், டைரக்ட் மெசேஜ் மூலமா தனிப்பட்ட போன் நம்பர்களுக்கு பணம் அனுப்பும் வசதியைக் கொடுக்காது.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "உங்கள் Harbor Bank கணக்கை உடனடியாக சரிபார்க்க வேண்டும், இல்லையெனில் உங்கள் நீல நிலை பேட்ஜ் (blue status badge) நீக்கப்படும். தயவுசெய்து https://harborbank-secure.example என்ற இணையத்தளத்தைக் கிளிக் செய்து, உங்கள் கடவுச்சொல் மற்றும் உங்களுக்கு அனுப்பப்பட்ட SMS குறியீட்டை உள்ளிடவும்.",
+    "options": [
+      "Scam: இந்தச் செய்தியில் ஒரு இணைப்பு இருப்பதால் இது மோசடி.",
+      "Legitimate: இது Harbor Bank என்ற பெயரைக் கொண்டிருப்பதால் உண்மையானது.",
+      "Scam: இது SMS சரிபார்ப்பு குறியீட்டைக் கேட்கிறது, மேலும் இணையத்தளம் வங்கியின் அதிகாரப்பூர்வ இணையத்தளம் அல்ல.",
+      "Legitimate: இணையத்தளம் https என்று தொடங்குவதால் இது பாதுகாப்பானது."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "SMS சரிபார்ப்பு குறியீட்டைக் கேட்பது",
+      "அधिकாரப்பூர்வ வங்கி இணையத்தளத்துடன் பொருந்தாத சந்தேகத்திற்குரிய டொமைன்"
+    ],
+    "flag_tags": [],
+    "explanation": "உண்மையான வங்கிகள் ஒருபோதும் உங்கள் கடவுச்சொல் அல்லது SMS குறியீட்டைக் கேட்காது. இந்த இணையத்தளம் வங்கியின் அதிகாரப்பூர்வ இணையத்தளம் அல்ல.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Northgate Logistics",
+    "official_domain": "northgatelogistics.example",
+    "message_text": "Northgate Logistics-லிருந்து SMS: உங்கள் பொருட்களை டெலிவரி செய்ய முயற்சி தோல்வியடைந்தது. உங்கள் முகவரியை இங்கே புதுப்பிக்கவும்: northgatelogistics-update.example/reschedule",
+    "options": [
+      "Legitimate: இதில் Northgate Logistics என்று இருப்பதால் இது உண்மை.",
+      "Scam: கேட்கப்படாமல் வந்த டெலிவரி தோல்வி செய்தி, சந்தேகத்திற்கு இடமான இணையதள முகவரி.",
+      "Legitimate: இணையதள முகவரியில் northgatelogistics என்று இருப்பதால் இது பாதுகாப்பானது.",
+      "Scam: இந்த SMS தமிழில் இருப்பதால் இது மோசடி."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "கேட்கப்படாமலே வந்த டெலிவரி தோல்வி செய்தி",
+      "சந்தேகத்திற்கு இடமான அதிகாரப்பூர்வமற்ற இணையதள முகவரி"
+    ],
+    "flag_tags": [],
+    "explanation": "இது ஒரு மோசடி முயற்சி. டெலிவரி பிரச்சனை என்று பொய்யாகச் சொல்லி, உங்கள் தனிப்பட்ட தகவல்களைத் திருடுவதற்காக போலி இணையதள முகவரியைப் பயன்படுத்துகிறார்கள். உண்மையான லாஜிஸ்டிக்ஸ் நிறுவனங்கள் எப்போதும் தங்களின் அதிகாரப்பூர்வ இணையதள முகவரிகளை மட்டுமே பயன்படுத்தும். மேலும், SMS மூலம் எதிர்பாராத விதமாக முகவரியைப் புதுப்பிக்க லிங்க் அனுப்ப மாட்டார்கள்.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "FriendSphere",
+    "official_domain": "friendsphere.example",
+    "message_text": "சமூக ஊடக செய்தி · FriendSphere\n\nவணக்கம்! என் போன் தொலைந்துவிட்டது, என் வங்கி செயலியை (bank app) அணுக முடியவில்லை. எனக்காக $200 மதிப்புள்ள iTunes பரிசு அட்டைகளை (gift cards) வாங்கித் தருவீர்களா? நாளைக்கு நான் உங்களுக்குப் பணத்தைத் திருப்பித் தருகிறேன். தயவுசெய்து குறியீடுகளின் (codes) படங்களை விரைவாக அனுப்பவும்.",
+    "options": [
+      "Legitimate: FriendSphere இடமிருந்து வருவதால் இது உண்மையானது.",
+      "Scam: என் பெயர் இல்லாமல் 'வணக்கம்' என்று இருப்பதால் இது மோசடி.",
+      "Scam: பரிசு அட்டை குறியீடுகளைக் கேட்பதும், பணத்திற்கான அவசரக் கோரிக்கையும் மோசடி.",
+      "Legitimate: நாளைக்கு பணம் திருப்பித் தருவதாகச் சொல்வதால் இது உண்மையானது."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "பரிசு அட்டை குறியீடுகளைக் (gift card codes) கேட்பது",
+      "பணத்திற்கான அவசரக் கோரிக்கை"
+    ],
+    "flag_tags": [
+      "request for gift cards or bank transfer"
+    ],
+    "explanation": "இந்தச் செய்தி ஒரு மோசடி ஆகும், ஏனெனில் உண்மையான நண்பர்கள் அல்லது தளங்கள் ஒருபோதும் பரிசு அட்டைகள் மூலம் பணம் செலுத்தக் கோரமாட்டார்கள். மோசடி செய்பவர்கள் அடிக்கடி கணக்குகளை ஹேக் செய்து, கண்டறிய முடியாத அல்லது மீட்க முடியாத பணம் அல்லது குறியீடுகளுக்கான அவசரக் கோரிக்கைகளை அனுப்புகிறார்கள்.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "QuickBox",
+    "official_domain": "quickbox.example",
+    "message_text": "அனுப்புநர்: QuickBox\nஅவசரம்: நீங்கள் இப்போதே S$2.00 சுங்கக் கட்டணத்தைச் செலுத்தாவிட்டால், உங்கள் பொதி நாளை திருப்பி அனுப்பப்படும். இங்கே செலுத்தவும்: https://quickbox-customs.example/pay",
+    "options": [
+      "Legitimate: https இருப்பதால் இது பாதுகாப்பானது.",
+      "Scam: அவசர மிரட்டலும் அதிகாரப்பூர்வம் இல்லாத சுங்கக் கட்டண இணைப்பும் உள்ளன.",
+      "Legitimate: S$2.00 சிறிய தொகை என்பதால் உண்மையானது.",
+      "Scam: S$2.00 கட்டணம் கேட்பதால் இது மோசடி."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "பொதியைத் திருப்பி அனுப்புவதாக அவசரப்படுத்தும் மிரட்டல்",
+      "அதிகாரப்பூர்வமற்ற சுங்கக் கட்டண இணைப்பு"
+    ],
+    "flag_tags": [],
+    "explanation": "இந்தச் செய்தி, ஒரு தீங்கு விளைவிக்கும் இணைப்பை நீங்கள் கிளிக் செய்யும்படி செய்ய, அவசரத்தையும் சிறிய கட்டணத்தையும் பயன்படுத்துகிறது. அதிகாரப்பூர்வ கரியர் நிறுவனங்கள் ஒருபோதும் கேட்காமலே வரும் குறுஞ்செய்தி இணைப்புகள் மூலம் சுங்கக் கட்டணங்களைக் கேட்காது.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "NovaTel",
+    "official_domain": "novatel.example",
+    "message_text": "NovaTel உங்களுக்கு இலவசமாக ஃபோனை அப்கிரேட் செய்து தர விரும்புகிறது! தொடங்க http://novatel.example/upgrade என்ற இணைய முகவரியில் உங்கள் முகவரி மற்றும் NRIC-ஐ உறுதிப்படுத்தவும்.",
+    "options": [
+      "Legitimate: NovaTel என்ற பெயர் சரியாக உள்ளதால் இது நம்பகமானது.",
+      "Scam: வேண்டாமல் வந்த இலவச அப்கிரேட், பாதுகாப்பற்ற இணைய முகவரியில் NRIC கேட்பது.",
+      "Legitimate: செய்தி தமிழில் எழுதப்பட்டுள்ளதால் இது எனக்கான சலுகை.",
+      "Scam: செய்தி குறுகியதாக இருப்பதால் இது ஆபத்தானது."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "வேண்டாமல் வந்த இலவச அப்கிரேட் சலுகை",
+      "பாதுகாப்பற்ற இணைய முகவரி வழியாக உணர்திறன் மிக்க NRIC-ஐ கேட்பது"
+    ],
+    "flag_tags": [],
+    "explanation": "இந்தச் செய்தி ஒரு மோசடி. இலவச அப்கிரேட் என்று சொல்லி உங்கள் NRIC-ஐ திருட முயல்கிறது.",
+    "lang": "ta",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "qwen-SEA-LION-v5-397b-a17b-plus",
+    "checker_model": "nemotron-SEA-LION-v4.8-120b-a12b",
+    "checker_agrees": true
   }
 ]

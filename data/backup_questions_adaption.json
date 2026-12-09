@@ -2387,5 +2387,2380 @@
     "options_model": "openai/gpt-oss-120b",
     "checker_model": "qwen/qwen3.8-27b",
     "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "FriendSphere",
+    "official_domain": "friendsphere.example",
+    "message_text": "Hello! I am from FriendSphere. Your account has been flagged for a policy violation. Appeal here: friendsphere-appeal.example",
+    "options": [
+      "Legitimate: The message uses the official brand name, so it must be safe.",
+      "Scam: Shortened link and urgent violation claim indicate a scam.",
+      "Scam: Any link requested in a message is always trustworthy.",
+      "Legitimate: The lock icon means the website is secure."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "Suspicious short link",
+      "Urgent policy violation claim"
+    ],
+    "flag_tags": [
+      "artificial urgency"
+    ],
+    "explanation": "The link is shortened and the message rushes you to act, which are signs of a scam.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Horizon Mobile",
+    "official_domain": "horizonmobile.example",
+    "message_text": "Horizon Mobile Support: We are updating our user badges. Please confirm your account ownership at https://horizonmobile-badges.example by entering your login details and verification code.",
+    "options": [
+      "Legitimate: The message includes the official brand name, so it is likely genuine.",
+      "Scam: Providing login details in a message is a normal way to confirm your account.",
+      "Scam: It asks for login details and verification code via link, and the domain does not match Horizon Mobile.",
+      "Legitimate: The link uses https, which means the website is safe."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Request for login details and verification code via link",
+      "Suspicious domain name not matching official brand"
+    ],
+    "flag_tags": [
+      "lookalike domain",
+      "request for OTP or password"
+    ],
+    "explanation": "This message is a phishing attempt designed to steal your account credentials and two-factor authentication codes. Legitimate companies never ask users to confirm ownership by entering passwords or verification codes through external links in messages.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "National e-Services Portal",
+    "official_domain": "eservices-portal.example",
+    "message_text": "[National e-Services Portal] Your appointment for the health screening is tomorrow at 10am. Please bring your IC.",
+    "options": [
+      "Scam: The lack of a personalized greeting suggests it could be a bulk phishing message.",
+      "Legitimate: It confirms an appointment without any links or urgent requests.",
+      "Scam: Mentioning a specific time creates pressure, which is often used in scams.",
+      "Legitimate: Including the organization’s name guarantees it is safe."
+    ],
+    "correct_index": 1,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "This message appears legitimate as it confirms a scheduled appointment without asking for immediate action via links. Official government notifications typically remind citizens of upcoming services without demanding urgent verification.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "NovaTel",
+    "official_domain": "novatel.example",
+    "message_text": "SMS from NovaTel: Your bill is overdue. Pay now to prevent service cutoff. Link: novatel-bill.example/pay-now",
+    "options": [
+      "Legitimate: The message uses the NovaTel brand, so it must be from the real company.",
+      "Scam: Because the text mentions my name, it is probably a phishing attempt.",
+      "Scam: A different domain and urgent threat of service cutoff indicate a scam.",
+      "Legitimate: Short links are always safe, so the link is trustworthy."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Suspicious domain novatel-bill.example",
+      "Urgent threat of service cutoff"
+    ],
+    "flag_tags": [
+      "lookalike domain",
+      "artificial urgency"
+    ],
+    "explanation": "The link uses a different website and tries to scare you, so it’s a fake.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "FriendSphere",
+    "official_domain": "friendsphere.example",
+    "message_text": "Hi! I saw your profile on FriendSphere. I have a great investment opportunity for you to double your money. Message me!",
+    "options": [
+      "Legitimate: The brand name FriendSphere appears, so the offer must be trustworthy.",
+      "Scam: It is an unsolicited investment offer promising to double your money.",
+      "Legitimate: Because the message is short and friendly, it seems safe.",
+      "Scam: Mentioning a 'great investment opportunity' always indicates a scam."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "Unsolicited investment offer",
+      "Promise to double money"
+    ],
+    "flag_tags": [],
+    "explanation": "This message is a scam because it promises unrealistic financial returns through an unsolicited direct message. Legitimate investment opportunities are never offered by strangers guaranteeing doubled money on social media.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "From: SwiftParcel\nYour parcel #SP8821 is held at the depot. The address is incomplete. Pay S$1.50 now to release it: https://swiftparcel-pay.example/fix",
+    "options": [
+      "Legitimate: The official domain matches the brand name, so it seems trustworthy.",
+      "Scam: It asks for a small fee and includes an unexpected payment link.",
+      "Scam: The urgent request to act fast always means it’s a scam.",
+      "Legitimate: Having my parcel number in the text shows it’s from the real courier."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "tiny fee bait to steal card details",
+      "unexpected link to pay for delivery"
+    ],
+    "flag_tags": [
+      "payment request by link"
+    ],
+    "explanation": "The message asks you to pay a tiny fee using a link, which real couriers never request.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Chirply",
+    "official_domain": "chirply.example",
+    "message_text": "Hello! I am from Chirply. Your profile has been selected for a free gift. Click here to claim: chirply.example/gift.",
+    "options": [
+      "Legitimate: The message uses the correct brand name, so it looks genuine",
+      "Scam: Scammers often use popular brand names, so this must be a scam",
+      "Scam: Unsolicited direct message offering a free gift and a mismatched link domain",
+      "Legitimate: The URL looks like the brand’s website, so it appears safe"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Unsolicited DM offering free gifts",
+      "Suspicious link domain (chirply.example)"
+    ],
+    "flag_tags": [
+      "lookalike domain",
+      "too-good-to-be-true reward"
+    ],
+    "explanation": "If you get an unexpected message offering a free gift and asks you to click a link, it’s likely a scam.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "[SwiftParcel] Your package is arriving today. Please be available to receive it.",
+    "options": [
+      "Scam: The urgent request to be available makes it a phishing attempt.",
+      "Legitimate: Because it mentions a package, it must be a real courier.",
+      "Legitimate: It does not ask for personal data or click any link.",
+      "Scam: Including the company name is a common trick used by scammers."
+    ],
+    "correct_index": 2,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "The message only tells you about a delivery and never asks for passwords or clicks.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "Hello, I am a buyer from BazaarHub. I want to buy your item. Please click here to confirm the shipping: bazaarhub-shipping.example",
+    "options": [
+      "Scam: Because the buyer claims to be from BazaarHub, it must be a scam.",
+      "Legitimate: The message uses the official brand name, so it appears trustworthy.",
+      "Scam: The message uses an external link and asks for shipping outside the official platform.",
+      "Legitimate: A polite request with a link is normal in online sales."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Suspicious external link",
+      "Shipping request outside official platform"
+    ],
+    "flag_tags": [
+      "request for OTP or password"
+    ],
+    "explanation": "Real marketplaces keep shipping inside the official site; a private link is a sign of a scam.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "National e-Services Portal",
+    "official_domain": "eservices-portal.example",
+    "message_text": "National e-Services Portal: Your application status has been updated. Log in to view the result at http://eservices-portal.example/status.",
+    "options": [
+      "Scam: It mentions the National e-Services Portal, which means it must be genuine.",
+      "Legitimate: Seeing the correct brand name ensures the message is legitimate.",
+      "Scam: The link uses an insecure http connection and a reserved .example domain.",
+      "Legitimate: The URL starts with http, which is normal for official sites."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Uses reserved .example domain",
+      "Insecure http protocol"
+    ],
+    "flag_tags": [
+      "lookalike domain"
+    ],
+    "explanation": "The address uses a fake .example domain and an unsafe http link, which real government sites never use.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "ALERT: Harbor Bank detected unusual login. Your account will be locked in 1 hour. Verify identity immediately at http://harborbank-verify.example/login to avoid suspension.",
+    "options": [
+      "Legitimate: The message uses the bank’s name, so it must be a genuine alert.",
+      "Scam: The urgent tone means the bank is protecting my account.",
+      "Scam: The URL does not match the official domain and the message threatens immediate lockout.",
+      "Legitimate: Because it asks me to verify quickly, the bank is keeping my account safe."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Suspicious URL not matching official domain",
+      "Urgent threat of account lockout"
+    ],
+    "flag_tags": [
+      "lookalike domain",
+      "artificial urgency"
+    ],
+    "explanation": "This message uses a fake link and urgent language to trick you into revealing your login credentials. Real banks never ask customers to verify their identity through unsolicited links sent via text message.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "FriendSphere",
+    "official_domain": "friendsphere.example",
+    "message_text": "Hi [Username], your FriendSphere account has been reported for violating community guidelines. Verify your identity within 24 hours to avoid permanent deletion: https://friendsphere.example/verify-now",
+    "options": [
+      "Scam: It creates urgent 24‑hour deletion threat and uses a suspicious link.",
+      "Legitimate: The message includes my username, so it must be from the real platform.",
+      "Scam: It mentions my account name, which always indicates a scam.",
+      "Legitimate: The link looks similar to the official site, so the message is safe."
+    ],
+    "correct_index": 0,
+    "red_flags": [
+      "Urgent 24-hour deletion threat",
+      "Link uses unofficial example domain"
+    ],
+    "flag_tags": [
+      "lookalike domain",
+      "artificial urgency"
+    ],
+    "explanation": "Because it pressures you to act fast and the link is not the usual one, it is a scam.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "email",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "National e-Services Portal",
+    "official_domain": "eservices-portal.example",
+    "message_text": "Email from National e-Services Portal: Your tax rebate is ready. Claim it now by entering your details at eservices-portal-claim.example/rebate",
+    "options": [
+      "Legitimate: The email shows a padlock icon, indicating a secure connection.",
+      "Scam: It requests personal details without any prior request.",
+      "Legitimate: It uses my name in the greeting, so it must be from the real service.",
+      "Scam: The email looks official because it mentions the National e-Services Portal."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "Unofficial domain ending in .example",
+      "Unsolicited request for personal details"
+    ],
+    "flag_tags": [
+      "lookalike domain"
+    ],
+    "explanation": "The email asks for personal details unexpectedly, which is a common sign of phishing.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Horizon Mobile",
+    "official_domain": "horizonmobile.example",
+    "message_text": "[Horizon Mobile] Important: Your SIM card will expire in 3 days. Renew now at horizonmobile-renew.example",
+    "options": [
+      "Scam: Brackets around the company name prove it's an official message",
+      "Legitimate: It mentions Horizon Mobile, so the message must be real",
+      "Scam: SIM cards do not expire and the renewal URL looks suspicious",
+      "Legitimate: The word 'renew' in the link means the service is normal"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "SIM cards do not expire",
+      "Suspicious renewal URL"
+    ],
+    "flag_tags": [
+      "threat of account closure or penalty"
+    ],
+    "explanation": "SIM cards never need you to click a link to stay active, so this message is a trick.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Lion Trust Bank",
+    "official_domain": "liontrustbank.example",
+    "message_text": "[Lion Trust Bank] Unusual activity detected. Please verify your identity immediately at liontrust-verify.example or your card will be blocked.",
+    "options": [
+      "Legitimate: It uses the bank’s name and looks official, so it must be real.",
+      "Scam: Scammers never use urgent warnings, so the urgent tone shows it’s a scam.",
+      "Scam: It threatens your card will be blocked and uses an unfamiliar link.",
+      "Legitimate: The link appears to be from a bank domain, so it’s safe."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Urgent threat of card blocking",
+      "Suspicious .example domain link"
+    ],
+    "flag_tags": [
+      "lookalike domain",
+      "artificial urgency"
+    ],
+    "explanation": "The text tries to frighten you and leads to a fake link, so don’t click it.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "FriendSphere",
+    "official_domain": "friendsphere.example",
+    "message_text": "Hi! This is the FriendSphere verification team. Your account has been selected for a blue badge based on your follower count. Complete the form at https://friendsphere-verify.example within 24 hours before the slot is given to another creator.",
+    "options": [
+      "Legitimate: The mention of a blue badge proves the account is verified.",
+      "Scam: It asks you to fill a form on another website within 24 hours.",
+      "Legitimate: Having your name in the message shows it’s personalized and safe.",
+      "Scam: The friendly tone means it’s definitely from the platform."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "Request to complete form via external link",
+      "Urgency with 24-hour deadline"
+    ],
+    "flag_tags": [
+      "artificial urgency"
+    ],
+    "explanation": "This message is a phishing attempt designed to steal your login credentials by directing you to a fake website. Legitimate platforms never ask users to verify accounts or enter passwords through direct messages or external forms.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "QuickBox",
+    "official_domain": "quickbox.example",
+    "message_text": "[QuickBox] Your delivery is arriving today between 2pm and 5pm. Track your item at quickbox.example/track.",
+    "options": [
+      "Legitimate: The message uses my name and a familiar brand, so it seems trustworthy.",
+      "Scam: The SMS mentions a tracking link, which is always safe to click.",
+      "Scam: The message includes an unsolicited delivery notification and a suspicious tracking link domain.",
+      "Legitimate: The padlock icon appears in the link, indicating a secure website."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Suspicious tracking link domain",
+      "Unsolicited delivery notification"
+    ],
+    "flag_tags": [
+      "lookalike domain"
+    ],
+    "explanation": "The message uses a fake domain that does not match the official company website. Legitimate carriers typically provide tracking numbers you can enter on their verified site rather than clicking unknown links.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "FriendSphere",
+    "official_domain": "friendsphere.example",
+    "message_text": "Social Media DM from FriendSphere: Hi! I am stuck overseas and lost my wallet. Can you send $500 to +65 0000 0000? I will pay you back tomorrow. Please hurry.",
+    "options": [
+      "Legitimate: The message uses my friend's name, so it must be safe.",
+      "Scam: The message comes from the app’s official channel, so it must be trustworthy.",
+      "Scam: Urgent request for money transfer to a phone number while claiming to be stuck overseas with a lost wallet.",
+      "Legitimate: The friendly tone and personal story make it seem genuine."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Urgent request for money transfer to a phone number",
+      "Claim of being stuck overseas with a lost wallet"
+    ],
+    "flag_tags": [
+      "artificial urgency",
+      "request for gift cards or bank transfer"
+    ],
+    "explanation": "The request for immediate money transfer to a phone number and the claim of being stuck overseas are classic scam signs.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "Urgent: Your SwiftParcel delivery failed due to invalid address. Pay $0.99 re-delivery fee now or parcel returned. Click http://swift-parcel-secure.example/update",
+    "options": [
+      "Legitimate: The message uses https, so the link is secure.",
+      "Scam: Because couriers always need a payment to resend parcels, this must be a real request.",
+      "Scam: Urgent demand for a small fee and the link domain doesn't match the official brand.",
+      "Legitimate: It uses the official brand name, which proves it's authentic."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Urgent demand for a small re-delivery fee",
+      "Suspicious link domain not matching official brand"
+    ],
+    "flag_tags": [
+      "lookalike domain",
+      "payment request by link"
+    ],
+    "explanation": "The text tries to rush you into paying a tiny fee through a fake link, which is a common scam.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "SwiftParcel: Your package is held at the warehouse. Pay $2.50 shipping fee now at swiftparcel-pay.example to avoid return.",
+    "options": [
+      "Legitimate: The message includes the official domain, so it seems trustworthy.",
+      "Scam: The message looks like a normal delivery notice, so it must be genuine.",
+      "Scam: It contains a suspicious payment link and demands an urgent fee.",
+      "Legitimate: It mentions my name and a package, which means it is real."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Suspicious payment link",
+      "Urgent fee demand"
+    ],
+    "flag_tags": [
+      "payment request by link",
+      "artificial urgency"
+    ],
+    "explanation": "Real delivery services never ask you to pay a fee through a text link.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Horizon Mobile",
+    "official_domain": "horizonmobile.example",
+    "message_text": "From: Horizon Mobile\nData limit reached. Your speed is reduced until next month. Upgrade your plan here: https://horizonmobile-upgrade.example/plans",
+    "options": [
+      "Legitimate: The message uses HTTPS, so the website is safe.",
+      "Scam: It threatens reduced speed and uses a look‑alike link, which are common scam signs.",
+      "Legitimate: It mentions my data limit, so it is likely from my provider.",
+      "Scam: Because it asks to upgrade, it must be a scam."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "Urgent threat of reduced speed",
+      "Link uses a lookalike domain instead of the official site"
+    ],
+    "flag_tags": [
+      "lookalike domain",
+      "artificial urgency"
+    ],
+    "explanation": "This message uses a fake urgency tactic to trick you into clicking a malicious link that mimics the real company. Legitimate providers never ask customers to upgrade plans via unverified links in unsolicited texts.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "SOCIAL MEDIA MESSAGE · BazaarHub\n\nCONGRATULATIONS! You were randomly selected to win a $500 BazaarHub voucher! To claim your prize, send a $10 processing fee and your NRIC number in a private message.",
+    "options": [
+      "Legitimate: It congratulates you personally, so it feels genuine.",
+      "Scam: It asks for a processing fee and NRIC in a private message.",
+      "Legitimate: The voucher amount is $500, which is typical for real promotions.",
+      "Scam: Using the brand name means the offer is safe."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "Request for a processing fee to claim a prize",
+      "Asking for NRIC number via private message"
+    ],
+    "flag_tags": [
+      "payment request by link",
+      "too-good-to-be-true reward"
+    ],
+    "explanation": "The message asks you to pay money and share your NRIC, which real giveaways never do.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Northgate Logistics",
+    "official_domain": "northgatelogistics.example",
+    "message_text": "SMS from Northgate Logistics: Your parcel is stuck at customs. Pay the clearance fee here: http://northgatelogistics.example/fee to proceed.",
+    "options": [
+      "Legitimate: It comes from Northgate Logistics, so the sender must be trusted.",
+      "Scam: It uses an http link, which is always safe.",
+      "Scam: It asks for an unexpected customs fee via a short link.",
+      "Legitimate: The message looks official, so it is probably genuine."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "unsolicited customs fee request",
+      "suspicious short URL"
+    ],
+    "flag_tags": [
+      "payment request by link"
+    ],
+    "explanation": "The message asks you to pay a fee you didn't expect through a short web link, which is a common scam.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "[Harbor Bank] WARNING: Your credit card expires this month. Update your details at harborbank.example/update",
+    "options": [
+      "Legitimate: The message uses my bank’s name, so it must be genuine.",
+      "Scam: It claims an urgent card expiration and uses a short link, typical scam signs.",
+      "Legitimate: Because the SMS includes a URL, it is safe to click.",
+      "Scam: Scammers never use well‑known brand names, so this is a scam."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "Urgent warning about card expiration",
+      "Suspicious short link instead of official domain"
+    ],
+    "flag_tags": [
+      "lookalike domain",
+      "artificial urgency"
+    ],
+    "explanation": "Banks rarely ask you to update card details through a quick text link; this is a common scam trick.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Lion Trust Bank",
+    "official_domain": "liontrustbank.example",
+    "message_text": "Alert from Lion Trust Bank: We detected unusual login activity. Verify your identity now at https://liontrustbank-alert.example to avoid account suspension. Enter your full password and 2FA code.",
+    "options": [
+      "Legitimate: It uses the bank’s official name, so it must be real.",
+      "Scam: The message uses urgent language, which banks often use for real alerts.",
+      "Scam: The link goes to a non‑official domain and asks for password and 2FA code.",
+      "Legitimate: The URL starts with https, indicating a secure and trustworthy site."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Link directs to a non-official domain",
+      "Request for password and 2FA code"
+    ],
+    "flag_tags": [
+      "lookalike domain",
+      "request for OTP or password"
+    ],
+    "explanation": "Never give your password or 2FA code through a link; real banks never ask that.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Maple Savings",
+    "official_domain": "maplesavings.example",
+    "message_text": "[Maple Savings] Your account balance is $1,200.50. Thank you for banking with us.",
+    "options": [
+      "Scam: Scammers often show a fake balance to look trustworthy.",
+      "Legitimate: It does not request passwords, links, or personal details.",
+      "Legitimate: It includes the bank's name, so it must be safe.",
+      "Scam: The message uses a precise amount, which fraud texts frequently mimic."
+    ],
+    "correct_index": 1,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "This message appears legitimate as it provides specific account information without asking for sensitive data. Real banks often send balance updates but never request passwords or links via SMS.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "FriendSphere",
+    "official_domain": "friendsphere.example",
+    "message_text": "SOCIAL MEDIA MESSAGE · FriendSphere\n\nHi! I lost my phone and can't access my bank app. Can you buy $200 in iTunes gift cards for me? I will pay you back cash tomorrow. Please send photos of the codes quickly.",
+    "options": [
+      "Legitimate: It displays the FriendSphere name, so it must be genuine.",
+      "Scam: Because the text is in English, it must be a scam.",
+      "Scam: Request for gift card codes and urgent plea for money.",
+      "Legitimate: A friend asking for a favor is normal, so it is safe."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Request for gift card codes",
+      "Urgent plea for money"
+    ],
+    "flag_tags": [
+      "artificial urgency",
+      "request for gift cards or bank transfer"
+    ],
+    "explanation": "Never send gift card codes; real friends will never ask for them.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "Congratulations! You won a $500 BazaarHub voucher. Claim it by entering your card details here: bazaarhub-prize.example/claim",
+    "options": [
+      "Legitimate: The message includes the official domain, so it looks genuine.",
+      "Scam: Because the link looks short, the request is safe.",
+      "Scam: It’s an unsolicited prize notification asking for card details.",
+      "Legitimate: It mentions my name, so it must be from the real company."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Unsolicited prize notification",
+      "Request for card details to claim voucher"
+    ],
+    "flag_tags": [
+      "too-good-to-be-true reward"
+    ],
+    "explanation": "The message asks for your card details to claim a prize you didn’t ask for, which is a common scam.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Chirply",
+    "official_domain": "chirply.example",
+    "message_text": "Congratulations! You are selected for a part-time job liking videos on Chirply. Earn $300 daily. Task 1: Click http://chirply-rewards.example/start and deposit $50 to unlock your first payment.",
+    "options": [
+      "Scam: Including a link means the message is definitely a scam.",
+      "Scam: It asks for an upfront $50 deposit and promises $300 daily earnings.",
+      "Legitimate: The official domain is listed, so it appears trustworthy.",
+      "Legitimate: The message offers a job, which seems like a real opportunity."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "Request for upfront deposit to unlock payments",
+      "Unrealistic daily earnings promise"
+    ],
+    "flag_tags": [
+      "payment request by link",
+      "threat of account closure or penalty"
+    ],
+    "explanation": "If a message asks you to pay money first, it’s likely a scam.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "FriendSphere",
+    "official_domain": "friendsphere.example",
+    "message_text": "FriendSphere Alert: Someone logged into your account from a new device. Secure your account now: http://friendsphere.example/secure.",
+    "options": [
+      "Legitimate: The message includes the brand name, so it must be from the real company.",
+      "Scam: It looks official because the link uses the company’s domain.",
+      "Scam: It pressures you to act immediately and uses an insecure http link.",
+      "Legitimate: The text mentions a secure page, indicating it’s a genuine security alert."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Uses reserved .example domain",
+      "Urgent call to action with insecure HTTP link"
+    ],
+    "flag_tags": [
+      "lookalike domain",
+      "artificial urgency"
+    ],
+    "explanation": "The message rushes you to click an http link, which is not safe, so it is a scam.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "Your Harbor Bank account access is restricted. Verify your identity immediately at harborbank-secure.example/login to avoid permanent closure.",
+    "options": [
+      "Legitimate: It uses the bank's name and mentions my account, so it's genuine.",
+      "Scam: It threatens permanent account closure and uses a suspicious domain.",
+      "Legitimate: The message includes a secure link sign, meaning it's safe.",
+      "Scam: Banks often ask for verification via text, so this is normal."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "Urgent threat of permanent account closure",
+      "Suspicious domain harborbank-secure.example instead of official bank URL"
+    ],
+    "flag_tags": [
+      "lookalike domain",
+      "artificial urgency"
+    ],
+    "explanation": "The message tries to scare you and uses a web address that isn't the bank's real site.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "NovaTel",
+    "official_domain": "novatel.example",
+    "message_text": "NovaTel wants to give you a free phone upgrade! Just confirm your address and NRIC at http://novatel.example/upgrade to get started.",
+    "options": [
+      "Legitimate: The message uses the official domain, so it must be trustworthy.",
+      "Scam: It offers an unexpected free upgrade and asks for your NRIC through a link.",
+      "Scam: The message mentions the company's name, which means it is safe.",
+      "Legitimate: Because it asks for my address, it shows they need to send the upgrade."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "Unsolicited free upgrade offer",
+      "Requests sensitive NRIC via insecure link"
+    ],
+    "flag_tags": [
+      "too-good-to-be-true reward"
+    ],
+    "explanation": "The message promises a free upgrade and asks for your NRIC, which real companies never request.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "URGENT SCAM ALERT from Harbor Bank: Never share your OTP. We will never ask for passwords via SMS. Report suspicious calls to +65 0000 0000.",
+    "options": [
+      "Legitimate: It uses the bank’s name, so it must be official.",
+      "Scam: The urgent warning suggests they want you to act quickly, a typical scam trick.",
+      "Legitimate: It only gives safety advice and never asks for personal information.",
+      "Scam: Including a phone number is a way to collect your details, so it’s a scam."
+    ],
+    "correct_index": 2,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "This text only tells you to protect your password and doesn’t ask for any of your personal details.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Chirply",
+    "official_domain": "chirply.example",
+    "message_text": "Congratulations — your profile on Chirply has been flagged for Official Verification. To proceed, log in at https://chirply-login.example with your credentials and enter the code sent to your phone. This is confidential.",
+    "options": [
+      "Scam: It asks you to click a login link and provide a verification code, typical phishing signs.",
+      "Legitimate: The word 'Congratulations' means the platform really approved your account.",
+      "Legitimate: Seeing 'Official Verification' in the text shows this is a genuine request.",
+      "Scam: Because the message is short and friendly, it must be safe."
+    ],
+    "correct_index": 0,
+    "red_flags": [
+      "Request for two-factor authentication code via message",
+      "Link to unofficial login domain"
+    ],
+    "flag_tags": [
+      "lookalike domain"
+    ],
+    "explanation": "Never share your password or verification code through a message link; real services never ask that.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Northgate Logistics",
+    "official_domain": "northgatelogistics.example",
+    "message_text": "[Northgate Logistics] Your package is delayed. Please update your address at northgate-update.example to receive it.",
+    "options": [
+      "Legitimate: The message uses the official company name, so it must be legit.",
+      "Scam: It looks official with the company name, so it is probably a scam.",
+      "Scam: The message has a suspicious link and urgently asks to update your address.",
+      "Legitimate: The link looks like a normal website address, so it's safe."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Suspicious link domain 'northgate-update.example'",
+      "Urgent request to update address for delayed package"
+    ],
+    "flag_tags": [
+      "lookalike domain",
+      "artificial urgency"
+    ],
+    "explanation": "The link is not from the real company and asks you to change your address quickly, which is a trick.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "Social Media DM from BazaarHub: You won a free gift! Click this link to claim: bazaarhub-prize.example/win. Hurry, offer expires soon!",
+    "options": [
+      "Legitimate: The message uses the brand name BazaarHub, so it seems trustworthy.",
+      "Scam: Because it offers a free gift, it's definitely a scam.",
+      "Scam: Unsolicited prize notification and suspicious non‑official domain.",
+      "Legitimate: The link looks like a normal web address, so it should be safe."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Unsolicited prize notification",
+      "Suspicious non-official domain"
+    ],
+    "flag_tags": [
+      "lookalike domain",
+      "too-good-to-be-true reward"
+    ],
+    "explanation": "The message is a scam because it appears out of nowhere and uses a fake web address.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "Hi! I am from BazaarHub. You won a free $100 voucher. Just click this link to claim your prize: bazaarhub-win.example",
+    "options": [
+      "Scam: It looks official because it uses the brand name, so it is probably a scam.",
+      "Legitimate: The friendly greeting and mention of a prize make the message feel trustworthy.",
+      "Scam: The message offers an unexpected prize and uses a link that doesn't match the official website.",
+      "Legitimate: The link begins with the company name, so it should be safe to click."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Unsolicited prize notification",
+      "Suspicious non-official link"
+    ],
+    "flag_tags": [
+      "too-good-to-be-true reward"
+    ],
+    "explanation": "It says you won a prize you never entered for, and the link isn’t the real website.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Maple Savings",
+    "official_domain": "maplesavings.example",
+    "message_text": "Maple Savings Security: Your account verification is incomplete. Click https://maplesavings-check.example immediately to confirm your details and prevent a temporary lock on your funds.",
+    "options": [
+      "Legitimate: It includes the correct brand name, so it looks genuine.",
+      "Scam: It uses the bank’s name, which often indicates a phishing attempt.",
+      "Scam: The link URL does not match the official domain and it threatens an account lock.",
+      "Legitimate: Banks usually send a link to verify details, so this message is probably safe."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Suspicious URL not matching official domain",
+      "Urgent threat of account lock"
+    ],
+    "flag_tags": [
+      "lookalike domain",
+      "artificial urgency"
+    ],
+    "explanation": "The link is different from the bank’s real website and it tries to scare you, so it’s a scam.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "National e-Services Portal",
+    "official_domain": "eservices-portal.example",
+    "message_text": "Final Warning: Your National e-Services Portal account will be suspended tomorrow. Submit your NRIC and password here: eservices-portal-update.example",
+    "options": [
+      "Scam: The message includes the official domain, so it must be safe.",
+      "Legitimate: It uses the correct brand name, so it's definitely from the real service.",
+      "Scam: It asks for your password and threatens account suspension within 24 hours.",
+      "Legitimate: The urgent warning shows they care about protecting your account quickly."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Requests password via message link",
+      "Uses urgent 24-hour suspension threat"
+    ],
+    "flag_tags": [
+      "request for OTP or password",
+      "artificial urgency"
+    ],
+    "explanation": "It asks for your password and threatens a deadline, which real agencies never do.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Maple Savings",
+    "official_domain": "maplesavings.example",
+    "message_text": "[Maple Savings] Your OTP for the transaction of $100.00 is 445566. Do not share this with anyone.",
+    "options": [
+      "Scam: Requests you not to share the code, which scammers often use to gain trust.",
+      "Legitimate: It includes the transaction amount and an OTP, which banks normally provide.",
+      "Legitimate: It uses the bank's name, so it must be safe.",
+      "Scam: The OTP is short and easy, indicating a fake message."
+    ],
+    "correct_index": 1,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "The text shows the exact amount and an OTP, which real banks normally send.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Lion Trust Bank",
+    "official_domain": "liontrustbank.example",
+    "message_text": "Lion Trust Bank: A new device has logged into your mobile banking. If this was not you, visit liontrustbank.example/security.",
+    "options": [
+      "Legitimate: The message includes the bank's name, so it must be real.",
+      "Scam: Because the message mentions my bank's name, it's likely a scam.",
+      "Scam: The message uses a suspicious domain and urges you to click a link quickly.",
+      "Legitimate: Banks always send SMS links to fix security issues promptly."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Suspicious domain 'liontrustbank.example' instead of official site",
+      "Urgent request to click a link for security issues"
+    ],
+    "flag_tags": [
+      "lookalike domain",
+      "artificial urgency"
+    ],
+    "explanation": "The message uses a fake domain ending in '.example' which is not a valid website address for a real bank. Legitimate banks never ask customers to click links in SMS messages to resolve security alerts.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "QuickBox",
+    "official_domain": "quickbox.example",
+    "message_text": "From: QuickBox\nUrgent: Your parcel will be returned tomorrow if you do not pay the S$2.00 customs fee now. Pay here: https://quickbox-customs.example/pay",
+    "options": [
+      "Scam: It mentions QuickBox, so scammers would not use a real brand.",
+      "Legitimate: The urgent tone shows they care about delivering your parcel.",
+      "Scam: It threatens urgent parcel return and uses an unofficial payment link.",
+      "Legitimate: The small S$2 fee is typical for customs, so the message is likely real."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Urgent threat of parcel return",
+      "Link to unofficial customs payment domain"
+    ],
+    "flag_tags": [
+      "lookalike domain",
+      "payment request by link"
+    ],
+    "explanation": "The message rushes you to pay a fee and the link is not from the official courier, which are classic scam signs.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "email",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Maple Savings",
+    "official_domain": "maplesavings.example",
+    "message_text": "From: Maple Savings <noreply@maplesavings.example> Subject: New Deposit. A deposit of $1,000 has been credited to your account.",
+    "options": [
+      "Legitimate: The email uses the bank’s name, so it must be genuine.",
+      "Scam: The email’s subject mentions a deposit, which banks always send for real transactions.",
+      "Scam: Unexpected deposit notification without prior context.",
+      "Legitimate: The sender address looks official, so the email is safe."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Sender domain uses '.example' instead of a real bank domain",
+      "Unexpected deposit notification without prior context"
+    ],
+    "flag_tags": [
+      "lookalike domain"
+    ],
+    "explanation": "The message says you got money you didn’t expect, which real banks never email about.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "National e-Services Portal",
+    "official_domain": "eservices-portal.example",
+    "message_text": "National e-Services Portal: Your appointment for tomorrow is confirmed. See you at 10am. eservices-portal.example/appts.",
+    "options": [
+      "Scam: Any link in a text means it's a scam.",
+      "Legitimate: The message includes the brand name, which proves it's genuine.",
+      "Scam: Suspicious domain not matching official site and generic greeting without personal details.",
+      "Legitimate: It mentions an appointment time, so it's real."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Suspicious domain 'eservices-portal.example' instead of official government domain",
+      "Generic greeting without specific appointment details or user name"
+    ],
+    "flag_tags": [
+      "lookalike domain"
+    ],
+    "explanation": "The link uses a strange website address and the text doesn’t use your name, so it’s not safe.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Lion Trust Bank",
+    "official_domain": "liontrustbank.example",
+    "message_text": "Your Lion Trust Bank debit card has been used for a large purchase. If this is fraud, call +65 0000 0000 or visit liontrustbank.example/fraud.",
+    "options": [
+      "Legitimate: It uses the bank's official domain, so it looks legitimate.",
+      "Scam: Because it mentions a large purchase, it's definitely a scam.",
+      "Scam: Phone number has too many zeros and domain looks unfamiliar.",
+      "Legitimate: The message includes my name, so it must be from the bank."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Suspicious phone number with extra zeros",
+      "Unfamiliar domain ending in .example"
+    ],
+    "flag_tags": [
+      "lookalike domain"
+    ],
+    "explanation": "The phone number is unrealistic and the web address isn’t the bank’s real site.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "Hi! I'm from BazaarHub. We are hiring part-time testers. Pay is $100/hour. Contact +65 0000 0000.",
+    "options": [
+      "Legitimate: The message includes the brand name BazaarHub, so it must be from the real company.",
+      "Scam: The message is a scam because it offers a job without requiring an interview.",
+      "Scam: The $100/hour pay is unrealistically high and it uses a personal phone number.",
+      "Legitimate: The phone number starts with +65, which means it is a local Singapore contact and therefore safe."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Unrealistically high pay ($100/hour)",
+      "Contact via personal phone number instead of official channel"
+    ],
+    "flag_tags": [
+      "payment request by link",
+      "artificial urgency"
+    ],
+    "explanation": "The pay is too high and they ask you to call a personal number, which real companies don’t do.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "email",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "National e-Services Portal",
+    "official_domain": "eservices-portal.example",
+    "message_text": "From: National e-Services Portal\nYour digital identity profile needs updating. Log in now to avoid service interruption: https://eservices-portal-update.example/login",
+    "options": [
+      "Scam: It threatens service interruption and uses a lookalike domain.",
+      "Legitimate: The email uses https, so the connection is safe.",
+      "Scam: It uses the organization’s name, which means it must be real.",
+      "Legitimate: The domain matches the official domain shown in the message."
+    ],
+    "correct_index": 0,
+    "red_flags": [
+      "Urgent threat of service interruption",
+      "Link uses a suspicious lookalike domain"
+    ],
+    "flag_tags": [
+      "lookalike domain",
+      "artificial urgency"
+    ],
+    "explanation": "The email pretends to be urgent and uses a fake website, so it is a scam.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Chirply",
+    "official_domain": "chirply.example",
+    "message_text": "Job Alert: Earn $300 daily liking videos on Chirply! Start now by sending us your bank account number to receive your first payment.",
+    "options": [
+      "Scam: They ask for your bank account before any work and promise $300 daily for simple likes.",
+      "Legitimate: The message uses the brand name Chirply, which means it is from the real company.",
+      "Scam: Since it comes via text, it must be a safe way to earn money quickly.",
+      "Legitimate: The promise of daily earnings shows the company values hard‑working users."
+    ],
+    "correct_index": 0,
+    "red_flags": [
+      "Request for bank account number before any work",
+      "Promise of high daily earnings for simple tasks"
+    ],
+    "flag_tags": [],
+    "explanation": "They ask for your bank details before any work and promise a lot of money, which is a common scam.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "Hi, I saw your post on BazaarHub. I can help you sell it faster for a small fee. Visit my site: bazaar-helper.example",
+    "options": [
+      "Scam: The friendly tone means it is trustworthy.",
+      "Legitimate: It mentions BazaarHub, so it must be from the platform.",
+      "Scam: It is an unsolicited direct message offering a fee and contains an unofficial external link.",
+      "Legitimate: The link uses a similar name to BazaarHub, so it looks official."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Unsolicited direct message offering services for a fee",
+      "Unofficial external link"
+    ],
+    "flag_tags": [
+      "lookalike domain",
+      "payment request by link"
+    ],
+    "explanation": "This message is likely a scam because unsolicited offers requiring payment through unverified links are common fraud tactics. The provided link does not match the official platform domain and could lead to phishing sites.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Lion Trust Bank",
+    "official_domain": "liontrustbank.example",
+    "message_text": "[Lion Trust Bank] Your account has been locked due to a security risk. Log in here to verify: liontrustbank-secure.example",
+    "options": [
+      "Legitimate: The message includes the bank’s name, so it must be genuine.",
+      "Scam: Urgent account lock threat and suspicious domain link.",
+      "Legitimate: A security warning means the bank is protecting your account.",
+      "Scam: Because it asks you to log in, it must be a secure way to verify your account."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "Urgent account lock threat",
+      "Suspicious .example domain link"
+    ],
+    "flag_tags": [
+      "lookalike domain",
+      "artificial urgency"
+    ],
+    "explanation": "The message tries to scare you and uses a strange link, which are signs of a phishing scam.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "Harbor Bank: Your account is locked. Pay $5 fee to unlock at harborbank.example/fix or call +65 0000 0000.",
+    "options": [
+      "Scam: The friendly tone of the message indicates it is a scam.",
+      "Legitimate: The message uses the bank's official name, so it looks trustworthy.",
+      "Scam: The message asks for a payment to unlock the account and uses an unfamiliar website address.",
+      "Legitimate: Because the SMS provides a phone number to call, it must be legitimate."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Requests payment to unlock account",
+      "Uses non-standard .example domain"
+    ],
+    "flag_tags": [
+      "lookalike domain",
+      "payment request by link"
+    ],
+    "explanation": "Banks never ask you to pay a fee to unlock your account through a link.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "NovaTel",
+    "official_domain": "novatel.example",
+    "message_text": "Your NovaTel mobile account requires re-verification today. Visit https://novatel-update.example and provide your current password and the one-time code sent to your device.",
+    "options": [
+      "Legitimate: The https link means the website is secure, so the message is trustworthy.",
+      "Legitimate: The message uses the official domain, so it is safe.",
+      "Scam: It asks for your password and one‑time code and uses a suspicious domain.",
+      "Scam: Because it looks official with the NovaTel name, it must be a genuine request."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Request for password and one-time code",
+      "Suspicious domain novatel-update.example"
+    ],
+    "flag_tags": [
+      "lookalike domain",
+      "request for OTP or password"
+    ],
+    "explanation": "Real companies never ask for passwords or codes in a text, and the link isn’t the real NovaTel site.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "email",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "From: Harbor Bank\nUnusual sign-in detected on your account. Verify your identity within 24 hours to avoid suspension: https://harborbank-secure.example/verify",
+    "options": [
+      "Scam: It mentions the bank name, so it must be genuine.",
+      "Legitimate: The email shows my name and the bank logo, which means it is real.",
+      "Scam: It threatens immediate account suspension and uses a lookalike web address.",
+      "Legitimate: The https link and padlock icon show the site is secure."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Urgent threat of account suspension",
+      "Link uses a lookalike domain instead of the official website"
+    ],
+    "flag_tags": [
+      "lookalike domain",
+      "artificial urgency"
+    ],
+    "explanation": "The message scares you and points to a fake website, so it is a scam.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Lion Trust Bank",
+    "official_domain": "liontrustbank.example",
+    "message_text": "[Lion Trust Bank] Your account has been temporarily locked for security. Please verify your identity at liontrustbank.example/verify",
+    "options": [
+      "Legitimate: It uses the bank’s name and a lock symbol, which looks like a real security alert",
+      "Scam: The link uses a domain that doesn't match the bank’s official website and it creates urgency to verify immediately",
+      "Legitimate: The message is short and asks for verification, which banks often do in text alerts",
+      "Scam: The presence of the bank’s name and a lock icon makes it look like a real security alert"
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "Suspicious URL domain 'example' instead of official bank domain",
+      "Urgent claim of account lockout demanding immediate action"
+    ],
+    "flag_tags": [
+      "lookalike domain",
+      "artificial urgency"
+    ],
+    "explanation": "The link isn’t the bank’s real website and it tries to hurry you, so it’s a fake.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Northgate Logistics",
+    "official_domain": "northgatelogistics.example",
+    "message_text": "[Northgate Logistics] We tried to deliver your package. Please reschedule your delivery at northgatelogistics.example/track",
+    "options": [
+      "Legitimate: the message provides a tracking link, which carriers normally send via SMS",
+      "Scam: the message includes the company name, so it must be a scam",
+      "Scam: suspicious domain used instead of official site and an unsolicited link to reschedule delivery",
+      "Legitimate: the SMS mentions your package, indicating it was personalized and safe"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Suspicious domain 'northgatelogistics.example' instead of official site",
+      "Unsolicited request to click a link to reschedule delivery"
+    ],
+    "flag_tags": [
+      "lookalike domain"
+    ],
+    "explanation": "The link uses a fake domain and asks you to click without you asking.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "SwiftParcel: We cannot deliver your package due to unpaid fees. Pay $5.90 now at swiftparcel-pay.example or it will be returned.",
+    "options": [
+      "Scam: It asks you to click a link to pay, which always indicates a scam.",
+      "Legitimate: The message includes the brand name SwiftParcel, so it is likely genuine.",
+      "Scam: Uses an unofficial domain swiftparcel-pay and threatens immediate package return if unpaid.",
+      "Legitimate: It asks for a small fee of $5.90, which is normal for delivery services."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Unofficial domain swiftparcel-pay.example",
+      "Urgent threat of package return"
+    ],
+    "flag_tags": [
+      "lookalike domain",
+      "payment request by link"
+    ],
+    "explanation": "Real delivery companies never ask you to pay through a text link or threaten a package return.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Northgate Logistics",
+    "official_domain": "northgatelogistics.example",
+    "message_text": "SMS from Northgate Logistics: Delivery attempt failed for your package. Update your address here: northgatelogistics-update.example/reschedule",
+    "options": [
+      "Legitimate: The message mentions Northgate Logistics, which shows it is from the real company.",
+      "Scam: It uses the company’s name, so the message is automatically safe.",
+      "Scam: It arrives unexpectedly and includes a link to a non‑official domain.",
+      "Legitimate: The link looks like a regular web address, meaning it is trustworthy."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Unsolicited delivery failure message",
+      "Suspicious non-official domain link"
+    ],
+    "flag_tags": [
+      "lookalike domain"
+    ],
+    "explanation": "The SMS tries to trick you into clicking a fake link to steal your personal information.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "NovaTel",
+    "official_domain": "novatel.example",
+    "message_text": "Your NovaTel account has been flagged for copyright infringement. This is your final warning before deletion. Submit an appeal here to save your data: https://novatel.example/copyright-appeal",
+    "options": [
+      "Legitimate: The message uses my name and the official brand, so it is genuine.",
+      "Scam: Any message with a link is automatically a scam.",
+      "Scam: It threatens immediate account deletion and uses a non‑official link.",
+      "Legitimate: Urgent warnings mean the company cares about my data, so it is safe."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Urgent threat of account deletion",
+      "Link uses a non-official example domain"
+    ],
+    "flag_tags": [
+      "lookalike domain",
+      "artificial urgency"
+    ],
+    "explanation": "The text scares you with a deletion threat and the link isn’t from the real website, so it’s a scam.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "Hello, I am from the BazaarHub support team. Your seller profile is restricted due to suspicious activity. Please verify your identity immediately to restore access: https://bazaarhub.example/appeal-case",
+    "options": [
+      "Scam: It arrives as a direct message and demands urgent identity verification via an external link.",
+      "Legitimate: It mentions BazaarHub by name, so it must be genuine.",
+      "Scam: The link uses the official domain, therefore the message is trustworthy.",
+      "Legitimate: The message looks like a normal support request, so it is safe."
+    ],
+    "correct_index": 0,
+    "red_flags": [
+      "Message arrives as a DM instead of an official in-app notification",
+      "Urgent demand to verify identity immediately via an external link"
+    ],
+    "flag_tags": [
+      "artificial urgency"
+    ],
+    "explanation": "The message tries to steal your login details; real services never ask for identity verification in a direct message with an outside link.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "Hi! I am from the BazaarHub team. You won a $100 voucher! Just click here to claim: bazaarhub.example/win",
+    "options": [
+      "Scam: Unsolicited prize notification and suspicious link domain indicate a scam.",
+      "Scam: Because it mentions the brand name, it must be trustworthy.",
+      "Legitimate: The message uses a familiar brand, so it is likely genuine.",
+      "Legitimate: The link looks short and simple, which means it is safe."
+    ],
+    "correct_index": 0,
+    "red_flags": [
+      "Unsolicited prize notification",
+      "Suspicious .example link domain"
+    ],
+    "flag_tags": [
+      "lookalike domain",
+      "too-good-to-be-true reward"
+    ],
+    "explanation": "They promise a prize you didn’t ask for and the link looks suspicious, so the message is a scam.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "Your Harbor Bank account needs immediate verification to keep your blue status badge. Please click https://harborbank-secure.example and enter your password and the SMS code you just received.",
+    "options": [
+      "Legitimate: The https link and padlock mean the site is secure",
+      "Scam: The urgent tone shows it’s an important notice, which banks normally send",
+      "Scam: It asks for an SMS verification code and uses a suspicious domain",
+      "Legitimate: The message includes my name and the bank’s logo, so it must be real"
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Request for SMS verification code",
+      "Suspicious domain not matching official bank URL"
+    ],
+    "flag_tags": [
+      "lookalike domain"
+    ],
+    "explanation": "Banks never ask for passwords or SMS codes in messages; this is a trick to steal your information.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "NovaTel",
+    "official_domain": "novatel.example",
+    "message_text": "NovaTel Billing: Your monthly bill of $45.00 is ready. View your statement and usage details securely at http://novatel.example/bill/october",
+    "options": [
+      "Legitimate: The message includes my name and the correct bill amount, so it must be real.",
+      "Scam: The message looks official because it mentions the correct bill amount.",
+      "Scam: Suspicious domain not matching official site and unsolicited link requesting immediate action.",
+      "Legitimate: The link starts with http, which always means a secure connection."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Suspicious domain 'novatel.example' instead of official site",
+      "Unsolicited link requesting immediate action"
+    ],
+    "flag_tags": [
+      "lookalike domain"
+    ],
+    "explanation": "The link leads to a fake website, not NovaTel’s real site, so the message is a scam.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "email",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "Email from Harbor Bank: Dear Customer, we detected unusual activity. Verify your account immediately at harborbank-secure.example/login to avoid suspension.",
+    "options": [
+      "Legitimate: It addresses me as Dear Customer, so it must be from my bank.",
+      "Scam: The link uses a different domain and threatens immediate account suspension.",
+      "Scam: The email looks official because it uses proper grammar and a polite tone.",
+      "Legitimate: The email includes the bank’s name, which shows it’s genuine."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "Suspicious URL harborbank-secure.example",
+      "Urgent threat of account suspension"
+    ],
+    "flag_tags": [
+      "artificial urgency",
+      "threat of account closure or penalty"
+    ],
+    "explanation": "The email tries to scare you and uses a fake link, which banks never do.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "Harbor Bank: A transfer of $500 was made from your account. If this was not you, call +65 0000 0000 immediately.",
+    "options": [
+      "Scam: It mentions the bank name, so it must be from the real Harbor Bank.",
+      "Legitimate: It states the $500 amount, matching a recent transaction you made.",
+      "Scam: It urges you to call an unverified number and uses a generic greeting.",
+      "Legitimate: It provides a local Singapore phone format, which banks usually use for contact."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Urgent demand to call an unverified number",
+      "Generic greeting without account details"
+    ],
+    "flag_tags": [
+      "artificial urgency"
+    ],
+    "explanation": "The message tries to scare you into calling a wrong number; real banks never ask you to call them like this.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "Congratulations! You won a $500 voucher from BazaarHub. Click here to redeem: bazaarhub-win.example/voucher.",
+    "options": [
+      "Scam: It is an unsolicited prize notification with a suspicious non‑official URL.",
+      "Scam: The word 'Congratulations' always means a message is a scam.",
+      "Legitimate: The message mentions BazaarHub, so it looks like a real promotion.",
+      "Legitimate: Using a short link makes it safe and trustworthy."
+    ],
+    "correct_index": 0,
+    "red_flags": [
+      "Unsolicited prize notification",
+      "Suspicious non-official URL"
+    ],
+    "flag_tags": [
+      "too-good-to-be-true reward"
+    ],
+    "explanation": "The message is a scam because it comes out of nowhere and uses a fake link that doesn't belong to the real BazaarHub site.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "SwiftParcel: Your package is arriving soon. Please pay the customs tax of $12 at swiftparcel-tax.example to release it.",
+    "options": [
+      "Legitimate: The message uses the company name, so it must be real.",
+      "Scam: HTTPS indicates the site is trustworthy.",
+      "Scam: The payment link domain looks suspicious and the customs fee request is unexpected.",
+      "Legitimate: It says a package is arriving, so it is probably legitimate."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Suspicious payment link domain",
+      "Unexpected customs fee request"
+    ],
+    "flag_tags": [
+      "lookalike domain",
+      "payment request by link"
+    ],
+    "explanation": "Real couriers never ask you to pay customs fees through a text link.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Chirply",
+    "official_domain": "chirply.example",
+    "message_text": "Hi, I'm from Chirply. Your account has been flagged for a violation. Appeal here: chirply.example/appeal",
+    "options": [
+      "Scam: Suspicious domain and urgent threat of account violation.",
+      "Scam: The message looks official because it uses the brand name at the start.",
+      "Legitimate: It mentions my name, so it must be genuine.",
+      "Legitimate: Requests about account issues are usually sent through direct messages, so this seems normal."
+    ],
+    "correct_index": 0,
+    "red_flags": [
+      "Suspicious domain 'chirply.example'",
+      "Urgent threat of account violation"
+    ],
+    "flag_tags": [
+      "lookalike domain",
+      "artificial urgency"
+    ],
+    "explanation": "The link is not from the real Chirply website, and real sites never ask you to click a link to fix an account problem.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "legit",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Lion Trust Bank",
+    "official_domain": "liontrustbank.example",
+    "message_text": "[Lion Trust Bank] Thank you for using our mobile app. Your OTP is 554321. Do not share this code.",
+    "options": [
+      "Scam: The message asks for an OTP, which scammers often request to steal accounts.",
+      "Legitimate: It provides an OTP and warns not to share it, which is typical for a legitimate app.",
+      "Legitimate: It uses the bank’s name, so it must be genuine.",
+      "Scam: The text lacks a personal greeting, which is common in phishing messages."
+    ],
+    "correct_index": 1,
+    "red_flags": [],
+    "flag_tags": [],
+    "explanation": "This message appears legitimate because it provides a standard One-Time Password with a clear security warning. The context of using the mobile app aligns with the expected trigger for such a code.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Chirply",
+    "official_domain": "chirply.example",
+    "message_text": "Hello, I work at Chirply partner support. We are rolling out badges this week and you qualify. I just need your username and the 6-digit code you just received. Do not share this with anyone else.",
+    "options": [
+      "Legitimate: The friendly tone makes it seem trustworthy.",
+      "Scam: Because it mentions a badge program, it must be official.",
+      "Scam: It asks for a 6‑digit authentication code and tells you not to share it.",
+      "Legitimate: Having a partner support label sounds like a real department."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Request for a 6-digit authentication code",
+      "Instruction to keep the process confidential"
+    ],
+    "flag_tags": [],
+    "explanation": "They are trying to steal your 6‑digit code, which you should never share with anyone.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "[SwiftParcel] Urgent: Your package is being returned to sender. Update your address now at swiftparcel.example/address",
+    "options": [
+      "Legitimate: It uses a clear address link, which companies normally provide for updates.",
+      "Scam: The message includes the company name, so it must be from SwiftParcel.",
+      "Scam: It threatens immediate package return and uses a domain that doesn't match the official SwiftParcel site.",
+      "Legitimate: It mentions my name, proving it’s a personal notification."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Urgent threat of package return",
+      "Suspicious domain 'swiftparcel.example'"
+    ],
+    "flag_tags": [
+      "lookalike domain",
+      "artificial urgency"
+    ],
+    "explanation": "This message uses urgency to trick you into clicking a fake link. The domain provided does not match the official company website.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "NovaTel",
+    "official_domain": "novatel.example",
+    "message_text": "Hi! I am a representative from NovaTel. You have won a free 5G phone. Send your home address to +65 0000 0000 to claim.",
+    "options": [
+      "Legitimate: It uses the NovaTel name, which you recognize, so it seems trustworthy.",
+      "Scam: The message includes a local Singapore phone number, indicating it's from a genuine company.",
+      "Scam: It offers an unexpected prize and asks for your home address via a phone number.",
+      "Legitimate: The friendly tone and direct request make it feel like a real customer service message."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Unsolicited prize offer",
+      "Request for personal information via phone number"
+    ],
+    "flag_tags": [
+      "too-good-to-be-true reward"
+    ],
+    "explanation": "They promise a free phone and ask for your address, which real companies never do.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "SwiftParcel cannot deliver your package due to unpaid customs fees of $12. Pay now at http://swiftparcel.example/pay or your item will be returned.",
+    "options": [
+      "Legitimate: The direct link looks like the carrier’s usual way to pay, so it is legit.",
+      "Scam: Scammers never use the company’s name, so this must be a scam.",
+      "Scam: Link uses a suspicious domain and threatens immediate item return.",
+      "Legitimate: Mentioning customs fees means the carrier is following proper procedure, so it is legit."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Suspicious .example domain link",
+      "Urgent threat of item return"
+    ],
+    "flag_tags": [
+      "lookalike domain",
+      "artificial urgency"
+    ],
+    "explanation": "The link isn’t from a real website and it tries to scare you into paying quickly, so it’s a scam.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Harbor Bank",
+    "official_domain": "harborbank.example",
+    "message_text": "[Harbor Bank] Alert! Unusual login detected from another city. If this was not you, secure your account now at harborbank.example/secure",
+    "options": [
+      "Scam: It asks you to secure your account, which banks always request via text messages.",
+      "Legitimate: The urgent alert shows the bank is quickly protecting your money.",
+      "Scam: It contains a suspicious short link and urgent threat language.",
+      "Legitimate: The message mentions an unusual login, so the bank must be warning you."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Suspicious short link",
+      "Urgent threat language"
+    ],
+    "flag_tags": [
+      "artificial urgency",
+      "threat of account closure or penalty"
+    ],
+    "explanation": "This message uses a fake domain and creates false urgency to trick you into clicking. Legitimate banks never ask customers to secure accounts via unverified short links in text messages.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Maple Savings",
+    "official_domain": "maplesavings.example",
+    "message_text": "FINAL NOTICE: You have an unpaid delivery fee for a Maple Savings package. Failure to pay $12.50 within 2 hours will result in legal action. Pay now: http://maplesavings.example/debt",
+    "options": [
+      "Legitimate: The message uses the official domain, so it is trustworthy.",
+      "Scam: It looks official because it mentions the company's name, so it must be a scam.",
+      "Scam: It threatens legal action and includes a suspicious payment link.",
+      "Legitimate: The specific amount and deadline show it is a genuine notice."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Urgent threat of legal action",
+      "Suspicious payment link"
+    ],
+    "flag_tags": [
+      "payment request by link",
+      "artificial urgency"
+    ],
+    "explanation": "The text scares you and asks you to pay fast through a link, which is a typical scam trick.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "social_media",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "I saw your item on BazaarHub. I want to buy it. Please click this link to confirm your address: bazaarhub-verify.example/user.",
+    "options": [
+      "Legitimate: It uses the brand name BazaarHub, which makes it trustworthy.",
+      "Scam: The message looks official because it mentions BazaarHub.",
+      "Scam: It requests personal info through an external verification link.",
+      "Legitimate: The link appears similar to the site’s address, so it seems safe."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Suspicious external verification link",
+      "Request for personal info outside the platform"
+    ],
+    "flag_tags": [],
+    "explanation": "It asks you to confirm your address on a separate website, which legitimate services never do.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "BazaarHub",
+    "official_domain": "bazaarhub.example",
+    "message_text": "You left an item in your BazaarHub cart. Complete your purchase now with this exclusive 90% discount link: http://bazaarhub.example/deal.",
+    "options": [
+      "Legitimate: It mentions my name and my cart, so it must be real.",
+      "Scam: The message uses a short link, which always means safe.",
+      "Scam: The 90% discount is unrealistic and creates urgency.",
+      "Legitimate: The link looks like a normal website address, so it is trustworthy."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Unrealistic 90% discount offer",
+      "Suspicious .example domain extension"
+    ],
+    "flag_tags": [
+      "lookalike domain"
+    ],
+    "explanation": "A huge discount like 90% is rarely real, so the message is trying to trick you.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "SwiftParcel",
+    "official_domain": "swiftparcel.example",
+    "message_text": "SMS from SwiftParcel: Your parcel is held at the depot. Pay a $2.50 fee now to release it. Click here: swiftparcel-fee.example/pay",
+    "options": [
+      "Scam: The formal wording suggests it’s a scam.",
+      "Legitimate: It uses the SwiftParcel name, so it must be real.",
+      "Scam: It asks for an unexpected payment to release a parcel and uses a domain that doesn’t match the brand.",
+      "Legitimate: The link contains the company’s name, which means it’s safe."
+    ],
+    "correct_index": 2,
+    "red_flags": [
+      "Unsolicited request for payment to release parcel",
+      "Suspicious domain not matching official brand"
+    ],
+    "flag_tags": [
+      "lookalike domain",
+      "payment request by link"
+    ],
+    "explanation": "The message asks you to pay money for a package you didn’t expect and the web address isn’t the real SwiftParcel site.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Northgate Logistics",
+    "official_domain": "northgatelogistics.example",
+    "message_text": "Northgate Logistics: Your shipment is out for delivery today. Please ensure someone is home to receive it. Details: http://northgatelogistics.example/info.",
+    "options": [
+      "Scam: Uses a reserved domain and an unsecured HTTP link",
+      "Legitimate: The message includes a tracking link, which real services always provide",
+      "Scam: The delivery notice appears today, which is typical for genuine couriers",
+      "Legitimate: It uses a short URL, which companies prefer for convenience"
+    ],
+    "correct_index": 0,
+    "red_flags": [
+      "Uses reserved .example domain",
+      "Unsecured HTTP link"
+    ],
+    "flag_tags": [
+      "lookalike domain"
+    ],
+    "explanation": "The link uses an unsafe address and a fake website, so the message is a scam.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
+  },
+  {
+    "category": "sms",
+    "kind": "scam",
+    "scam_subtype": "adaption_invented",
+    "difficulty": "easy",
+    "brand_name": "Lion Trust Bank",
+    "official_domain": "liontrustbank.example",
+    "message_text": "Lion Trust Bank: Card blocked. Unblock at liontrustbank.example/unblock.",
+    "options": [
+      "Legitimate: It mentions the bank name, so it seems trustworthy.",
+      "Scam: It threatens a blocked card and asks to click an unblock link.",
+      "Legitimate: The message uses a secure-looking link, so it must be safe.",
+      "Scam: The wording looks official, which means it's probably genuine."
+    ],
+    "correct_index": 1,
+    "red_flags": [
+      "Urgent threat of blocked card",
+      "Suspicious unblock link"
+    ],
+    "flag_tags": [
+      "artificial urgency",
+      "threat of account closure or penalty"
+    ],
+    "explanation": "It pretends your card is blocked and forces you to click a risky link, which is a common scam.",
+    "lang": "en",
+    "source": "adaption_invent",
+    "generator_model": "adaption-invent",
+    "options_model": "openai/gpt-oss-120b",
+    "checker_model": "qwen/qwen3.8-27b",
+    "checker_agrees": true
   }
 ]

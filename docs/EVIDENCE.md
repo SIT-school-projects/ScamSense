@@ -1,6 +1,6 @@
 # Evidence
 
-What we have measured so far. Sections marked **TO FILL** are still to be done before submission. Their numbers must come from real testers, not estimates. Nothing here shows that ScamSense stops anyone from being scammed; it shows what we checked.
+What we have measured so far. Sections marked **TO FILL** (the human before/after study and the manual spot-check) are still to be done before submission. Their numbers must come from real testers, not estimates. Nothing here shows that ScamSense stops anyone from being scammed; it shows what we checked.
 
 ## 1. Do learners improve? (paired before/after)
 
@@ -44,36 +44,51 @@ From the generation runs logged in `docs/QUESTIONS.md`:
 
 Source: `data/adaption/import_report.json`, written by `scripts/import_adaption_dataset.py`. Each row of an Adaption "Invent" dataset had to fit our rules, get options written by our model, pass the code validators and be confirmed by the independent checker (see `docs/ARCHITECTURE.md`).
 
-| Language | Rows downloaded | Reached the checker | Checker agreed | Kept | Checker agreement |
+The first pass kept 264 of 1,185 rows. Most drops (646) were `unknown_brand`: the dataset used wrong real-looking domains (for example novatel.com) for a fictional brand. A recovery run (`--fix-domains`) replaced the wrong domain with the brand's `.example` domain, then re-ran our validators and the checker on those rows. It re-processed 641 rows and used no extra Adaption credits (it made 904 of our own model calls). Final result:
+
+| Language | Rows downloaded | Kept before recovery | Kept after recovery | Reached the checker | Checker agreement (final) |
 |---|---|---|---|---|---|
-| English | 300 | 106 | 83 | 83 | 78.3% |
-| Chinese | 285 | 101 | 65 | 65 | 64.4% |
-| Malay | 300 | 102 | 65 | 65 | 63.7% |
-| Tamil | 300 | 84 | 51 | 51 | 60.7% |
-| **Total** | **1,185** | | | **264 (22.3%)** | |
+| English | 300 | 83 | 162 | 220 | 162 of 220 (73.6%) |
+| Chinese | 285 | 65 | 122 | 212 | 122 of 212 (57.5%) |
+| Malay | 300 | 65 | 120 | 212 | 120 of 212 (56.6%) |
+| Tamil | 300 | 51 | 99 | 175 | 99 of 175 (56.6%) |
+| **Total** | **1,185** | **264 (22.3%)** | **503 (42.4%)** | | |
 
-Why the other 921 rows were dropped:
+Recovery details (`fix_domains` in the report): 641 rows re-processed, 239 recovered and kept, 184 still `unknown_brand`. Of the recovered rows, 426 reached the checker and it agreed on 239 (56.1%); the other recovered rows were dropped as 179 `checker_disagrees`, 8 `checker_unusable`, 8 `validators` and 4 `near_duplicate`. Checker agreement on recovered rows is lower than on the first pass.
 
-| Reason | Rows | Meaning |
-|---|---|---|
-| `unknown_brand` | 646 | The row's brand and domain are not in our fictional brand list |
-| `checker_disagrees` | 127 | The checker's answer differed from the dataset's label |
-| `bad_json` | 103 | The AI reply could not be parsed |
-| `near_duplicate` | 22 | Too similar to a message already kept |
-| `not_a_message` | 11 | Not a usable message |
-| `brand_not_in_message` | 6 | The brand named in the row is missing from its message |
-| `validators` | 4 | Failed a code rule |
-| `checker_unusable` | 2 | The checker gave no usable answer |
+Why the other 682 rows are dropped (final):
+
+| Reason | Rows before recovery | Rows after recovery | Meaning |
+|---|---|---|---|
+| `checker_disagrees` | 127 | 306 | The checker's answer differed from the dataset's label |
+| `unknown_brand` | 646 | 189 | The row's brand and domain are not in our fictional brand list |
+| `bad_json` | 103 | 103 | The AI reply could not be parsed |
+| `near_duplicate` | 22 | 26 | Too similar to a message already kept |
+| `not_a_message` | 11 | 20 | Not a usable message |
+| `validators` | 4 | 12 | Failed a code rule |
+| `checker_unusable` | 2 | 10 | The checker gave no usable answer |
+| `brand_not_in_message` | 6 | 9 | The brand named in the row is missing from its message |
+| `real_url_or_domain` | 0 | 7 | A real URL or domain remained in the row |
 
 Per-language drop counts are in the report file.
 
 What this does and does not show:
 
-- The code rules and the checker removed 4 in 5 rows. The kept questions are those where two systems agree on the answer; that does not prove they are correct.
-- Agreement is lower in Chinese, Malay and Tamil than in English. We do not know whether the cause is weaker labels, weaker checking in those languages, or both. A native speaker must read a sample to find out (see "Manual spot-check" below).
-- The kept set leans toward SMS scams (English: 41 of 83 are SMS scams, 5 are social media scams), because the dataset did too.
-- The import is resumable and its totals changed slightly between runs (an earlier log shows Malay 64 kept); the figures above are from the final report: 838 AI calls in total over all runs.
-- The 264 kept questions are loaded as fallback questions (`scripts/seed_backup.py`), used only when live generation is slow.
+- The recovery moved most `unknown_brand` rows into the checker stage, where many were then dropped as `checker_disagrees` (127 to 306). The kept questions are those where two systems agree on the answer; that does not prove they are correct.
+- Agreement is lower in Chinese, Malay and Tamil (about 57%) than in English (74%). We do not know whether the cause is weaker labels, weaker checking in those languages, or both. A native speaker must read a sample to find out (see "Manual spot-check" below).
+- The English breakdown by type (41 of 83 SMS scams, 5 social media scams) was counted on the first 264 kept rows; we have not recounted it for the 503. The dataset leaned toward SMS scams.
+- The import is resumable and its totals changed slightly between runs; the figures above are from the final report: 1,742 AI calls in total over all runs.
+- Backup bank: the 503 kept questions (en 162, zh 122, ms 120, ta 99) are loaded as fallback questions (`scripts/seed_backup.py`), used only when live generation is slow.
+
+Reproduce: `.\.venv\Scripts\python.exe -m scripts.import_adaption_dataset` (resumable), then `.\.venv\Scripts\python.exe -m scripts.import_adaption_dataset --fix-domains` for the domain recovery, then `.\.venv\Scripts\python.exe -m scripts.seed_backup`.
+
+### Independent quality score (Adaption Custom Evals)
+
+Source: `data/eval/quality_report.json`. We sampled 80 questions (seed 7): 40 hand-written and 40 Adaption-imported, 10 per language (en, zh, ms, ta) in each group. Adaption Custom Evals scored them against one combined 6-criterion rubric: correct answer, one clearly best option, simple language, accurate explanation, safe fictional content, natural wording.
+
+- Score on our rows: **8.32 / 10** (one mean over all 80 rows, for the original rows before any Adaption rewrite).
+- Not available yet: per-criterion scores and per-group or per-language scores. Launching those evals hit an Adaption rate limit (HTTP 429, retry after about 2,900 s; only one custom eval can run at a time). Per-split scores would also need one adapted dataset per split (about 1 credit each). Resume with `.\.venv\Scripts\python.exe -m scripts.eval_adaption_quality run`.
+- Cost: about 1 credit. The score is an AI judgement, not a human review, and does not replace the manual spot-check below.
 
 ### Manual spot-check
 
@@ -103,22 +118,41 @@ One imported question we noticed while checking the sample command (not a system
 
 ## 3. Tests built from real advisories
 
-**TO FILL. Not measured yet.** The feature works in tests (`tests/test_trending.py`), but we have not measured how good the questions are. How: generate 20 trending questions (start a test in a category that has a recent advisory, or use `/admin/generate`), and for each judge: does the message follow the trick of the advisory, and is the answer key right?
+Source: `data/eval/trending_report.json`. Reproduce: `.\.venv\Scripts\python.exe -m scripts.eval_trending`.
 
-| Questions read | Follow the advisory's trick | Answer key right | Notes |
-|---|---|---|---|
-| TO FILL | | | |
+**Caveat: the live advisories table was empty, so this run used 5 synthetic, hand-written advisories (not real ones). The "follows the trick" judgement was made by the check model, not by a human.**
+
+| Runs | Approved by code rules and checker | Follow the advisory's trick (AI-judged) | Validation errors | Answer key right (human) |
+|---|---|---|---|---|
+| 10 | 10 (100%) | 10 of 10 | 0 | not checked |
+
+Example pairs (advisory, then the message generated from it; the judge said each follows the advisory):
+
+1. "Fake parcel redelivery fee SMS": `QuickBox: Your parcel is awaiting delivery. Pay $5 now to release at https://quickb0x-delivery.example to avoid return. Reply STOP to cancel.`
+2. "Fake parcel redelivery fee SMS": `SwiftParcel: Your parcel is awaiting delivery. Pay SGD 5 fee at http://swiftparcel-delivery.example to release.`
+3. "Fake bank officer message about unauthorised transfer": an email from `support@maplesavings.example` saying "I am a staff member of Maple Savings. We have seen an unauthorised transfer. Please move the funds to a safe Maple Savings account."
+
+What this does not show: 10 runs is a small sample, the advisories were written by us, and the judge is an AI. We have not tested questions built from real scamshield.gov.sg advisories, and no human has read these 10 for answer-key errors.
 
 ## 4. "Is this a scam?" checker
 
-**TO FILL. Not measured yet.** The page works and is tested with a fake model (`tests/test_check.py`), but we have not measured how often the real model is right. How: collect 20 or more messages whose status you know for certain (real scam examples from `scamshield.gov.sg` advisories, and genuine messages from your own phone with personal details removed), paste each into `/check`, and record the verdict. "Unsure" is not wrong, but count it separately. Do not use this table to claim accuracy beyond the sample.
+Source: `data/eval/check_report.json` (with `check_set.jsonl` and `check_results.jsonl`). Reproduce: `.\.venv\Scripts\python.exe -m scripts.eval_check`.
+
+Set: 118 fictional messages (92 scam, 26 genuine) made with Adaption Invent, so the labels are AI-invented (cost about 12 credits). Model: `qwen-SEA-LION-v5-397b-a17b-plus`, with read-only advisory grounding. All 118 got an answer, with 0 errors (3 failed calls were retried).
 
 | Message type | Messages | Said scam | Said legit | Said unsure |
 |---|---|---|---|---|
-| Known scams | TO FILL | | | |
-| Known genuine | TO FILL | | | |
+| Labelled scam | 92 | 92 (100%) | 0 | 0 |
+| Labelled genuine | 26 | 7 (27%, false alarms) | 7 (27%, correct) | 12 (46%) |
 
-Remember: a verdict of "legit" on a real scam is the worst outcome. List any such cases.
+- Unsafe misses (a scam called legit): **0 of 92**.
+- Genuine messages called legit: 7 of 26 (27%). Called scam: 7 of 26 (27%). Unsure: 12 of 26 (46%). Over all 118 rows, 12 (10.2%) were unsure.
+- Link check: it caught 60% of the 70 scam rows that had risky links.
+- The checker is deliberately cautious: it prefers "scam" or "unsure" to "legit". That protects against missed scams but means genuine messages are often flagged or left unsure.
+
+Caveats: labels and messages are AI-invented with fictional brands, so they are probably easier and tidier than real scam messages; English only; only 26 genuine messages, so the genuine percentages move a lot with one message. The 100% scam recall should not be read as real-world accuracy.
+
+Bug found and fixed by this evaluation: replies on genuine messages came back empty because the model's reasoning used the whole 1,200-token output cap. Fixed with `max_tokens` 6000 and `reasoning_effort` low; there is a regression test in `tests/test_check.py`.
 
 ## 5. Speed
 
@@ -142,6 +176,15 @@ Run on the final code:
 - `npm test` (`node --test`): **64 passed**.
 
 They cover the code rules (including the 2 Scam / 2 Legitimate split), grading, answer hiding, certificate issue and verification, the call simulator's number masking, translations (every key in all 4 languages), trending slots and source-after-answer, the scam checker (reply validation, link and phone removal, invented advisory links dropped, nothing written to the database, upload limits), the Adaption import, and the advisory board. AI calls in tests use fake models, so results do not depend on an API. These tests check behaviour, not whether the AI's content is right; that is what sections 1 to 4 are for.
+
+## 8. Reproduce the measurements
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.eval_check                          # section 4
+.\.venv\Scripts\python.exe -m scripts.eval_trending                       # section 3
+.\.venv\Scripts\python.exe -m scripts.eval_adaption_quality run           # Custom Evals score (resumable)
+.\.venv\Scripts\python.exe -m scripts.import_adaption_dataset --fix-domains   # domain recovery
+```
 
 ## 7. Ready-to-use 5-question pre-test
 

@@ -1,0 +1,20 @@
+{
+  "ran": true,
+  "overall_score_before_hand_and_adaption_rows": 8.32,
+  "criteria_score_before": {},
+  "criteria_mean": null,
+  "splits": {},
+  "credits": {
+    "adapt_estimate": 1,
+    "adapt_credits_used": 1,
+    "custom_eval_credits": "not itemised by API; no charge visible"
+  },
+  "notes": [
+    "Custom Evals require an adapted dataset; one eval returns a single 0-10 mean over the whole dataset (score_before = our original rows, score_after = Adaption's rewrite).",
+    "Per-criterion and per-group/per-language evals NOT run: API returned 429 'Rate limit exceeded for launch requests', retry after ~2900s, and only one custom eval may run at a time (409).",
+    "Re-run `python -m scripts.eval_adaption_quality run` after the limit clears; it resumes and fills criteria. Per-split scores would need one adapted dataset per split (~1 credit each).",
+    "Sample: 80 rows = 10 per language (en, zh, ms, ta) x hand-written / Adaption-imported; seed 7."
+  ],
+  "sample_size": 80,
+  "dataset_id": "78668c15-c0d9-484a-bfcf-952d74c7f56f"
+}
