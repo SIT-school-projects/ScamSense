@@ -430,6 +430,7 @@
 .activity-card__icon--messages { color: var(--dash-green-dot); background: var(--dash-green); }
 .activity-card__icon--social { color: var(--dash-pink-dot); background: var(--dash-pink); }
 .activity-card__icon--mail { color: var(--dash-orange-dot); background: var(--dash-orange); }
+.activity-card__icon--phone { color: var(--dash-purple-dot); background: var(--dash-purple); }
 .activity-card__icon--plain { color: var(--dash-purple-dot); background: var(--dash-purple); }
 .activity-card__tag {
   padding: 0.1rem 0.65rem;

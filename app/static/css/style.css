@@ -1859,3 +1859,52 @@ button.call-btn--listening[aria-pressed="true"] .call-btn__icon { color: #ffffff
     z-index: 2;
   }
 }
+
+/* =====================================================================
+   Phone lesson as a phone app (added 9 Dec)
+   The phone training page uses the app shell's "phone" kind: a call log
+   (Coach, Examples and Quiz as recent calls with a handset mark) and a
+   call-screen header in the same dark navy as the call simulator. Caller
+   lines are transcript cards with a call-blue edge; your questions and
+   answers are green, like the answer button.
+   White on #1f2a4d ~14:1; white on #137333 ~6.2:1; --text on --in-bg
+   ~15:1 light, ~12:1 dark. The contrast theme keeps its black and white.
+   ===================================================================== */
+.app--phone {
+  --in-bg: light-dark(#eef1f8, #262b3a);
+  --in-fg: var(--text);
+  --out-bg: #137333;
+  --out-fg: #ffffff;
+  --row-bg: light-dark(#ffffff, #1b1e27);
+  --pane-bg: light-dark(#f6f7fb, #20232d);
+}
+.app--phone .app__header {
+  color: #ffffff;
+  background:
+    radial-gradient(120% 160% at 50% 0%, #3b4a7a 0%, transparent 70%),
+    linear-gradient(180deg, #1f2a4d 0%, #16203d 100%);
+  border-bottom-color: transparent;
+}
+.app--phone .app__header .app__title,
+.app--phone .app__header .app__back { color: #ffffff; }
+.app--phone .app__avatar { color: #ffffff; background: linear-gradient(145deg, #6c7bd6, #3c4aa0); }
+.app--phone .app__header .app__avatar { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.18); }
+
+/* Call log rows: a green handset before the preview, like a recent call. */
+.app--phone .app__preview::before {
+  content: "\260E\FE0E";
+  content: "\260E\FE0E" / "";
+  margin-right: 0.35em;
+  color: light-dark(#137333, #81c995);
+  font-weight: 700;
+}
+
+/* Caller lines read like a call transcript. */
+.app--phone .bubble--in { border-left: 4px solid #3c4aa0; border-radius: 6px 14px 14px 6px; }
+.app--phone .bubble--out { border-radius: 14px 14px 4px 14px; }
+
+[data-theme="contrast"] .app.app--phone .app__header { color: #ffffff; background: #000000; }
+[data-theme="contrast"] .app.app--phone .app__avatar { color: #ffffff; background: #000000; border: 2px solid #ffffff; box-shadow: none; }
+[data-theme="contrast"] .app.app--phone .app__list .app__avatar { color: #000000; background: #ffffff; border-color: #000000; }
+[data-theme="contrast"] .app.app--phone .app__preview::before { color: #000000; }
+[data-theme="contrast"] .app.app--phone .bubble--in { border-left: 4px solid #000000; }

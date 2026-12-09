@@ -29,6 +29,35 @@ const onUnauthorized = () => location.assign(loginUrl(location.pathname));
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition || null;
 const synth = window.speechSynthesis || null;
 
+// Ringtone while the phone rings (app/static/audio). Browsers may block sound that
+// starts without a click; the call still works silently if they do.
+const RINGTONE_URL = "/static/audio/cyberpunk-2077-phone-call.mp3";
+let ringtone = null;
+
+function startRingtone() {
+  if (typeof Audio !== "function") return;
+  try {
+    ringtone = new Audio(RINGTONE_URL);
+    ringtone.loop = true;
+    ringtone.volume = 0.7;
+    const playing = ringtone.play();
+    if (playing && typeof playing.catch === "function") playing.catch(() => {});
+  } catch {
+    ringtone = null;
+  }
+}
+
+function stopRingtone() {
+  if (!ringtone) return;
+  try {
+    ringtone.pause();
+    ringtone.currentTime = 0;
+  } catch {
+    // nothing to stop
+  }
+  ringtone = null;
+}
+
 function guard(event) {
   event.preventDefault();
   event.returnValue = "";
@@ -174,7 +203,13 @@ function ring(call) {
   phone.state.classList.add("call-phone__state--ringing");
   phone.state.textContent = t("call.incoming");
   const answer = roundButton(t("call.answer"), ICON.phone, "answer");
-  phone.controls.appendChild(answer.button);
+  const silence = roundButton(t("call.silence"), ICON.speakerOff, "mute");
+  silence.button.addEventListener("click", () => {
+    stopRingtone();
+    silence.button.disabled = true;
+    answer.button.focus();
+  }, { once: true });
+  phone.controls.append(silence.button, answer.button);
 
   const side = buildSide(t("call.transcript"));
   side.body.append(
@@ -184,7 +219,11 @@ function ring(call) {
   layout(phone, side);
   answer.button.focus();
   announce(t("call.incoming_from", { name: call.caller_id }));
-  answer.button.addEventListener("click", () => inCall(call), { once: true });
+  startRingtone();
+  answer.button.addEventListener("click", () => {
+    stopRingtone();
+    inCall(call);
+  }, { once: true });
 }
 
 function inCall(call) {
@@ -484,5 +523,6 @@ async function debrief(r, call, duration) {
 
 if (startButton && startMessage && root) {
   startButton.addEventListener("click", start);
+  window.addEventListener("pagehide", stopRingtone);
   if (synth) synth.getVoices(); // some browsers load voices lazily
 }

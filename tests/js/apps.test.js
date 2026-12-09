@@ -5,7 +5,7 @@ import { APP_KINDS, appKind, handleOf, initialOf, optionText, parseOption, parag
 import { setCatalog } from "../../app/static/js/lib/i18n.js";
 import { forAll, string, oneOf, int, arrayOf } from "./prop.js";
 
-const KEYS = ["sms", "social_media", "email"];
+const KEYS = ["sms", "social_media", "email", "phone"];
 
 // Merged catalog of one language: app/locales/<lang>.json plus app/locales/<lang>/*.json.
 function catalogOf(lang) {
@@ -23,10 +23,11 @@ test("appKind maps the three category keys", () => {
   assert.equal(appKind("sms"), "messages");
   assert.equal(appKind("social_media"), "social");
   assert.equal(appKind("email"), "mail");
+  assert.equal(appKind("phone"), "phone");
 });
 
 test("appKind gives plain for unknown and inherited keys", () => {
-  assert.equal(appKind("phone"), "plain");
+  assert.equal(appKind("links"), "plain");
   assert.equal(appKind(null), "plain");
   assert.equal(appKind(undefined), "plain");
   assert.equal(appKind("toString"), "plain");

@@ -4,9 +4,9 @@
 import { t } from "./i18n.js";
 
 /** Every app kind the shell can draw. */
-export const APP_KINDS = ["messages", "social", "mail", "plain"];
+export const APP_KINDS = ["messages", "social", "mail", "phone", "plain"];
 
-const BY_CATEGORY = { sms: "messages", social_media: "social", email: "mail" };
+const BY_CATEGORY = { sms: "messages", social_media: "social", email: "mail", phone: "phone" };
 
 /**
  * App kind for a category key. Unknown values (including null/undefined) give "plain".

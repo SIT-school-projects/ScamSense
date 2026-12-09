@@ -82,5 +82,6 @@
   "call.back_to_call": "Back to call",
   "call.mic": "Speak",
   "call.decide_prompt": "Was this call a scam or real? Your answer ends the call.",
-  "call.side_waiting": "Answer the call to start. What you and the caller say will appear here."
+  "call.side_waiting": "Answer the call to start. What you and the caller say will appear here.",
+  "call.silence": "Silence"
 }
