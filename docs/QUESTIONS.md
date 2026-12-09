@@ -130,6 +130,21 @@ Changes made on top of the spec section 8 starting prompt:
 | 8 Dec | 0 (status change only) | +6 | After raising the limits to SMS 250 / Social Media 400 / Email 600: marked 6 of the earlier rejected questions approved again (ids 2, 6, 11, 16, 22, 29). They fit the new limits and have at most 2 red flags. Id 23 also fits but stays rejected because a wrong answer mentions "Dear customer", which isn't in the message. Pool now SMS 13 (8 scam, 5 legit), Social Media 12 (6, 6), Email 7 (4, 3) |
 | 8 Dec | 30 (dry run, 10 per category, 3 workers, 5 keys) | 28 | After change 7. Social Media 10/10, SMS 9/10 (1 generator error), Email 9/10 (1 checker rejection: it called a legit HR email's "Dear Employee" greeting a phishing sign). About 93% approved overall, was about 70%; checker agreed 29/30. No code-rule failures. Small sample, so recheck on the next real run |
 
+## Adaptive questions (built 9 Dec)
+
+First recorded as roadmap only, then approved and built the same night with plain code (no extra AI call: picking the flags is counting, so an AI would only add delay, cost and risk). `spec.md` section 2 item 16 and section 8 step 7 were updated first: the spec used to say "show more of the category the user is weakest at", but each test is already one category, so this works per red flag instead. Tests: `tests/test_adaptive.py`.
+
+| Setting | Decision |
+|---|---|
+| What adapts | The red flags in scam questions only. Difficulty stays random |
+| Weak flags | At test start, this learner's miss rate per red flag over all their answered scam questions with `flag_tags` (same calculation as `admin._red_flag_misses`, for one user). Flags missed at least once, highest miss rate first |
+| Slots | Weak flags take up to 2 of the 3 scam slots (`config.ADAPTIVE_SLOTS_PER_TEST`), one flag per slot, most-missed first (`live_test.plan_adaptive`). Advisory-based slots (`plan_trending`) only fill the scam slots left over. A recipe with a weak flag tests only that flag |
+| No history | First attempt, or no missed flags: the test is planned exactly as today |
+| Learner sees | Nothing extra: the quiz adapts silently, so no new translations are needed |
+| Code | `live_test.weak_flags` and `plan_adaptive`, called from `start_filling`; `generator.build_recipe` and `pipeline.run_pipeline` take a `red_flags` argument. The miss calculation moved from `admin._red_flag_misses` to `app/ai/flag_stats.py` so the dashboard and tests share it. The generator prompt, validators and checker are unchanged |
+| Not covered | Misses on genuine messages (no red flags to target); backup-bank fallbacks keep their own tags; history is not reset when a certificate expires |
+| Open | Not yet measured with the real AI: does a question built around a weak flag really test that flag? Same check as `scripts/eval_trending.py` |
+
 ## Open issues
 - [ ] Phone lesson (`app/content/training/phone.json`) written by A from spec section 9; C to review and check against official guidance.
 - [ ] Try the call page by voice in Chrome and Edge on a laptop and a phone, and by typing in Firefox/Safari. The automated tests cover the API only.

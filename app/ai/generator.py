@@ -117,7 +117,10 @@ class GenerationError(RuntimeError):
 
 
 def build_recipe(category: str | None = None, difficulty: str | None = None, kind: str | None = None,
-                 lang: str = "en", advisory_id: int | None = None, advisory_hint: str | None = None) -> dict:
+                 lang: str = "en", advisory_id: int | None = None, advisory_hint: str | None = None,
+                 red_flags: list[str] | None = None) -> dict:
+    """`red_flags`: for a scam that doesn't follow an advisory, use these (from RED_FLAGS, at most 2)
+    instead of random ones; live tests pass the learner's most-missed flag (adaptive questions, 9 Dec)."""
     category = category or random.choice(config.MCQ_CATEGORIES)
     if category not in SUBTYPES:
         raise ValueError(f"No recipes for category {category!r}")
@@ -130,6 +133,7 @@ def build_recipe(category: str | None = None, difficulty: str | None = None, kin
         groups = [brand_group_for(advisory_hint)] or groups
     brand_name, official_domain = random.choice(BRANDS[random.choice(groups)])
     traits = RED_FLAGS if kind == "scam" else SAFE_TRAITS
+    chosen = [f for f in (red_flags or []) if f in RED_FLAGS][:2] if kind == "scam" and not trending else []
     return {
         "category": category,
         "kind": kind,
@@ -139,7 +143,7 @@ def build_recipe(category: str | None = None, difficulty: str | None = None, kin
         "official_domain": official_domain,
         # 1-2 per question (8 Dec). A question that follows a real scam uses that scam's own red flags.
         "red_flags": (advisory_red_flags(advisory_hint) if trending else None)
-                     or random.sample(traits, random.randint(1, 2)),
+                     or chosen or random.sample(traits, random.randint(1, 2)),
         "persona": random.choice(PERSONAS),
         "lang": lang,
         "advisory_id": advisory_id if trending else None,

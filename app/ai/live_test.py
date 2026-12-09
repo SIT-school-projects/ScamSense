@@ -8,6 +8,10 @@ SLOT_TIMEOUT_SECONDS or MAX_PASSES failed passes takes a question from the hand-
 backup bank instead (`fill_from_pool`; decided 8 Dec: backup bank only, not the AI pool).
 Without any LLM key the routes fill every slot from the backup bank at once.
 
+Before the threads start, up to 2 scam slots get one of the learner's most-missed red flags
+(`plan_adaptive`, 9 Dec), then up to 2 of the scam slots left over follow a real advisory
+(`plan_trending`).
+
 Slots are written under a row lock on the attempt, because 5 threads update the same row.
 """
 import logging
@@ -20,7 +24,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
 from app import config
-from app.ai import generator, pipeline, validators
+from app.ai import flag_stats, generator, pipeline, validators
 from app.db import Advisory, Question, TestAttempt, UserQuestionSeen, utcnow
 
 log = logging.getLogger(__name__)
@@ -67,6 +71,21 @@ def plan_trending(db: Session, category: str, kinds: list[str]) -> dict[int, int
     return dict(zip(random.sample(scam_slots, n), (r.id for r in rows[:n])))
 
 
+def weak_flags(db: Session, user_id: int) -> list[str]:
+    """Red flags this learner has missed at least once in earlier tests (any category), highest
+    miss rate first. Only flags from the fixed list, so a recipe can use them. No network."""
+    return [r["flag"] for r in flag_stats.red_flag_misses(db, [user_id])
+            if r["missed"] > 0 and r["flag"] in generator.RED_FLAGS]
+
+
+def plan_adaptive(kinds: list[str], weak: list[str]) -> dict[int, str]:
+    """Which scam slots practise a weak red flag: {slot: flag}. One flag per slot, the most-missed
+    first, at most ADAPTIVE_SLOTS_PER_TEST slots. Empty when the learner has missed nothing (9 Dec)."""
+    scam_slots = [i for i, k in enumerate(kinds) if k == "scam"]
+    n = min(max(config.ADAPTIVE_SLOTS_PER_TEST, 0), len(scam_slots), len(weak))
+    return dict(zip(random.sample(scam_slots, n), weak[:n]))
+
+
 def _hint_for(session_factory: sessionmaker, advisory_id: int | None) -> str | None:
     if advisory_id is None:
         return None
@@ -77,19 +96,32 @@ def _hint_for(session_factory: sessionmaker, advisory_id: int | None) -> str | N
 
 
 def start_filling(session_factory: sessionmaker, attempt_id: int, kinds: list[str]) -> None:
-    """Start one background thread per slot. Returns at once. Up to 2 scam slots follow a real
-    advisory (see plan_trending); a failure there just means normal slots."""
+    """Start one background thread per slot. Returns at once. First, up to 2 scam slots practise
+    the learner's most-missed red flags (plan_adaptive); then up to 2 of the scam slots left over
+    follow a real advisory (plan_trending). A failure in either just means normal slots."""
+    adaptive: dict[int, str] = {}
     trending: dict[int, int] = {}
     try:
         with session_factory() as db:
             attempt = db.get(TestAttempt, attempt_id)
             if attempt is not None:
-                trending = plan_trending(db, attempt.category, kinds)
+                adaptive = plan_adaptive(kinds, weak_flags(db, attempt.user_id))
+    except Exception:
+        log.exception("could not plan adaptive slots for attempt %s", attempt_id)
+    try:
+        with session_factory() as db:
+            attempt = db.get(TestAttempt, attempt_id)
+            if attempt is not None:
+                # Adaptive slots are taken, so advisories only see the other scam slots.
+                left = ["taken" if i in adaptive else k for i, k in enumerate(kinds)]
+                trending = plan_trending(db, attempt.category, left)
     except Exception:
         log.exception("could not plan trending slots for attempt %s", attempt_id)
     for slot, kind in enumerate(kinds):
         if slot in trending:
             _spawn(_fill_slot, session_factory, attempt_id, slot, kind, trending[slot])
+        elif slot in adaptive:
+            _spawn(_fill_slot, session_factory, attempt_id, slot, kind, None, [adaptive[slot]])
         else:
             _spawn(_fill_slot, session_factory, attempt_id, slot, kind)
 
@@ -100,12 +132,14 @@ def _spawn(fn, *args) -> None:
 
 
 def _fill_slot(session_factory: sessionmaker, attempt_id: int, slot: int, kind: str,
-               advisory_id: int | None = None) -> None:
+               advisory_id: int | None = None, red_flags: list[str] | None = None) -> None:
     try:
         hint = _hint_for(session_factory, advisory_id)
         if hint is None:
             advisory_id = None
         extra = {"advisory_id": advisory_id, "advisory_hint": hint} if hint else {}
+        if red_flags:
+            extra["red_flags"] = red_flags
         deadline = None
         for _ in range(MAX_PASSES):
             if deadline is not None and time.monotonic() >= deadline:

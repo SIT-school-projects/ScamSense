@@ -50,6 +50,9 @@ LEGIT_PER_TEST = 2
 # stored advisory no older than 30 days.
 TRENDING_SLOTS_PER_TEST = 2
 TRENDING_MAX_AGE_DAYS = 30
+# Adaptive questions (9 Dec): up to 2 scam slots per test practise the learner's most-missed red flags.
+# They are planned before the advisory slots, which only use the scam slots left over.
+ADAPTIVE_SLOTS_PER_TEST = 2
 PASS_MARK = 4
 
 

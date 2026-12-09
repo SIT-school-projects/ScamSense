@@ -24,7 +24,7 @@ What we would do after the hackathon, roughly in order.
 
 ## Learning
 
-- **Adaptive difficulty:** give more questions on the red flags a learner keeps missing. The data is already recorded per red flag.
+- **Adaptive questions (built 9 Dec):** up to 2 of the 3 scam questions per test already practise the learner's most-missed red flags (`docs/QUESTIONS.md`). Next: measure with the real AI whether those questions really test the targeted flag, also target learners who wrongly call genuine messages scams, and consider adapting difficulty.
 - **Several calls per Phone test**, so a guess no longer passes half the time.
 - **Spoken lessons** for learners who find reading hard.
 

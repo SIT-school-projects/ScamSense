@@ -107,6 +107,10 @@ When a test starts, the server plans 3 scam + 2 legitimate slots in random order
 
 Measured locally with 5 keys: first question ready in 5–6 s, all 5 in 6–10 s (English, 8 Dec; not re-measured since trending slots and other languages were added).
 
+#### Adaptive questions
+
+Before any slot starts, `live_test.weak_flags()` lists the red flags this learner has answered wrongly before, in any category, highest miss rate first (`app/ai/flag_stats.py`, the same calculation as the admin dashboard's "most-missed red flags"). `plan_adaptive()` gives up to 2 scam slots (`ADAPTIVE_SLOTS_PER_TEST`) one weak flag each, and the recipe uses that flag instead of random ones. Advisory-based slots are planned afterwards, on the scam slots left over. A learner with no misses gets a normal test. This is plain code with no extra AI call, and the learner is not told.
+
 #### Tests built from real advisories ("trending")
 
 Before the slots start, `live_test.plan_trending()` picks up to 2 scam slots (`TRENDING_SLOTS_PER_TEST`) and gives each a stored advisory of the same category, published within the last 30 days (`TRENDING_MAX_AGE_DAYS`), newest first, none used twice. It reads only the database, so it needs no network.

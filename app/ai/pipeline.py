@@ -36,10 +36,12 @@ def shuffle_options(question: dict) -> None:
 
 def run_pipeline(category: str | None = None, difficulty: str | None = None,
                  existing_texts: list[str] | None = None, kind: str | None = None,
-                 lang: str = "en", advisory_id: int | None = None, advisory_hint: str | None = None) -> dict:
+                 lang: str = "en", advisory_id: int | None = None, advisory_hint: str | None = None,
+                 red_flags: list[str] | None = None) -> dict:
     """`existing_texts` should hold only questions in the same language (the duplicate rule).
-    `advisory_id` / `advisory_hint`: follow the trick of a real advisory (scam questions only)."""
-    recipe = generator.build_recipe(category, difficulty, kind, lang, advisory_id, advisory_hint)
+    `advisory_id` / `advisory_hint`: follow the trick of a real advisory (scam questions only).
+    `red_flags`: use these red flags instead of random ones (scam questions only; adaptive questions)."""
+    recipe = generator.build_recipe(category, difficulty, kind, lang, advisory_id, advisory_hint, red_flags=red_flags)
     trace = {
         "mock": False,
         "recipe": recipe,

@@ -43,6 +43,8 @@ The main choices we made during HackRift 2026 (7–10 Dec), why we made them, an
 
 **Scam Advisory Board (9 Dec).** Learners can read current official warnings, explained simply. To avoid spreading made-up or unsafe content, the search is limited to official Singapore sites, each item links to its source, and stray links and phone numbers are removed. An item is kept only if its link was really returned by the search, so the model cannot invent a source.
 
+**Questions adapt to the red flags a learner misses (9 Dec).** A learner who keeps missing "lookalike domain" should practise it more, not get another random mix. When a test starts, up to 2 of the 3 scam questions are built around the red flags this learner has answered wrongly before, in any category, most-missed first. We chose red flags rather than difficulty because each question is already tagged with its red flags, so this needs no new data. Picking the flags is plain counting, so it runs in code with no extra AI call; the questions are then written and checked as usual, by Adaption's SEA-LION models in Chinese, Malay and Tamil. These slots come before advisory-based ones, because a learner's own gaps matter more to them than this week's news. The learner is not told why a question was chosen, so nothing new needs translating. Cost: none extra. Not covered: misses on genuine messages, which have no red flag to target.
+
 **Tests built from real advisories.** Scams change weekly, and a fixed question bank goes out of date. Up to 2 of the 3 scam questions in a test now copy the trick of a stored advisory from the last 30 days, in the same category. Only the trick is copied; brand, links and numbers stay fictional, and the same code rules and checker apply. We limited it to 2 slots so most of a test stays on the basics, and to scam slots because a legitimate message has no real counterpart. Without a matching advisory, a slot is normal.
 
 **The advisory source is shown only after the learner answers.** A real source next to the message would give away that it is a scam. After answering, the learner sees the site, date and a link, which shows "this really happened" and lets them read the official warning.
@@ -85,7 +87,7 @@ The main choices we made during HackRift 2026 (7–10 Dec), why we made them, an
 | Storing checked messages to improve the scam checker | Deliberate: privacy first (see above) |
 | Reading QR codes in screenshots | `/check` reads text in an image but does not decode QR codes |
 | Native-speaker review of translations and imported questions | Not done in 3 days; listed in `docs/NEXT_STEPS.md` |
-| Adaptive difficulty | Needs more learner data than we could collect in 3 days |
+| Adaptive difficulty (easy/medium/hard) | Needs more learner data than we could collect in 3 days. Adaptive red flags were built instead (see above) |
 | Mobile app, SSO, payments, real SMS/email integration | Out of scope for a hackathon prototype; the website works on phones (mobile layout and a quiz loader were added on 9 Dec) |
 | Timer on tests | Kept simple: no timer |
 
