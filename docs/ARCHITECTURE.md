@@ -16,11 +16,11 @@ flowchart LR
         CS[Call simulator<br/>in-memory calls]
         SC[Scam checker<br/>app/ai/scan.py<br/>stores nothing]
         LC[Link and phone checks<br/>app/ai/linkcheck.py<br/>string analysis only]
-        AB[Advisory refresh<br/>background, every 12 h]
+        AB[Advisory refresh<br/>built, inactive: web search disabled<br/>board filled by scripts/add_advisory.py]
     end
     DB[(Postgres<br/>Neon)]
     G[Groq<br/>English generator + checker]
-    A[Adaption SEA-LION<br/>zh / ms / ta, web search,<br/>vision model for /check]
+    A[Adaption SEA-LION<br/>zh / ms / ta, advisory summaries,<br/>vision model for /check]
     DS[Adaption dataset<br/>imported offline into<br/>data/backup_questions_adaption*.json]
     P -- JSON API / pages --> R
     R --> LT --> AI
@@ -35,13 +35,13 @@ flowchart LR
     AI --> G
     AI --> A
     SC --> A
-    LC -. official-alert search about the domain .-> A
+    LC -. official-alert search (inactive, web search disabled) .-> A
     AB --> A
     A -. fallback on failure .-> G
     DS -. seed_backup.py .-> DB
 ```
 
-The fallback arrow applies to the question pipeline and the phone call (zh / ms / ta text). The scam checker and the advisory board call Adaption only; if it fails they show an error or the stored advisories. `linkcheck.py` never contacts a submitted link: its only network call is an Adaption search about the domain, and if that fails the check simply has no official-alert finding.
+The fallback arrow applies to the question pipeline and the phone call (zh / ms / ta text). The scam checker and the advisory board call Adaption only; if it fails they show an error or the stored advisories. `linkcheck.py` never contacts a submitted link: its only network call would be an Adaption web search about the domain. That search is currently inactive (web search is disabled on our Adaption account), so checks have no official-alert finding and are static only.
 
 | Layer | Choice |
 |---|---|
@@ -49,7 +49,7 @@ The fallback arrow applies to the question pipeline and the phone call (zh / ms 
 | Frontend | Jinja templates + plain HTML, CSS and JavaScript modules (no framework, no build step) |
 | Database | Postgres: Neon free tier in production, Postgres 16 in Docker for local development and tests |
 | Auth | Email + password (argon2 hashes), signed session cookie (httpOnly, Secure in production, 7 days), rate limits with `slowapi` |
-| AI | Groq for English (generator `openai/gpt-oss-120b`, checker `qwen/qwen3.8-27b`). Adaption: SEA-LION models for Chinese, Malay and Tamil text (`qwen-SEA-LION-v5-397b-a17b-plus` writes, `nemotron-SEA-LION-v4.8-120b-a12b` checks), the same v5 model with web search for the advisory board and with image input for `/check`, and the "Invent" dataset used as backup questions |
+| AI | Groq for English (generator `openai/gpt-oss-120b`, checker `qwen/qwen3.8-27b`). Adaption: SEA-LION models for Chinese, Malay and Tamil text (`qwen-SEA-LION-v5-397b-a17b-plus` writes, `nemotron-SEA-LION-v4.8-120b-a12b` checks), the same v5 model for advisory summaries and translations (web search for automatic refresh is built but disabled on our account) and with image input for `/check`, and the "Invent" dataset used as backup questions |
 | Certificates | `reportlab` PDF with a `qrcode` QR code to the public verify page |
 | Hosting | Render free web service (`render.yaml`) |
 
@@ -68,7 +68,7 @@ The fallback arrow applies to the question pipeline and the phone call (zh / ms 
 | `data/backup_questions*.json` | Hand-written fallback questions, 10 per category per language (SMS, Social Media, Email) |
 | `data/backup_questions_adaption*.json` | 503 more fallback questions from the Adaption dataset (en 162, zh 122, ms 120, ta 99), kept only after our own checks. With the 30 hand-written questions per language, the backup bank holds en 192, zh 152, ms 150, ta 129 |
 | `data/adaption/` | Import inputs and outputs: `raw.jsonl`, `progress.jsonl` (resume cache), `import_report.json` (counts, drop reasons, checker agreement) |
-| `scripts/` | Seeding (admin, backup banks incl. the Adaption set, demo org via `seed_demo_org.py`), AI pool generation, `import_adaption_dataset.py` (`--fix-domains` recovers rows that had a wrong domain), spot-check sampling (`review_sample.py`), advisory refresh |
+| `scripts/` | Seeding (admin, backup banks incl. the Adaption set, demo org via `seed_demo_org.py`), AI pool generation, `import_adaption_dataset.py` (`--fix-domains` recovers rows that had a wrong domain), spot-check sampling (`review_sample.py`), advisory refresh (waits for web search), `add_advisory.py` (curated advisories) |
 | `scripts/eval_*.py`, `data/eval/` | Repeatable evaluations: `eval_check.py` (`/check` on 118 labelled messages), `eval_trending.py` (questions built from advisories), `eval_adaption_quality.py` (Adaption Custom Evals). Results are saved in `data/eval/*.json`; see `docs/EVIDENCE.md` |
 | `tests/` | 845 pytest tests (API, every page rendering in `test_pages_render_all.py`, validators, trending, checker, `test_linkcheck.py`, eval scripts, dataset import, AI with fake models) and 186 `node --test` tests in `tests/js/` for page logic. `pages_smoke.test.js` runs every page script against `fake_dom.js` and `fake_api.js` |
 
@@ -150,12 +150,12 @@ All AI text goes through `llm.complete()`. Callers wrap the call in `llm.languag
 |---|---|
 | English questions, checker, phone caller | Groq (generator `openai/gpt-oss-120b`, checker `qwen/qwen3.8-27b`), keys rotated |
 | Chinese, Malay, Tamil questions, checker, phone caller | Adaption SEA-LION (v5 writes, nemotron v4.8 checks). If Adaption fails and a Groq key exists, the call goes to Groq |
-| Scam Advisory Board | Adaption, `web_search` limited to government domains (`adaption_complete()` for the translations) |
+| Scam Advisory Board | Adaption SEA-LION chat for summaries and translations of curated advisories (`scripts/add_advisory.py`). `web_search` limited to government domains is built but disabled on our account |
 | "Is this a scam?" | Adaption v5 with image input (`scan.py`, own call, no Groq fallback) |
 
 ### Scam Advisory Board
 
-`/advisories` shows the latest 12 scam advisories from official Singapore sites, explained simply in the learner's language. Adaption's Responses API runs a web search limited to an allowlist (`police.gov.sg`, `scamshield.gov.sg`, `scamalert.sg`, `gov.sg`, `mas.gov.sg`, `csa.gov.sg`). An advisory is kept only if its link is on that list and came back from the search, and stray links and phone numbers are removed from the text. English is stored first, then one translation call per language. When the page is opened and the data is more than 12 hours old, a background refresh starts (at most one per 30 minutes, even after a failure). `python -m scripts.refresh_advisories` runs it by hand. Stored advisories feed the trending questions and the scam checker.
+`/advisories` shows the latest 12 scam advisories from official Singapore sites, explained simply in the learner's language. **Status:** Adaption's hosted `web_search` is disabled on our account, so the board is curated: `scripts/add_advisory.py` takes a real official URL (allowlisted domains only) and its real published date, reads the page, and SEA-LION (chat, no web search) writes the summary, red flags, what-to-do and zh/ms/ta translations. The automatic refresh below is built and waits for Adaption to enable web search. Adaption's Responses API runs a web search limited to an allowlist (`police.gov.sg`, `scamshield.gov.sg`, `scamalert.sg`, `gov.sg`, `mas.gov.sg`, `csa.gov.sg`). An advisory is kept only if its link is on that list and came back from the search, and stray links and phone numbers are removed from the text. English is stored first, then one translation call per language. When the page is opened and the data is more than 12 hours old, a background refresh starts (at most one per 30 minutes, even after a failure). `python -m scripts.refresh_advisories` runs it by hand. Stored advisories feed the trending questions and the scam checker.
 
 ### "Is this a scam?" checker (`/check`)
 
@@ -175,7 +175,7 @@ The model call uses `max_tokens` 6000 and `reasoning_effort` low (`scan.py`). Th
 - **Link findings.** Each link gets codes and a verdict. Danger: IP address, punycode, lookalike of a known domain, a known brand named on another domain, `@` in the address, or listed in an official alert. Warning: shortener, suspicious TLD, no HTTPS, many subdomains, long random name, or a brand named in the message that does not match the link. Info: a `gov.sg` or known brand domain. `unknown` means no red flag was found, not that the link is safe.
 - **Phone findings.** Singapore mobile, landline or toll-free, the 1799 ScamShield line, overseas (warning) or unusual. Numbers are shown with all but the last 4 digits masked. A Singapore number does not make a message safe.
 - **Defanged display.** Links are shown as `hxxps://host[.]com/path`, never as clickable links.
-- **Official-alert search.** For up to 2 unrecognised domains per check, one Adaption web search limited to official Singapore sites asks whether the domain appears in a scam alert. A result counts only if its URL is on an allowed site and its text contains the domain. Answers are cached for 6 hours. A failed search means no finding. With a screenshot, the search runs on the text the model read from the image.
+- **Official-alert search (built, inactive: web search is disabled on our account, so it is skipped and checks are static only).** For up to 2 unrecognised domains per check, one Adaption web search limited to official Singapore sites asks whether the domain appears in a scam alert. A result counts only if its URL is on an allowed site and its text contains the domain. Answers are cached for 6 hours. A failed search means no finding. With a screenshot, the search runs on the text the model read from the image.
 - **Verdict rules (`scan.apply_link_rules`).** A danger link makes the verdict `scam`. A warning link turns `legit` into `unsure`. A known-brand link never upgrades a verdict to `legit`.
 - Nothing is stored or logged.
 

@@ -11,7 +11,7 @@ See `spec.md` for the full spec (single source of truth).
 - **Phone call simulator.** The Phone Call test is one AI-played call. The learner chats, then decides if it was a scam. Fictional numbers and brands only.
 - **4 languages:** English, Chinese, Malay and Tamil (`docs/I18N.md`).
 - **Scam Advisory Board** (`/advisories`): latest scam advisories from official Singapore sites, explained simply, with a link to the original.
-- **"Is this a scam?" checker** (`/check`, no login): paste a message or upload a screenshot. Code checks the links (lookalikes, wrong-domain brands, shorteners, risky endings, IP and punycode, the `@` trick, no https, many subdomains, random labels) and phone numbers (shown masked), and never opens a link. Links are shown defanged. For a suspicious domain, an Adaption web search looks for an official alert. It also shows an "Already replied, clicked or paid?" panel. Nothing is stored or logged. It never says a message is completely safe.
+- **"Is this a scam?" checker** (`/check`, no login): paste a message or upload a screenshot. Code checks the links (lookalikes, wrong-domain brands, shorteners, risky endings, IP and punycode, the `@` trick, no https, many subdomains, random labels) and phone numbers (shown masked), and never opens a link. Links are shown defanged. A per-domain official-alert lookup (Adaption web search) is built but inactive, because web search is disabled on our Adaption account, so link checks are static only. It also shows an "Already replied, clicked or paid?" panel. Nothing is stored or logged. It never says a message is completely safe.
 - **Certificate and verify:** PDF proof of completion with a unique ID and QR code, a certificate page with a PDF-style preview and a share card, and a public verify page (English, no scripts).
 - **Organisation admin dashboard:** org code, learners, completion, pass rates, weakest category, CSV export, and the "Generate live" page.
 
@@ -67,18 +67,20 @@ The same `LLM_*` values, including all keys in `LLM_API_KEYS`, must also be set 
 ## Scam advisory board (Adaption)
 `/advisories` (public, no login) lists the latest scam advisories from official Singapore sources (police.gov.sg, scamshield.gov.sg, scamalert.sg, gov.sg, mas.gov.sg, csa.gov.sg), explained simply in the learner's language, each linking to the original. `GET /api/advisories` returns the same as JSON.
 
-How it works: `app/ai/advisories.py` calls Adaption's Responses API (`POST /api/v1/responses`) with the `web_search` tool limited to those domains and `user_location` SG. An advisory is kept only if its link is on the allowlist and was really returned by the search; stray links and phone numbers are stripped from the text. The text is then translated to zh/ms/ta and stored in the `advisories` table (newest 12 shown).
+Status (9 Dec): Adaption's hosted `web_search` tool is **disabled on our Adaption account** ("Requested tools are not available: web_search (disabled)"), so automatic refresh cannot fetch anything. The board is curated instead with real official advisories using `scripts/add_advisory.py`: you give it an official URL (allowlisted Singapore domains only) and its real published date, it reads that page, and Adaption SEA-LION (chat, no web search) writes the plain summary, red flags, what-to-do and the zh/ms/ta translations. Stored in the `advisories` table (newest 12 shown).
 
-Refresh: `python -m scripts.refresh_advisories` (manual or cron). Opening the page also starts one background refresh when the newest item is over 12 hours old. With no API key nothing is fetched and the page shows an empty state.
+Built, waiting on Adaption enabling web search: `app/ai/advisories.py` calls Adaption's Responses API (`POST /api/v1/responses`) with the `web_search` tool limited to those domains and `user_location` SG. An advisory is kept only if its link is on the allowlist and was really returned by the search; stray links and phone numbers are stripped from the text.
+
+Add an advisory: `python -m scripts.add_advisory --url <official URL> --published YYYY-MM-DD`. Automatic refresh (`python -m scripts.refresh_advisories`, and a background refresh when the newest item is over 12 hours old) is kept in the code but does nothing useful until web search is enabled; it fails safely and leaves stored advisories alone.
 
 Env vars: `ADAPTION_API_KEY` / `ADAPTION_API_KEYS` (comma-separated, one per team account) and `ADVISORY_MODEL` (default `qwen-SEA-LION-v5-397b-a17b-plus`).
 
 ### Adaption (hackathon partner)
 Adaption handles specific jobs; Groq (`LLM_*`) stays the main provider. Without an Adaption key the app still runs: Chinese/Malay/Tamil AI text falls back to Groq, the advisory board is empty, and `/check` returns "not available".
-- `ADAPTION_API_KEY` / `ADAPTION_API_KEYS`: key(s) for the SEA-LION models, the advisory web search and the screenshot checker.
+- `ADAPTION_API_KEY` / `ADAPTION_API_KEYS`: key(s) for the SEA-LION models, the curated advisory summaries/translations and the screenshot checker.
 - `ADAPTION_MODEL_GENERATE` (default `qwen-SEA-LION-v5-397b-a17b-plus`) and `ADAPTION_MODEL_CHECK` (default `nemotron-SEA-LION-v4.8-120b-a12b`): writer and checker for zh/ms/ta questions and the phone caller.
 - `ADVISORY_MODEL`: model that searches official sites. `CHECK_MODEL` (optional) overrides the model used by `/check`.
-- Adaption is used for: SEA-LION for zh/ms/ta (Groq fallback), web search (advisory board and the `/check` domain lookup), vision (`/check` screenshots), and Adaptive Data Invent + Localize (practice messages).
+- Adaption is used for: SEA-LION for zh/ms/ta (Groq fallback), SEA-LION summaries/translations for curated advisories, vision (`/check` screenshots), and Adaptive Data Invent + Localize (practice messages). Hosted web search is built but disabled on our account.
 
 Practice-message dataset: `python -m scripts.import_adaption_dataset` downloads the dataset made with Adaption Adaptive Data (Invent + Localize), filters it through our validators and checker, and writes `data/backup_questions_adaption*.json`. Add `--fix-domains` to recover rows dropped as an unknown brand. 1,185 rows became 503 checked questions (en 162, zh 122, ms 120, ta 99). `python -m scripts.seed_backup` loads them; the live backup bank is then en 192, zh 152, ms 150, ta 129. Details and numbers: `docs/ADAPTION.md`, `docs/EVIDENCE.md`, `data/adaption/import_report.json`.
 
@@ -125,7 +127,7 @@ Live link: https://scamsense-49re.onrender.com
 ### Before the demo
 - [ ] Open the live site 5 to 10 minutes early (Render free sleeps when idle; the first request is slow).
 - [ ] `python -m scripts.seed_backup` against the live database (all 4 languages, plus the Adaption rows).
-- [ ] `python -m scripts.refresh_advisories` so `/advisories` and the "real advisory" test questions have fresh items.
+- [ ] `python -m scripts.add_advisory --url <official URL> --published YYYY-MM-DD` for a few real official advisories, so `/advisories` and the "real advisory" test questions have items (web search is disabled, so there is no automatic refresh).
 - [ ] `python -m scripts.seed_demo_org` if the admin dashboard should show data.
 - [ ] Render env vars set: `DATABASE_URL`, `BASE_URL`, `ADMIN_SEED_EMAIL`, `ADMIN_SEED_PASSWORD`, `LLM_PROVIDER`, `LLM_API_KEY` or `LLM_API_KEYS`, `LLM_MODEL_GENERATE`, `LLM_MODEL_CHECK`, `ADAPTION_API_KEY` or `ADAPTION_API_KEYS`, `ADAPTION_MODEL_GENERATE`, `ADAPTION_MODEL_CHECK`, `ADVISORY_MODEL`.
 - [ ] Run `python -m scripts.seed_demo_org` (see above) and check `DEMO-2026` shows learners.
