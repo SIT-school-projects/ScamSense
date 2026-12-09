@@ -40,9 +40,10 @@
     },
     {
       "verdict": "scam",
-      "brand_name": "Unknown number",
-      "message_text": "你好，你是Michael吗？我们上星期在课堂上见过。如果我打错号码，不好意思。",
-      "why": "陌生人先跟你友善地聊天。之后，骗子会叫你投资或汇钱。不要回复。"
+      "brand_name": "BazaarHub",
+      "official_domain": "bazaarhub.example",
+      "message_text": "BazaarHub：恭喜！您的号码在我们的幸运抽奖中赢得 $5,000。请在 24 小时内领取：bazaarhub-prize.example/claim",
+      "why": "你根本没有参加抽奖，这个链接不是 bazaarhub.example，而且它催你快点行动。不要点击。"
     },
     {
       "verdict": "legit",

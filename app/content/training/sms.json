@@ -40,9 +40,10 @@
     },
     {
       "verdict": "scam",
-      "brand_name": "Unknown number",
-      "message_text": "Hi, is this Michael? We met at the class last week. Sorry if I have the wrong number.",
-      "why": "A stranger starts a friendly chat. Later, scammers ask you to invest or send money. Do not reply."
+      "brand_name": "BazaarHub",
+      "official_domain": "bazaarhub.example",
+      "message_text": "BazaarHub: Congratulations! Your number won $5,000 in our lucky draw. Claim within 24 hours: bazaarhub-prize.example/claim",
+      "why": "You never entered a draw, the link is not bazaarhub.example, and it rushes you. Do not click."
     },
     {
       "verdict": "legit",

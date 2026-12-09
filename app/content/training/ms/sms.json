@@ -40,9 +40,10 @@
     },
     {
       "verdict": "scam",
-      "brand_name": "Unknown number",
-      "message_text": "Hai, adakah ini Michael? Kita berjumpa di kelas minggu lepas. Maaf jika saya tersalah nombor.",
-      "why": "Orang yang tidak dikenali memulakan sembang mesra. Kemudian, penipu akan meminta anda melabur atau menghantar wang. Jangan balas."
+      "brand_name": "BazaarHub",
+      "official_domain": "bazaarhub.example",
+      "message_text": "BazaarHub: Tahniah! Nombor anda memenangi $5,000 dalam cabutan bertuah kami. Tuntut dalam masa 24 jam: bazaarhub-prize.example/claim",
+      "why": "Anda tidak pernah menyertai cabutan, pautan itu bukan bazaarhub.example, dan ia menggesa anda. Jangan klik."
     },
     {
       "verdict": "legit",
