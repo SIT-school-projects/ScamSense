@@ -18,7 +18,7 @@ See `spec.md` for the full spec (single source of truth).
 The Adaption features are written up in `docs/ADAPTION.md`. The 5-minute pitch is in `docs/PITCH.md`.
 
 ## Evidence (details in `docs/EVIDENCE.md`)
-- **Learners:** 9 testers (friends and family, ages 20s to 80s) scored an average of **2.4/5 before** training and **4.1/5 after**; all improved and 7 of 9 passed first try. Small, informal sample.
+- **Learners:** 9 testers (friends and family, ages 20s to 80s) scored an average of **2.4/5 before** training and **4.1/5 after**; all improved and 7 of 9 passed first try. Small, informal sample. Because of this testing we added Chinese, Malay and Tamil.
 - **"Is this a scam?":** caught all 92 scam messages in a 118-message labelled test set (0 missed); cautious with genuine messages.
 - **Question quality:** Adaption Custom Evals scored a sample of 80 questions **8.32/10**; every question passes code rules and a second AI checker before a learner sees it.
 

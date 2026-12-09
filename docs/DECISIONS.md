@@ -88,3 +88,6 @@ The main choices we made during HackRift 2026 (7–10 Dec), why we made them, an
 | Adaptive difficulty | Needs more learner data than we could collect in 3 days |
 | Mobile app, SSO, payments, real SMS/email integration | Out of scope for a hackathon prototype; the website works on phones (mobile layout and a quiz loader were added on 9 Dec) |
 | Timer on tests | Kept simple: no timer |
+
+## Why four languages
+We added English, Chinese, Malay and Tamil (Singapore's official languages) because of our testing on 8 Dec: older learners needed the most help, and many older Singaporeans are more comfortable outside English. Everything a learner sees follows their choice. The certificate PDF, verify page and admin pages stay English so anyone can check a certificate.

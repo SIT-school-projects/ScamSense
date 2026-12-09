@@ -34,10 +34,15 @@ What testers said was confusing (their words):
 - "The text felt a bit small on my phone when checking the links." (T7, 40s)
 - "I wasn't sure why some messages were safe when they still mentioned my bank." (T9, 80s)
 
+What we changed because of testing:
+- **Added Singapore's 4 official languages (English, Chinese, Malay, Tamil)** the same evening (8 Dec): the whole learner experience, including lessons, AI-written questions, the phone call and the checker, follows the language chosen in the top bar. Our testing showed older learners needed more help, and many older Singaporeans are more comfortable outside English.
+- Clearer explanations of genuine messages and larger phone text are next (`docs/NEXT_STEPS.md`).
+
 Honest limitations:
 - Small, informal sample of friends and family who knew we built it; not randomised, no control group.
 - Mostly young adults: only 2 of 9 are 50+, and no children took part, although children under 14 and elderly people are the learners we built for.
 - The before quiz and the in-app test use different questions, and part of the gain may be a practice effect.
+- Testing was in English, before the other languages were added; the Chinese, Malay and Tamil versions have not been tested with learners yet.
 - The tester in their 80s did not pass and asked for clearer explanations of genuine messages; we list this in `docs/NEXT_STEPS.md`.
 
 ### Appendix A: the before quiz (hand-written, not from the AI pool)
