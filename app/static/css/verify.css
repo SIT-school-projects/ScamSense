@@ -1,0 +1,116 @@
+/* Verify page (/verify/<code>): the auth layout's sky page and frosted card (auth.css),
+   with a status-coloured icon, a details grid and category chips. Loaded only on this page.
+   Status is never shown by colour alone: the badge text (VALID / EXPIRED / NOT FOUND) and
+   the icon shape carry it too. */
+
+.verify-card {
+  max-width: 520px;
+  --verify-tone: light-dark(#4f46e5, #a5b4fc);
+  --verify-tint: light-dark(rgba(79, 70, 229, 0.1), rgba(165, 180, 252, 0.16));
+}
+.verify-card--valid {
+  --verify-tone: light-dark(#15803d, #86efac);
+  --verify-tint: light-dark(rgba(21, 128, 61, 0.1), rgba(134, 239, 172, 0.14));
+}
+.verify-card--expired {
+  --verify-tone: light-dark(#b45309, #fcd34d);
+  --verify-tint: light-dark(rgba(180, 83, 9, 0.1), rgba(252, 211, 77, 0.14));
+}
+.verify-card--not-found {
+  --verify-tone: light-dark(#b91c1c, #fca5a5);
+  --verify-tint: light-dark(rgba(185, 28, 28, 0.08), rgba(252, 165, 165, 0.14));
+}
+
+.verify-icon {
+  color: var(--verify-tone);
+  background: var(--verify-tint);
+}
+
+.verify-status { margin: 0 0 1.25rem; }
+.verify-status .status { font-size: 1rem; letter-spacing: 0.04em; }
+
+.verify-lead { margin: 0 0 0.5rem; }
+
+/* Details: label / value rows on a soft panel. */
+.verify-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  text-align: left;
+}
+.verify-row {
+  min-width: 0;
+  padding: 0.7rem 0.85rem;
+  border-radius: 14px;
+  background: var(--auth-field);
+}
+.verify-row--wide { grid-column: 1 / -1; }
+.verify-row dt {
+  margin: 0 0 0.15rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--auth-muted);
+}
+.verify-row dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--auth-ink);
+  overflow-wrap: anywhere;
+}
+.verify-name { font-size: 1.15rem; }
+
+.verify-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.verify-chips li {
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--verify-tone);
+  background: var(--verify-tint);
+}
+
+.verify-code {
+  font-family: var(--mono);
+  font-size: 0.95rem;
+  letter-spacing: 0.03em;
+}
+.verify-lead .verify-code {
+  padding: 0.1rem 0.45rem;
+  border-radius: 8px;
+  background: var(--auth-field);
+}
+
+.verify-expired {
+  margin: 0 0 1rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 14px;
+  text-align: left;
+  color: var(--auth-ink);
+  background: var(--verify-tint);
+  border-left: 4px solid var(--verify-tone);
+}
+
+.verify-note { margin: 0 0 1.25rem; font-size: 0.9rem; }
+.verify-actions { justify-content: center; }
+.verify-actions .button { flex: 0 1 auto; }
+
+@media (max-width: 480px) {
+  .verify-details { grid-template-columns: 1fr; }
+}
+
+/* High contrast: black on white, borders instead of tints. */
+[data-theme="contrast"] .verify-card { --verify-tone: #000000; --verify-tint: #ffffff; }
+[data-theme="contrast"] .verify-icon,
+[data-theme="contrast"] .verify-row,
+[data-theme="contrast"] .verify-chips li,
+[data-theme="contrast"] .verify-expired { border: 2px solid #000000; background: #ffffff; color: #000000; }
+[data-theme="contrast"] .verify-row dt { color: #000000; }

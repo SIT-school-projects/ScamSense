@@ -512,7 +512,8 @@ def test_plain_layout_on_404_and_verify(client, monkeypatch):
     for present in ('class="site-header"', 'class="site-footer'):
         assert present in html
     html = get_verify(client, monkeypatch, cert_stub("VALID"))
-    assert 'class="site-header"' in html
+    # Verify uses the auth layout (sky page + card, like login), 9 Dec.
+    assert 'class="auth-page"' in html and 'class="site-header"' not in html
 
 
 # --- ui-refresh Req 7.1, 7.2: device per category ----------------------------
@@ -566,7 +567,9 @@ def test_verify_disclaimer_once_and_plain(client, monkeypatch, result):
     html = get_verify(client, monkeypatch, result)
     assert html.count(DISCLAIMER) == 1
     assert 'id="theme-select"' not in html
-    assert 'class="site-header"' in html
+    assert 'id="lang-select"' not in html
+    assert 'class="has-auth"' in html and 'class="auth-page"' in html
+    assert 'class="site-header"' not in html
 
 
 def test_404_disclaimer_once_and_theme_picker_once(client):

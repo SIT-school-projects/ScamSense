@@ -194,7 +194,7 @@ def verify_page(request: Request, code: str, user=CurrentUser, db: Session = Dep
     status_code = 404 if result.get("status") == "NOT FOUND" else 200
     # Always English, to match the English-only certificate PDF (team decision).
     return render(request, "verify.html", user, status_code=status_code, code=code, result=result,
-                  force_lang="en")
+                  force_lang="en", layout="auth")  # same sky page and card as the login page
 
 
 # --- Learner pages ---------------------------------------------------------

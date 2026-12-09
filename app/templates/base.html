@@ -65,7 +65,7 @@
   {% elif layout == "auth" %}
   <div class="auth-page">
     <a class="auth-brand" href="/"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="6" fill="currentColor"/><path d="M12 5l6 2.5v4.2c0 3.6-2.4 6.2-6 7.3-3.6-1.1-6-3.7-6-7.3V7.5z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg><span>{{ t("brand.name") }}</span></a>
-    <div class="auth-lang">{{ lang_picker() }}</div>
+    {% if not force_lang %}<div class="auth-lang">{{ lang_picker() }}</div>{% endif %}{# verify: English only #}
   {% elif layout == "dash" %}
   <div class="dash-bg"><div class="dash-panel">
     <aside class="dash-sidebar">
