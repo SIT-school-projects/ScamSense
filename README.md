@@ -4,6 +4,19 @@ Scam-awareness training + AI-generated tests + verifiable proof-of-completion ce
 
 See `spec.md` for the full spec (single source of truth).
 
+## What it does
+- **Training** in 4 categories (SMS, Social Media, Email, Phone Call): short lessons, examples and one fixed question each.
+- **Live AI tests.** Each test is written by the AI when the learner starts it, then verified by an independent checker and code rules before it is shown. A hand-written backup bank covers slow or failed AI calls. Pass mark is 4 out of 5.
+- **Tests built from real advisories.** Up to 2 scam questions per test follow a recent official Singapore advisory (`TRENDING_SLOTS_PER_TEST`, advisories under 30 days old).
+- **Phone call simulator.** The Phone Call test is one AI-played call. The learner chats, then decides if it was a scam. Fictional numbers and brands only.
+- **4 languages:** English, Chinese, Malay and Tamil (`docs/I18N.md`).
+- **Scam Advisory Board** (`/advisories`): latest scam advisories from official Singapore sites, explained simply, with a link to the original.
+- **"Is this a scam?" checker** (`/check`, no login): paste a message or upload a screenshot. Nothing is stored or logged.
+- **Certificate and verify:** PDF proof of completion with a unique ID and QR code, plus a public verify page.
+- **Organisation admin dashboard:** org code, learners, completion, pass rates, weakest category, CSV export, and the "Generate live" page.
+
+The Adaption features are written up in `docs/ADAPTION.md`. The 5-minute pitch is in `docs/PITCH.md`.
+
 ## Setup (Python 3.12, Docker)
 
 Windows (PowerShell):
@@ -53,7 +66,15 @@ How it works: `app/ai/advisories.py` calls Adaption's Responses API (`POST /api/
 
 Refresh: `python -m scripts.refresh_advisories` (manual or cron). Opening the page also starts one background refresh when the newest item is over 12 hours old. With no API key nothing is fetched and the page shows an empty state.
 
-Env vars: `LLM_API_KEY` / `LLM_API_KEYS` (Adaption key) and `ADVISORY_MODEL` (default `qwen-SEA-LION-v5-397b-a17b-plus`).
+Env vars: `ADAPTION_API_KEY` / `ADAPTION_API_KEYS` (comma-separated, one per team account) and `ADVISORY_MODEL` (default `qwen-SEA-LION-v5-397b-a17b-plus`).
+
+### Adaption (hackathon partner)
+Adaption handles specific jobs; Groq (`LLM_*`) stays the main provider. Without an Adaption key the app still runs: Chinese/Malay/Tamil AI text falls back to Groq, the advisory board is empty, and `/check` returns "not available".
+- `ADAPTION_API_KEY` / `ADAPTION_API_KEYS`: key(s) for the SEA-LION models, the advisory web search and the screenshot checker.
+- `ADAPTION_MODEL_GENERATE` (default `qwen-SEA-LION-v5-397b-a17b-plus`) and `ADAPTION_MODEL_CHECK` (default `nemotron-SEA-LION-v4.8-120b-a12b`): writer and checker for zh/ms/ta questions and the phone caller.
+- `ADVISORY_MODEL`: model that searches official sites. `CHECK_MODEL` (optional) overrides the model used by `/check`.
+
+Practice-message dataset: `python -m scripts.import_adaption_dataset` downloads the dataset made with Adaption Adaptive Data (Invent + Localize), filters it through our validators and checker, and writes `data/backup_questions_adaption*.json`. `python -m scripts.seed_backup` loads them. Details and numbers: `docs/ADAPTION.md`.
 
 ### Demo data for the admin dashboard
 Fills a "Demo School" organisation (`DEMO-2026`) with 20 sample learners: 12 certified, 3 partway, 3 trained only and 2 not started, with activity over the last 14 days. It needs the backup bank loaded first. It writes to whatever `DATABASE_URL` points at, so it prints the target (password hidden) and asks before writing.
@@ -72,9 +93,23 @@ pytest
 ## Deploy (Render free web service + Neon free Postgres)
 1. Neon: create a free project, copy its connection string (the `postgresql://...` one).
 2. Render: New > Blueprint, point it at this repo (it reads `render.yaml`).
-3. In the Render dashboard set `DATABASE_URL` (Neon string), `BASE_URL` (the `https://...onrender.com` address, used in certificate QR codes), `ADMIN_SEED_EMAIL`, `ADMIN_SEED_PASSWORD` and the `LLM_*` values. `SECRET_KEY` is generated for you.
+3. In the Render dashboard set `DATABASE_URL` (Neon string), `BASE_URL` (the `https://...onrender.com` address, used in certificate QR codes), `ADMIN_SEED_EMAIL`, `ADMIN_SEED_PASSWORD` and the `LLM_*` and `ADAPTION_*` values (include `ADAPTION_API_KEYS` if you use several keys). `SECRET_KEY` is generated for you.
 4. From your laptop, with `DATABASE_URL` in `.env` pointing at Neon, run `python -m scripts.seed_admin` and `python -m scripts.seed_backup` once.
 5. Free Render services sleep when idle. Open the site a few minutes before any demo.
 
-## Demo link / test account
-TODO
+## Demo link and test accounts
+Live link: `TO FILL: https://<service>.onrender.com`
+
+**Demo admin and demo learners.** Run `python -m scripts.seed_demo_org` against the database the live site uses (it prints the target and asks first). The password is chosen when you seed: pass `--password <pick one>` or let the script print a random one at the end. Keep it out of the repo.
+- Admin: `demo-admin@demo.example` (organisation "Demo School", code `DEMO-2026`)
+- Learners: `learner01@demo.example` to `learner20@demo.example`, same password. Some are certified, some partway, some not started.
+- For a fresh learner flow, register a new account on the live site instead.
+
+### Before the demo
+- [ ] Open the live site 5 to 10 minutes early (Render free sleeps when idle; the first request is slow).
+- [ ] `python -m scripts.seed_backup` against the live database (all 4 languages, plus the Adaption rows).
+- [ ] `python -m scripts.refresh_advisories` so `/advisories` and the "real advisory" test questions have fresh items.
+- [ ] `python -m scripts.seed_demo_org` if the admin dashboard should show data.
+- [ ] Render env vars set: `DATABASE_URL`, `BASE_URL`, `ADMIN_SEED_EMAIL`, `ADMIN_SEED_PASSWORD`, `LLM_PROVIDER`, `LLM_API_KEY` or `LLM_API_KEYS`, `LLM_MODEL_GENERATE`, `LLM_MODEL_CHECK`, `ADAPTION_API_KEY` or `ADAPTION_API_KEYS`, `ADAPTION_MODEL_GENERATE`, `ADAPTION_MODEL_CHECK`, `ADVISORY_MODEL`.
+- [ ] Try one test in English and one in another language, one phone call, and one `/check`.
+- [ ] Have the demo video and backup account ready (see `docs/PITCH.md`).

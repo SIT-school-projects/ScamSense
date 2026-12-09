@@ -1,0 +1,64 @@
+# ScamSense: 5-minute pitch and demo
+
+Based on `spec.md` section 15, updated for the features added since. Anything marked **TO FILL** needs a real value before the pitch. Do not say a statistic without an official source named.
+
+## Before you go on stage
+- Open the live site 10 minutes early (Render free sleeps). Link: `TO FILL: https://<service>.onrender.com`.
+- Two browser tabs already logged in: a **learner** tab (one category not yet done, e.g. Email) and an **admin** tab on `/admin/generate`. Passwords are the ones chosen when you ran `scripts/seed_demo_org.py`.
+- A third tab on `/check` (logged out is fine) with a sample scam text ready to paste, and a sample screenshot file on the desktop.
+- Run `seed_backup` and `refresh_advisories` on the live database earlier that day (see README "Before the demo").
+- Demo video open locally and a phone hotspot ready.
+
+## Script (5:00)
+
+| Time | Beat | What you say and do |
+|---|---|---|
+| 0:00 to 0:30 | **Hook** | Show a realistic fake SMS with a fictional brand on screen. "Real or fake? Most of us hesitate. Now imagine you are 9, or 75." |
+| 0:30 to 1:00 | **Problem** | Scams reach everyone. Children and elderly people are the learners we built for. Organisations that look after them need training and proof it was done. Statistic: **TO FILL with an official source** (name the source out loud, e.g. an SPF or ScamShield publication). |
+| 1:00 to 1:20 | **Solution** | "ScamSense trains people, tests them with scams the AI writes fresh each time and checks before showing, in English, Chinese, Malay and Tamil, and issues a certificate anyone can verify." |
+| 1:20 to 3:40 | **Live demo** | See click path below. |
+| 3:40 to 4:10 | **How the AI works** | Recipe sets the answer key, generator writes the message, an independent checker model (given the official domain) re-solves it, code rules enforce 2 Scam / 2 Legit options. zh/ms/ta run on Adaption SEA-LION models. Advisories come from a web search limited to official Singapore sites, and the code only keeps links the search really returned. |
+| 4:10 to 4:35 | **Evidence** | Paired before/after scores from the same cohort: **TO FILL from `docs/EVIDENCE.md` (N people, mean before, mean after)**. Imported practice rows: 1,185 built with Adaption Adaptive Data, 264 kept after our checks. Do not claim more than EVIDENCE.md says. |
+| 4:35 to 5:00 | **Future** | Pilot with one school or CCA, native-speaker review of zh/ms/ta, links category, signed certificates, SSO. Close with the ask: "Let us pilot it." |
+
+## Live demo click path (about 2:20)
+
+1. **Language switch (10 s).** Top bar language menu: switch to Chinese or Tamil and back. "Everything the learner sees follows it."
+2. **Learner tab, Dashboard** (`/dashboard`). Click **Email** (or the category not yet done) then **Training** (`/training/email`). Scroll the lesson, answer the one training question.
+3. **Start the test** (`/test/email`). Say: "This test did not exist ten seconds ago." Answer question 1, show the feedback and the official domain. Answer the rest quickly (pass mark is 4 of 5).
+4. **Result page** (`/result/<id>`), then **Certificate** (`/certificate`). Download the PDF and scan the QR, or open `/verify/<code>`.
+5. **Phone call test.** Dashboard, **Phone Call**, start the test. Reply to the AI caller in one or two turns (do not type real numbers). Press the hang-up/verdict button and show the judge's feedback. "The AI plays the scammer. Nothing is stored."
+6. **Judge moment: `/check`.** Ask a judge to give you a message or screenshot, or paste your own. Show verdict, signs, what to do, and the linked official advisory. Say: "Nothing is stored or logged."
+7. **Advisory board** (`/advisories`). "These come from police.gov.sg, scamshield.gov.sg and other official sites. Each links to the original."
+8. **Admin tab** (`/admin`): org code `DEMO-2026`, completion, pass rate, weakest category. Then **`/admin/generate`**: click Generate and watch recipe, question, checker verdict appear.
+
+If you only have 90 seconds for the demo, do steps 3, 6 and 8.
+
+## Fallback plan
+
+| Problem | What to do |
+|---|---|
+| Site is asleep or slow | Open it before. If still slow, switch to the demo video and narrate. |
+| Wi-Fi fails | Use phone hotspot. If that fails, play the video and show screenshots. |
+| AI is slow or down | Tests still work: a slot not ready after 20 s (35 s Tamil) is filled from the hand-written backup bank, so say "this is the fallback working". Phone call and `/check` need the AI; skip them and use the video clip. |
+| `/check` gives an error or rate limit (6 per minute) | Use the pre-recorded clip; say that a rate limit protects cost. |
+| Advisory board empty | Run `python -m scripts.refresh_advisories` earlier; otherwise show a screenshot of the board. |
+| Login problem | Use the backup learner account (`learner01@demo.example`, password chosen at seed time) or register a new one. |
+| Video | **TO FILL: demo video link**, also saved locally. |
+
+## Likely judge questions (short, honest answers)
+
+1. **How accurate is the AI?** Every question is checked by a second model and by code rules, and the answer key comes from the recipe, not the writer. In the Adaption import the checker disagreed on 127 rows and we dropped them. Agreement was 78% in English and 61% to 64% in zh/ms/ta, so non-English is weaker. Manual review numbers: **TO FILL from `docs/EVIDENCE.md`**.
+2. **Could it be misused to write scams?** Generation is fictional-only: made-up brands, `.example` links, a fixed fake phone number. Test generation is only reachable by a logged-in learner for their own test, and the admin page needs an admin login. It is not a general message writer. A determined person could still write scams by hand; we do not claim to prevent that.
+3. **What happens to the messages people paste into `/check`?** Not stored, not logged, nothing written to the database. They are sent to Adaption's model to get the verdict. Rate limited to 6 per minute.
+4. **Privacy for children?** We store email, a password hash and progress. Phone call transcripts live in memory until the verdict, and numbers in replies are masked before they reach the AI. We have not done a formal child-privacy review; a pilot with under-14s would need parental/school consent. **TO FILL: any policy we adopt.**
+5. **What does it cost to run?** About 11 AI calls per test on free-tier models, plus the hosted Render and Neon free tiers. Per-test cost beyond free tiers: **TO FILL if known**. Rate limits protect the budget (3 test starts per minute per learner), and the backup bank takes over if limits are hit.
+6. **Who would adopt it?** Schools, CCAs, community centres and employers who must train people and keep proof. No pilot is signed: **TO FILL if an informal pilot exists**.
+7. **Isn't a certificate with unlimited retakes gameable?** Yes, so it is called proof of training completion, not proof of skill. Each retake has five new questions, and admins see attempts and scores.
+8. **What is built and what is future?** Built: training, live tests with checker, phone call simulator, 4 languages, advisory board, `/check`, certificate and verify, admin dashboard. Future: links category, native-speaker review, signed certificates, SSO, pilot. See `docs/NEXT_STEPS.md`.
+9. **Why Adaption?** SEA-LION models are built for South-East Asian languages, so zh/ms/ta questions and callers need less fixing. Adaption's hosted web search let us build the advisory board limited to official sites. The vision model reads screenshots. Adaptive Data built 1,185 practice rows, of which 264 passed our checks. Details in `docs/ADAPTION.md`. We did not use AutoScientist.
+10. **Are the Chinese, Malay and Tamil translations good?** Written by AI and not yet reviewed by native speakers. A review checklist exists in `docs/TRANSLATION_REVIEW.md`; this is the first next step.
+
+## Spare answers
+- *Why not use existing scam-awareness material?* Ours tests with new messages every time, tracks completion per organisation and issues a verifiable certificate.
+- *What if the screenshot checker is wrong?* It answers "unsure" when evidence is weak, never says a message is completely safe, and points to the ScamShield helpline 1799.
