@@ -33,6 +33,8 @@
   "cards.not_completed": "Not completed",
   "pw.hide": "Hide password",
   "loading.quiz_title": "Your quiz is loading...",
-  "loading.quiz_hint": "The AI is writing 5 new questions and checking each one. This can take up to a minute.",
+  "loading.step_1": "Cooking up 5 fresh questions...",
+  "loading.step_2": "Double-checking each one...",
+  "loading.step_3": "Almost there, hang tight!",
   "loading.quiz_announce": "Your quiz is loading"
 }

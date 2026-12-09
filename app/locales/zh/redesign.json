@@ -33,6 +33,8 @@
   "cards.not_completed": "未完成",
   "pw.hide": "隐藏密码",
   "loading.quiz_title": "正在准备您的测验……",
-  "loading.quiz_hint": "AI 正在写 5 道新题，并逐题检查。可能要等一分钟。",
+  "loading.step_1": "正在准备 5 道新题……",
+  "loading.step_2": "正在逐题检查……",
+  "loading.step_3": "快好了，请稍等！",
   "loading.quiz_announce": "正在准备您的测验"
 }

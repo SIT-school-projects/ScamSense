@@ -33,6 +33,8 @@
   "cards.not_completed": "Belum selesai",
   "pw.hide": "Sembunyikan kata laluan",
   "loading.quiz_title": "Kuiz anda sedang dimuatkan…",
-  "loading.quiz_hint": "AI sedang menulis 5 soalan baharu dan menyemak setiap satu. Ini mungkin mengambil masa sehingga seminit.",
+  "loading.step_1": "Sedang menyediakan 5 soalan baharu...",
+  "loading.step_2": "Menyemak setiap satu sekali lagi...",
+  "loading.step_3": "Hampir siap, sila tunggu!",
   "loading.quiz_announce": "Kuiz anda sedang dimuatkan"
 }

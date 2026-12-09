@@ -14,6 +14,7 @@ import { formatDate, t } from "../lib/i18n.js";
 import { subjectOf } from "../lib/message.js";
 import { loginUrl } from "../lib/nav.js";
 import { createShell, replyCards } from "../ui/apps.js";
+import { loaderSteps } from "../ui/loader.js";
 import { announce, clear, el, showError } from "../ui/dom.js";
 
 const POLL_MS = 1500;
@@ -171,7 +172,7 @@ function runAttempt(attemptId, total) {
         el("div", { class: "quiz-loader__ring", "aria-hidden": "true" }),
         el("div", { class: "quiz-loader__icon", "aria-hidden": "true" }),
         el("p", { class: "quiz-loader__title" }, t("loading.quiz_title")),
-        el("p", { class: "quiz-loader__hint" }, t("loading.quiz_hint")),
+        loaderSteps([t("loading.step_1"), t("loading.step_2"), t("loading.step_3")]),
       ),
     );
     announce(t("loading.quiz_announce"));

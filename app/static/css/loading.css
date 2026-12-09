@@ -57,7 +57,9 @@
   margin: 0;
   font-size: 0.95rem;
   color: var(--muted);
+  transition: opacity 250ms ease; /* test.js swaps the line while it is faded out */
 }
+.quiz-loader__hint.is-fading { opacity: 0; }
 
 @keyframes quiz-loader-spin {
   to { transform: rotate(360deg); }
@@ -84,4 +86,6 @@
   .quiz-loader__icon {
     display: block;
   }
+  .quiz-loader__hint,
+  .quiz-loader__hint.is-fading { transition: none; opacity: 1; }
 }
