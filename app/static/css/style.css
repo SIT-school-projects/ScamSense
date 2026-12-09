@@ -30,12 +30,12 @@
 */
 
 /* ---------- Themes ----------
-   <html data-theme="system|light|dark|contrast"> is set by the server from the
+   <html data-theme="system|light|dark"> is set by the server from the
    "theme" cookie (pages.py). Colours are light-dark(<light>, <dark>) pairs, so
    color-scheme picks the side: "system" follows the device setting.
    Every text/background pair is at least 4.5:1 in both modes. */
 :root, [data-theme="system"] { color-scheme: light dark; }
-[data-theme="light"], [data-theme="contrast"] { color-scheme: light; }
+[data-theme="light"] { color-scheme: light; }
 [data-theme="dark"] { color-scheme: dark; }
 
 /* ---------- Palette ---------- */
@@ -612,6 +612,31 @@ th[aria-sort="descending"] .sort-button::after { content: " \2193"; color: inher
 .browser__dots span { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; }
 .browser__dots span:nth-child(2) { background: #febc2e; }
 .browser__dots span:nth-child(3) { background: #28c840; }
+/* The red dot closes the window: back to the dashboard, like the Exit button.
+   Drawn the same size as the other dots, with a larger invisible hit area;
+   an x shows on hover or keyboard focus. */
+button.browser__close {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 12px;
+  height: 12px;
+  min-height: 0;
+  padding: 0;
+  color: #4d0000;
+  background: #ff5f57;
+  border: 0;
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+button.browser__close::before { content: ""; position: absolute; inset: -8px; }
+button.browser__close::after { content: "\00D7" / ""; opacity: 0; }
+button.browser__close:hover, button.browser__close:focus-visible { color: #4d0000; background: #ff5f57; border: 0; }
+button.browser__close:hover::after, button.browser__close:focus-visible::after { opacity: 1; }
+button.browser__close:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 .browser__tab {
   display: flex;
   align-items: center;
@@ -775,42 +800,6 @@ html:active-view-transition-type(back)::view-transition-new(page) { animation-na
   }
 }
 
-/* =====================================================================
-   High contrast theme: black on white, stronger borders and 112.5% text,
-   for learners with low vision (the spec targets elderly learners too).
-   ===================================================================== */
-[data-theme="contrast"] {
-  font-size: 112.5%;
-  --text: #000000;
-  --bg: #ffffff;
-  --muted: #1a1a1a;
-  --border: #000000;
-  --surface: #ffffff;
-  --accent: #0033cc;          /* ~10:1 on white */
-  --accent-dark: #001a80;
-  --on-accent: #ffffff;
-  --focus: #000000;
-  --selected-bg: #dde6ff;
-  --control-border: #000000;
-  --disabled-fg: #000000;
-  --disabled-bg: #d6d6d6;
-  --disabled-border: #000000;
-  --ok-fg: #004d00;  --ok-bg: #e6ffe6;
-  --warn-fg: #4d3300; --warn-bg: #fff3c4;
-  --bad-fg: #8b0000; --bad-bg: #ffecec;
-  --desk: #ffffff; --desk-glow-1: #ffffff; --desk-glow-2: #ffffff;
-  --chrome: #ffffff; --chrome-hover: #e6e6e6; --chrome-icon: #000000; --chrome-idle: #6b6b6b;
-  --window-border: #000000; --window-shadow: transparent;
-}
-[data-theme="contrast"] .browser { border-width: 2px; }
-[data-theme="contrast"] .browser__toolbar,
-[data-theme="contrast"] .browser__tab { border: 2px solid #000000; }
-[data-theme="contrast"] .qcard, [data-theme="contrast"] .cat-row,
-[data-theme="contrast"] .stat-card, [data-theme="contrast"] .panel,
-[data-theme="contrast"] .table-wrap { border-width: 2px; }
-[data-theme="contrast"] a { text-decoration-thickness: 2px; }
-[data-theme="contrast"] :focus-visible { outline-width: 4px; }
-
 /* ---------- Theme picker (header nav on plain pages; framed pages use #theme-cycle) ---------- */
 .theme-picker { display: inline-flex; align-items: center; gap: 0.4rem; flex: 0 0 auto; margin: 0; }
 .theme-picker label { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
@@ -849,7 +838,6 @@ html:active-view-transition-type(back)::view-transition-new(page) { animation-na
   font-size: 0.8rem;
   line-height: 1.4;
 }
-[data-theme="contrast"] .browser__status { border-top-width: 2px; color: var(--text); }
 
 /* Tab icon for a test category (category_icon macro): SVG in the favicon box. */
 .browser__favicon--icon svg { display: block; width: 12px; height: 12px; }
@@ -860,8 +848,7 @@ html:active-view-transition-type(back)::view-transition-new(page) { animation-na
 [data-theme="system"] #theme-cycle [data-icon="system"],
 html:not([data-theme]) #theme-cycle [data-icon="system"],
 [data-theme="light"] #theme-cycle [data-icon="light"],
-[data-theme="dark"] #theme-cycle [data-icon="dark"],
-[data-theme="contrast"] #theme-cycle [data-icon="contrast"] { display: block; }
+[data-theme="dark"] #theme-cycle [data-icon="dark"] { display: block; }
 
 @media (max-width: 600px) {
   /* Phones: the window fills the screen; only the tab strip is hidden. Exit,
@@ -901,12 +888,6 @@ html:active-view-transition-type(theme)::view-transition-group(*) { animation-du
   --bubble-dm: light-dark(#eef3ff, #263248);  /* social DM bubble */
   --bubble-border: transparent;
   --shimmer: light-dark(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.08));
-}
-[data-theme="contrast"] {
-  --bubble-in: #ffffff;
-  --bubble-dm: #ffffff;
-  --bubble-border: #000000;
-  --shimmer: rgba(0, 0, 0, 0.12);
 }
 
 .msg {
@@ -980,11 +961,6 @@ html:active-view-transition-type(theme)::view-transition-group(*) { animation-du
   overflow-wrap: anywhere;
 }
 
-[data-theme="contrast"] .msg { border-width: 2px; }
-[data-theme="contrast"] .msg--plain { border-width: 0; }
-[data-theme="contrast"] .msg__bar,
-[data-theme="contrast"] .msg__header { border-bottom-width: 2px; }
-
 /* Skeleton: grey bars with a moving highlight. */
 .msg__line {
   display: block;
@@ -1037,8 +1013,6 @@ html:active-view-transition-type(theme)::view-transition-group(*) { animation-du
 .lesson-card:nth-of-type(4) { animation-delay: 180ms; }
 .lesson-card:nth-of-type(n+5) { animation-delay: 220ms; }
 
-[data-theme="contrast"] .lesson-card { border-width: 2px; }
-
 @media (prefers-reduced-motion: reduce) {
   .lesson-card { animation: none; }
 }
@@ -1056,8 +1030,7 @@ html:active-view-transition-type(theme)::view-transition-group(*) { animation-du
    and after an answer a section.feedback headed by
    h2.feedback__banner--ok | --bad with an aria-hidden icon and the text
    "Correct" / "Incorrect", so colour is never the only signal.
-   Colours reuse --accent, --border, --ok-* and --bad-* (all >= 4.5:1, with
-   their own contrast-theme values). Motion is removed by the global
+   Colours reuse --accent, --border, --ok-* and --bad-* (all >= 4.5:1). Motion is removed by the global
    reduced-motion rule and again explicitly below.
    ===================================================================== */
 .test-stage { max-width: 640px; margin-inline: auto; width: 100%; }
@@ -1120,11 +1093,6 @@ html:active-view-transition-type(theme)::view-transition-group(*) { animation-du
 .feedback__banner > [aria-hidden="true"] { font-weight: 700; font-size: 1.4em; line-height: 1; }
 .feedback__banner--ok { color: var(--ok-fg); background: var(--ok-bg); }
 .feedback__banner--bad { color: var(--bad-fg); background: var(--bad-bg); }
-
-[data-theme="contrast"] .feedback { border-width: 2px; }
-[data-theme="contrast"] .feedback__banner { border: 2px solid currentColor; border-left-width: 6px; }
-[data-theme="contrast"] .progress-dots li { border-color: #000000; }
-[data-theme="contrast"] .progress-dots li.is-done { background: var(--accent); border-color: var(--accent); }
 
 @media (prefers-reduced-motion: reduce) {
   .feedback { animation: none; }
@@ -1432,14 +1400,6 @@ html:active-view-transition-type(theme)::view-transition-group(*) { animation-du
   .app__back { display: none; }
 }
 
-[data-theme="contrast"] .app,
-[data-theme="contrast"] .app__conv,
-[data-theme="contrast"] .app__list,
-[data-theme="contrast"] .app__header,
-[data-theme="contrast"] .app__compose:not(:empty),
-[data-theme="contrast"] .app__profile,
-[data-theme="contrast"] .mail dl { border-width: 2px; }
-
 @media (prefers-reduced-motion: reduce) {
   .bubble, .mail, .mail__reply, .app__profile { animation: none; }
   .reply-card, .app__conv { transition: none; }
@@ -1495,36 +1455,6 @@ html:active-view-transition-type(theme)::view-transition-group(*) { animation-du
   --out-fg: var(--text);
 }
 
-/* High contrast: white surfaces, 2px black borders, black text, no
-   gradients (21:1 everywhere). */
-[data-theme="contrast"] .app {
-  --in-bg: #ffffff;
-  --in-fg: #000000;
-  --out-bg: #ffffff;
-  --out-bg-solid: #ffffff;
-  --out-fg: #000000;
-  --row-bg: #ffffff;
-  --pane-bg: #ffffff;
-  --dot: #000000;
-}
-[data-theme="contrast"] .app .bubble,
-[data-theme="contrast"] .app .mail__reply,
-[data-theme="contrast"] .app .reply-card {
-  background: #ffffff;
-  background-image: none;
-  color: #000000;
-  border: 2px solid #000000;
-}
-[data-theme="contrast"] .app__conv {
-  background: #ffffff;
-  background-image: none;
-  color: #000000;
-  border-bottom: 2px solid #000000;
-}
-[data-theme="contrast"] .app__conv[aria-current="true"] { box-shadow: inset 6px 0 0 #000000; }
-[data-theme="contrast"] .app .bubble .domain { opacity: 1; }
-[data-theme="contrast"] .app__dot { border: 2px solid #000000; }
-
 /* =====================================================================
    Wide screens
    The window, page containers and app shells grow with the viewport
@@ -1571,12 +1501,12 @@ html:active-view-transition-type(theme)::view-transition-group(*) { animation-du
   .app { min-height: clamp(30rem, 72vh, 60rem); }
 }
 
-/* Larger text on big monitors (the high contrast theme sets its own size). */
+/* Larger text on big monitors. */
 @media (min-width: 1600px) {
-  html:not([data-theme="contrast"]) { font-size: 112.5%; }
+  html { font-size: 112.5%; }
 }
 @media (min-width: 2200px) {
-  html:not([data-theme="contrast"]) { font-size: 125%; }
+  html { font-size: 125%; }
 }
 
 /* Inside a wide app shell: roomier list, wider bubbles and email bodies,
@@ -1755,7 +1685,7 @@ button.call-btn--listening[aria-pressed="true"] .call-btn__icon { color: #ffffff
   background: var(--surface);
 }
 .call-side__title { margin: 0 0 0.75rem; font-size: 1.15rem; }
-.call-side .qreview { margin: 0; }
+.call-side .qreview { margin: 0; padding: 0.25rem 0 0.25rem 1.25rem; }  /* clear of the 6px result bar */
 .call-transcript {
   display: flex;
   flex-direction: column;
@@ -1772,17 +1702,6 @@ button.call-btn--listening[aria-pressed="true"] .call-btn__icon { color: #ffffff
 .call-line__who { display: block; font-size: 0.8rem; color: var(--muted); }
 .call-reply { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .call-reply input { flex: 1 1 14rem; }
-
-[data-theme="contrast"] .call-phone { background: #000000; box-shadow: none; }
-[data-theme="contrast"] .call-phone__screen { background: #000000; border: 2px solid #ffffff; }
-[data-theme="contrast"] .call-phone { --call-muted: #ffffff; }
-[data-theme="contrast"] .call-avatar { background: #000000; border: 2px solid #ffffff; box-shadow: none; }
-[data-theme="contrast"] .call-btn__icon { background: #000000; border: 2px solid #ffffff; }
-[data-theme="contrast"] .call-btn--answer .call-btn__icon { background: #004d00; }
-[data-theme="contrast"] .call-btn--end .call-btn__icon,
-[data-theme="contrast"] button.call-btn--listening .call-btn__icon { background: #8b0000; }
-[data-theme="contrast"] .call-sheet { color: #000000; background: #ffffff; border-top: 2px solid #000000; box-shadow: none; }
-[data-theme="contrast"] .call-side { border: 2px solid #000000; }
 
 @media (max-width: 600px) {
   .call-phone { position: static; }
@@ -1903,8 +1822,3 @@ button.call-btn--listening[aria-pressed="true"] .call-btn__icon { color: #ffffff
 .app--phone .bubble--in { border-left: 4px solid #3c4aa0; border-radius: 6px 14px 14px 6px; }
 .app--phone .bubble--out { border-radius: 14px 14px 4px 14px; }
 
-[data-theme="contrast"] .app.app--phone .app__header { color: #ffffff; background: #000000; }
-[data-theme="contrast"] .app.app--phone .app__avatar { color: #ffffff; background: #000000; border: 2px solid #ffffff; box-shadow: none; }
-[data-theme="contrast"] .app.app--phone .app__list .app__avatar { color: #000000; background: #ffffff; border-color: #000000; }
-[data-theme="contrast"] .app.app--phone .app__preview::before { color: #000000; }
-[data-theme="contrast"] .app.app--phone .bubble--in { border-left: 4px solid #000000; }

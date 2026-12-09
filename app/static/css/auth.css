@@ -285,46 +285,6 @@
   .auth-secondary { flex-direction: column; }
 }
 
-/* ---------- Contrast theme: plain white and black ---------- */
-[data-theme="contrast"] .has-auth,
-[data-theme="contrast"].has-auth {
-  --auth-ink: #000000;
-  --auth-muted: #000000;
-  --auth-field: #ffffff;
-  --auth-tile: #ffffff;
-  --auth-btn-bg: #ffffff;
-  --auth-btn-border: #000000;
-  --auth-dot: #000000;
-  --auth-footer: #000000;
-  --auth-focus: #000000;
-  background: #ffffff;
-}
-[data-theme="contrast"] .auth-page { background: #ffffff; }
-[data-theme="contrast"] .auth-page::before,
-[data-theme="contrast"] .auth-page::after { display: none; }
-[data-theme="contrast"] .auth-brand svg { color: #000000; }
-[data-theme="contrast"] .auth-card {
-  background: #ffffff;
-  border: 2px solid #000000;
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-[data-theme="contrast"] .auth-icon-tile { border: 2px solid #000000; box-shadow: none; color: #000000; }
-[data-theme="contrast"] .input-wrap input { border: 2px solid #000000; }
-[data-theme="contrast"] .auth-submit {
-  background: #000000;
-  color: #ffffff;
-  border: 2px solid #000000;
-  box-shadow: none;
-}
-[data-theme="contrast"] .auth-secondary .button { border: 2px solid #000000; box-shadow: none; }
-[data-theme="contrast"] .auth-card .field-error { color: #000000; font-weight: 700; }
-[data-theme="contrast"] .input-wrap input:focus-visible,
-[data-theme="contrast"] .pw-toggle:focus-visible,
-[data-theme="contrast"] .auth-submit:focus-visible,
-[data-theme="contrast"] .auth-secondary .button:focus-visible { outline: 3px solid #000000; outline-offset: 3px; }
-
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   .auth-submit, .auth-secondary .button { transition: none; }

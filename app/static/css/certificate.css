@@ -202,11 +202,3 @@
   .cert-step__action { width: 100%; }
 }
 
-/* High contrast: black on white, borders instead of tints. */
-[data-theme="contrast"] .cert-preview { --cert-navy: #000000; --cert-paper: #ffffff; box-shadow: none; border: 2px solid #000000; }
-[data-theme="contrast"] .cert-banner,
-[data-theme="contrast"] .cert-chip,
-[data-theme="contrast"] .cert-step,
-[data-theme="contrast"] .cert-preview__locked { border: 2px solid #000000; background: #ffffff; color: #000000; }
-[data-theme="contrast"] .cert-preview--locked .cert-preview__title,
-[data-theme="contrast"] .cert-preview--locked .cert-preview__name { opacity: 1; }

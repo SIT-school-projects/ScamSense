@@ -57,6 +57,9 @@ function bindBrowserControls() {
   const exit = document.getElementById("browser-exit");
   const back = document.getElementById("browser-back");
   const nav = window.navigation;
+  // The red window dot in the tab strip closes the window the same way.
+  const closeDot = document.getElementById("browser-close");
+  if (closeDot) closeDot.addEventListener("click", () => location.assign("/dashboard"));
   if (exit) {
     exit.addEventListener("click", () => location.assign("/dashboard"));
   }
@@ -133,7 +136,7 @@ function bindThemePicker() {
   });
 }
 
-// Toolbar button: system -> light -> dark -> contrast -> system. CSS shows the
+// Toolbar button: system -> light -> dark -> system. CSS shows the
 // icon matching html[data-theme], so only the label and title change here.
 function bindThemeCycle() {
   const button = document.getElementById("theme-cycle");

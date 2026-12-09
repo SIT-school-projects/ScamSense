@@ -73,7 +73,7 @@ templates.env.filters["date_dmy"] = date_dmy
 
 # Display themes. main.js stores the choice in the "theme" cookie; the server
 # renders it on <html data-theme> so there is no flash and /verify needs no JS.
-THEMES = {"system": "System", "light": "Light", "dark": "Dark", "contrast": "High contrast"}
+THEMES = {"system": "System", "light": "Light", "dark": "Dark"}
 
 
 def theme_of(request: Request | None) -> str:

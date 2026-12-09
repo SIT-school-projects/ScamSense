@@ -3,18 +3,17 @@
 import { t } from "./i18n.js";
 
 /** Theme keys in cycle order. Must match THEMES in app/routes/pages.py. */
-export const THEMES = ["system", "light", "dark", "contrast"];
+export const THEMES = ["system", "light", "dark"];
 
 /** Display labels in the page language (getters, read each time). */
 export const THEME_LABELS = {
   get system() { return t("theme.system"); },
   get light() { return t("theme.light"); },
   get dark() { return t("theme.dark"); },
-  get contrast() { return t("theme.contrast"); },
 };
 
 /**
- * The theme after `current` in the cycle system -> light -> dark -> contrast -> system.
+ * The theme after `current` in the cycle system -> light -> dark -> system.
  * Unknown values are treated as "system", so they return "light".
  * @param {unknown} current
  * @returns {string}

@@ -7,15 +7,14 @@ import { forAll, oneOf, string } from "./prop.js";
 
 // --- examples ---
 
-test("nextTheme follows system -> light -> dark -> contrast -> system", () => {
+test("nextTheme follows system -> light -> dark -> system", () => {
   assert.equal(nextTheme("system"), "light");
   assert.equal(nextTheme("light"), "dark");
-  assert.equal(nextTheme("dark"), "contrast");
-  assert.equal(nextTheme("contrast"), "system");
+  assert.equal(nextTheme("dark"), "system");
 });
 
 test("nextTheme treats unknown values as system and returns light", () => {
-  for (const v of ["", "blue", "System", undefined, null, 0, {}]) {
+  for (const v of ["", "blue", "System", "contrast", undefined, null, 0, {}]) {
     assert.equal(nextTheme(v), "light");
   }
 });
@@ -23,7 +22,7 @@ test("nextTheme treats unknown values as system and returns light", () => {
 test("THEME_LABELS has a label for every theme", () => {
   setCatalog(JSON.parse(readFileSync(new URL("../../app/locales/en.json", import.meta.url), "utf8")));
   assert.deepEqual(Object.keys(THEME_LABELS).sort(), [...THEMES].sort());
-  assert.equal(THEME_LABELS.contrast, "High contrast");
+  assert.equal(THEME_LABELS.dark, "Dark");
 });
 
 // --- Property 1: Theme cycle ---
@@ -37,11 +36,11 @@ test("Property 1: nextTheme always returns a theme in THEMES", () => {
   forAll(string(), (v) => THEMES.includes(nextTheme(v)));
 });
 
-test("Property 1: four steps return to the start and each step is the next in order", () => {
+test("Property 1: three steps return to the start and each step is the next in order", () => {
   forAll(oneOf(...THEMES), (t) => {
     const i = THEMES.indexOf(t);
     assert.equal(nextTheme(t), THEMES[(i + 1) % THEMES.length]);
-    assert.equal(nextTheme(nextTheme(nextTheme(nextTheme(t)))), t);
+    assert.equal(nextTheme(nextTheme(nextTheme(t))), t);
     return true;
   });
 });

@@ -11,7 +11,6 @@
   "theme.system": "System",
   "theme.light": "Light",
   "theme.dark": "Dark",
-  "theme.contrast": "High contrast",
   "nav.login": "Log in",
   "nav.register": "Register",
   "nav.admin": "Admin",

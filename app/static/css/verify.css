@@ -107,10 +107,3 @@
   .verify-details { grid-template-columns: 1fr; }
 }
 
-/* High contrast: black on white, borders instead of tints. */
-[data-theme="contrast"] .verify-card { --verify-tone: #000000; --verify-tint: #ffffff; }
-[data-theme="contrast"] .verify-icon,
-[data-theme="contrast"] .verify-row,
-[data-theme="contrast"] .verify-chips li,
-[data-theme="contrast"] .verify-expired { border: 2px solid #000000; background: #ffffff; color: #000000; }
-[data-theme="contrast"] .verify-row dt { color: #000000; }
