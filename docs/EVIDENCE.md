@@ -21,7 +21,7 @@ Method:
 | T6 | 20s | 2 | 3 | +1 | No | 6 | Still unsure on one trick domain |
 | T7 | 40s | 2 | 4 | +2 | Yes | 7 | Took extra time reading sender details |
 | T8 | 50s | 1 | 4 | +3 | Yes | 8 | Fell for two scams on the before quiz |
-| T9 | 80s | 1 | 3 | +2 | No | 9 | Needed a clearer explanation of genuine OTP messages |
+| T9 | 80s | 1 | 3 | +2 | No | 9 | Needed a clearer explanation of genuine OTP messages; language barrier (a friend's grandparent, who does not read English well; the friend translated for them as they went) |
 
 **Summary** (computed from the table)
 - Testers: **9** (six in their 20s, one each in their 40s, 50s and 80s).
@@ -35,7 +35,7 @@ What testers said was confusing (their words):
 - "I wasn't sure why some messages were safe when they still mentioned my bank." (T9, 80s)
 
 What we changed because of testing:
-- **Added Singapore's 4 official languages (English, Chinese, Malay, Tamil)** the same evening (8 Dec): the whole learner experience, including lessons, AI-written questions, the phone call and the checker, follows the language chosen in the top bar. Our testing showed older learners needed more help, and many older Singaporeans are more comfortable outside English.
+- **Added Singapore's 4 official languages (English, Chinese, Malay, Tamil)** the same evening (8 Dec). Our oldest tester (T9, in their 80s, a friend's grandparent) could not use the English-only site on their own: the friend translated each message and question for them, and was not a confident translator. A scam course for elderly people is not much use if they need someone to translate it, so the whole learner experience (lessons, AI-written questions, the phone call, the checker) now follows the language chosen in the top bar.
 - Clearer explanations of genuine messages and larger phone text are next (`docs/NEXT_STEPS.md`).
 
 Honest limitations:
@@ -43,7 +43,7 @@ Honest limitations:
 - Mostly young adults: only 2 of 9 are 50+, and no children took part, although children under 14 and elderly people are the learners we built for.
 - The before quiz and the in-app test use different questions, and part of the gain may be a practice effect.
 - Testing was in English, before the other languages were added; the Chinese, Malay and Tamil versions have not been tested with learners yet.
-- The tester in their 80s did not pass and asked for clearer explanations of genuine messages; we list this in `docs/NEXT_STEPS.md`.
+- The tester in their 80s did not pass and asked for clearer explanations of genuine messages; we list this in `docs/NEXT_STEPS.md`. Their score also reflects a language barrier: a friend translated for them on the spot, so their before and after scores partly measure the translation, not only the training.
 
 ### Appendix A: the before quiz (hand-written, not from the AI pool)
 

@@ -90,4 +90,4 @@ The main choices we made during HackRift 2026 (7–10 Dec), why we made them, an
 | Timer on tests | Kept simple: no timer |
 
 ## Why four languages
-We added English, Chinese, Malay and Tamil (Singapore's official languages) because of our testing on 8 Dec: older learners needed the most help, and many older Singaporeans are more comfortable outside English. Everything a learner sees follows their choice. The certificate PDF, verify page and admin pages stay English so anyone can check a certificate.
+We added English, Chinese, Malay and Tamil (Singapore's official languages) because of our testing on 8 Dec. Our oldest tester, a friend's grandparent in their 80s, could not use the English-only site alone: the friend had to translate every message on the spot, and not well. Elderly people are one of the two groups we built for, so the course has to work in the language they read. Everything a learner sees follows their choice. The certificate PDF, verify page and admin pages stay English so anyone can check a certificate.

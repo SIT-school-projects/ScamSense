@@ -55,3 +55,4 @@ What we would do after the hackathon, roughly in order.
 - Explain more clearly why some messages are genuine (for example OTP notices that mention the bank), asked for by our oldest tester.
 - Larger message text on phones when checking links.
 - Test with children under 14 and more elderly learners: our sample had none and two respectively.
+- Re-test with elderly learners in Chinese, Malay and Tamil, now that no one has to translate for them (our 80s tester needed a friend to translate).
