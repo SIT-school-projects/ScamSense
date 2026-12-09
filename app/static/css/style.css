@@ -1624,3 +1624,45 @@ button.call-mic--on { background: var(--bad-fg); border-color: var(--bad-fg); co
 .advisory-card { border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.25rem; background: var(--surface); }
 .advisory-card__title { margin-top: 0; font-size: 1.2rem; }
 .advisory-card h3 { font-size: 1rem; margin-bottom: 0.25rem; }
+
+/* =====================================================================
+   Training pages fit the window (added 9 Dec)
+   Above 600px the browser or tablet frame is exactly the window height:
+   the toolbar and status bar stay put and only the inside scrolls. In the
+   chat and mail apps (SMS, Social Media, Email) the app fills the frame,
+   so the conversation list and the open thread each scroll on their own.
+   The phone lesson (.app--plain) is a single column, so the frame's
+   viewport scrolls instead. Phones (600px and below) keep page scrolling.
+   ===================================================================== */
+@media (min-width: 601px) {
+  .browser:has(main[data-page="training"]) {
+    height: calc(100vh - 3rem);
+    height: calc(100dvh - 3rem);
+    min-height: 0;
+  }
+  .browser:has(main[data-page="training"]) .browser__viewport {
+    min-height: 0;
+    overflow-y: auto;
+  }
+  main[data-page="training"]:has(.app:not(.app--plain)) {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  main[data-page="training"] #training-root:has(> .app:not(.app--plain)) {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  main[data-page="training"] #training-root > .app:not(.app--plain) {
+    flex: 1 1 0;
+    min-height: 20rem; /* on a very short window the frame scrolls instead */
+    margin-bottom: 0;
+  }
+  main[data-page="training"] .app:not(.app--plain) .app__pane { min-height: 0; }
+  /* If the quiz answers don't fit under the messages, the thread scrolls
+     rather than cutting them off. */
+  main[data-page="training"] .app:not(.app--plain) .app__thread { overflow-y: auto; }
+}
